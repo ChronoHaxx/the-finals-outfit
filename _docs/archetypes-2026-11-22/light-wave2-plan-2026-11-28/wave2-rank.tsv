@@ -1,0 +1,404 @@
+rank	blocker	group	presetsHeldOffAlone	presetsBlocked	items	reads	category
+1	SK_Socks_Quarter_L	G1	9	21	18	existing reads; a new rule	refused: UV0 differs (proof 3/3')
+2	SK_Socks_ThighHigh_L	G3	6	8	8	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+3	SK_Streetwear_VarsityJacket_L	G2	3	4	4	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+4	SK_Ballerina_TutuSkirt_L	G1	3	3	3	existing reads; a new rule	refused: UV0 differs (proof 3/3')
+5	SK_Steampunk_VestWithHood_L	G3	3	3	3	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+6	SK_Military_DoubleHolsterPants_L	later route	2	10	10	primitive 0: indices differ | primitive 0: UVs differ | fitting morphs differ: ['shrink_pants_in_wideboots', '	refused: UV0 differs (proof 3/3')
+7	SK_Military_TacticalTrousers_L	G3	2	8	8	existing Light read; follows S12 wave U	skipped: medium changed in the game
+8	SK_Casual_Sweater_L	G2	2	5	5	existing reads; a new rule + captures	refused: skin joints differ
+9	SK_Streetwear_BikerJacketHoodie_L	G3	2	5	5	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+10	item:attachments-coin-01	Medium-first	2	3	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+11	SK_Casual_LongHoodie_L	G3	2	2	2	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+12	SK_Military_DedeVest_L	later route	2	2	2	primitive 0: vertex count differs	refused: other proof
+13	SK_Military_MilitaryMechanicJacket_L	later route	2	2	2	primitive 0: indices differ | primitive 0: UVs differ | proof 3': no vertex bijection on UV0	refused: UV0 differs (proof 3/3')
+14	SK_Mohawk_L	fix-wave plan	2	2	2	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+15	SK_Ninja_ShinobiRope_L	G3	2	2	2	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+16	SK_Robots_SportyRobotLegs_L	later route	2	2	2	primitive 0: UVs differ | proof 3': positions are not the x0.85 Medium's under the mapping (max 23.3225 mm)	refused: UV0 differs (proof 3/3')
+17	SK_Military_TacticalBoots_L	G3	1	22	20	existing Light read; follows S12 wave U	skipped: medium changed in the game
+18	SK_Military_TacticalGloves_L	G3	1	17	15	existing Light read; follows S12 wave U	skipped: medium changed in the game
+19	SK_FancyDress_SuitJacket_L	fix-wave plan	1	7	7	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+20	SK_Military_AssaultVest_L	later route	1	7	7	primitive 0: vertex count differs	refused: other proof
+21	SK_Military_CombatPants_L	G3	1	7	7	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+22	SK_Streetwear_HeistTorso_L	fix-wave plan	1	7	7	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+23	SK_Streetwear_SkiMask_L	G4	1	7	7	fresh read	refused: read not current
+24	SK_Military_CombatVest_L	fix-wave plan	1	6	6	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+25	SK_FromTencent_AsianSpiritBoots_L	later route	1	5	5	skin is not bound to the x0.85 skeleton (max 0.00057 m)	refused: other proof
+26	SK_Streetwear_ClosedRainJacket_L	later route	1	5	5	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | proof 3': normals differ under th	refused: skin joints differ
+27	SK_Streetwear_HeistBag_L	G3	1	5	5	existing Light read; follows S12 wave R	skipped: medium changed in the game
+28	SK_AmmoBackpack_L	later route	1	4	4	primitive 0: vertex count differs | primitive 1: vertex count differs	refused: other proof
+29	SK_Cowboy_CasualPants_L	fix-wave plan	1	4	4	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+30	SK_Halloween_LowHeels_L	later route	1	4	4	slots ['LowHeels'] do not match the index's ['LowHeels', 'LowHeelsTights']	refused: material slots differ
+31	SK_HighPonytail_Tail_L	G4	1	4	4	fresh read	refused: read not current
+32	SK_Military_SWATVest_L	fix-wave plan	1	4	4	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+33	SK_Municipal_RescueHarness_L	fix-wave plan	1	4	4	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+34	SK_Streetwear_BoilerSuitTorso_L	G2	1	4	4	existing reads; a new rule + captures	refused: skin joints differ
+35	SK_Racing_Helmet_L	later route	1	3	3	primitive 0: vertex count differs | primitive 1: vertex count differs	refused: other proof
+36	SK_SciFi_TechBomberJacket_L	G3	1	3	3	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+37	SK_Casual_WaterproofBoots_L	G3	1	2	2	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+38	SK_Cowboy_DusterCoat_L	fix-wave plan	1	2	2	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+39	SK_Medieval_KnightTopPlain_L	G3	1	2	2	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+40	SK_Medieval_TechJacketHarness_L	G4	1	2	2	fresh read	refused: read not current
+41	SK_Robots_RetroRobotHands_L	later route	1	2	2	primitive 0: UVs differ | primitive 1: indices differ | primitive 1: UVs differ | skin joints differ | proof 3	refused: skin joints differ
+42	SK_Streetwear_TacticalVestPolo_L	later route	1	2	2	primitive 0: indices differ | primitive 0: UVs differ | proof 3': a flipped quad is not planar (diagonal gap 0	refused: UV0 differs (proof 3/3')
+43	SK_Cowboy_Coat_L	fix-wave plan	1	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+44	SK_CrossPromo_NRSuit_L	later route	1	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': normals differ under the mapping (max 0.0039	refused: UV0 differs (proof 3/3')
+45	SK_Cute_BunnyCostumeFur_L	later route	1	1	1	slots ['BunnyCostumeFabric', 'BunnyCostumeFur', 'BunnyCostumeFurPlanes'] do not match the index's ['BunnyCostu	refused: material slots differ
+46	SK_Cute_FrogShoes_L	later route	1	1	1	primitive 0: UVs differ | proof 3': no vertex bijection on UV0	refused: UV0 differs (proof 3/3')
+47	SK_Goth_L	later route	1	1	1		skipped: swap conflict
+48	SK_Military_SciFiGloves_L	later route	1	1	1	primitive 0: UVs differ | primitive 1: UVs differ | primitive 2: UVs differ | proof 3': no vertex bijection on	refused: UV0 differs (proof 3/3')
+49	SK_Monsters_KaijuBody_L	G2	1	1	1	existing reads; a new rule + captures	refused: skin joints differ
+50	SK_Robots_RobotWarriorTop_L	later route	1	1	1	primitive 0: vertex count differs | fitting morphs differ: ['bandolier_squeeze']	refused: other proof
+51	SK_Samurai_ClothTopNoBandage_L	later route	1	1	1	skin joints differ | proof 3': normals differ under the mapping (max 0.006808)	refused: skin joints differ
+52	SK_Samurai_Pants02_L	later route	1	1	1	primitive 0: vertex count differs	refused: other proof
+53	SK_Shirt_L	later route	1	1	1	primitive 0: vertex count differs | skin joints differ	refused: skin joints differ
+54	SK_Space_AstronautSuit_L	G3	1	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+55	SK_Space_SpaceCape_L	fix-wave plan	1	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+56	SK_Space_SpaceCombatTorso_L	G4	1	1	1	fresh read	refused: read not current
+57	SK_Space_SpaceSoldierBandolier_L	G2	1	1	1	existing reads; a new rule + captures	refused: skin joints differ
+58	SK_Sport_FencerGlove_L	G3	1	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+59	SK_Streetwear_BikerJacket_L	G3	1	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+60	SK_Streetwear_OversizedJacket_L	later route	1	1	1	primitive 0: vertex count differs | primitive 1: vertex count differs	refused: other proof
+61	SK_Streetwear_SkirtHipChain_L	later route	1	1	1	primitive 0: vertex count differs	refused: other proof
+62	SK_Streetwear_SmartWatch_L	G3	1	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+63	item:attachments-banana-01	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+64	item:attachments-cansoda-ospuzetiger	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+65	item:bodycosmetics-technical-cyberskin-01	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+66	item:cowboy-huntingknife-nylon	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+67	item:medieval-elegantknightlegs-steel	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+68	item:mexico-traditionalponcho-wool	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+69	item:military-hardcase-plastic-darkblue	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+70	item:military-snipertop-windbreaker	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+71	item:monsters-swampulahead-base	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+72	item:robots-japaneserobot-base	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+73	item:robots-japaneserobot-base-black	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+74	item:scifi-katanas-metal	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+75	item:space-alienhead2-plastic	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+76	item:space-pioneerspacehelmet-metal	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+77	item:sport-fencermask-led-alliance	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+78	item:traditional-urbanwarriorsword-leather-gold	Medium-first	1	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+79	SK_Streetwear_TechGloves_L	later route	0	14	14	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+80	SK_Military_AssaultPants_L	later route	0	12	12	primitive 0: indices differ | primitive 0: UVs differ | proof 3': positions are not the x0.85 Medium's under t	refused: UV0 differs (proof 3/3')
+81	SK_Military_TacticalHelmet_L	G3	0	9	9	existing Light read; follows S12 wave U	skipped: medium changed in the game
+82	SK_Streetwear_BaseTankTop_L	G3	0	8	8	existing Light read; follows S12 wave U	skipped: medium changed in the game
+83	SK_Casual_ShortSkirt_L	G4	0	7	7	fresh read	refused: read not current
+84	SK_Pirate_CaptainPants_L	G3	0	5	5	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+85	SK_FancyDress_DressShoes_L	G3	0	4	4	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+86	SK_Historic_VikingCloak_L	fix-wave plan	0	4	4	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+87	SK_Pirate_CaptainBoots_L	G3	0	4	4	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+88	SK_Streetwear_Jacket_L	G3	0	4	4	existing Light read; follows S12 wave U	skipped: medium changed in the game
+89	SK_FancyDress_WeddingNecklace_L	later route	0	3	3	primitive 0: vertex count differs | primitive 1: vertex count differs	refused: other proof
+90	SK_FromTencent_AsianSpiritBelt_L	later route	0	3	3	primitive 0: vertex count differs | primitive 1: vertex count differs	refused: other proof
+91	SK_FromTencent_AsianSpiritGloves_L	G3	0	3	3	existing Light read; follows S12 wave R	skipped: medium changed in the game
+92	SK_Monsters_BigFootCostumeHands_L	later route	0	3	3	slots ['BigFootCostumeHands'] do not match the index's ['BigFootCostumeHands', 'BigFootCostumeHandsFurCards', 	refused: material slots differ
+93	SK_Samurai_WornCape_L	later route	0	3	3	primitive 0: material slot differs | primitive 1: material slot differs	refused: other proof
+94	SK_Streetwear_TechPants_L	G2	0	3	3	existing reads; a new rule + captures	refused: skin joints differ
+95	SK_Traditional_LunarBoots_L	later route	0	3	3	primitive 0: indices differ | primitive 0: UVs differ | proof 3': no vertex bijection on UV0	refused: UV0 differs (proof 3/3')
+96	SK_WorkUniforms_ShirtRolledUpSleeves_L	G3	0	3	3	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+97	SK_WorkUniforms_Tie_L	G3	0	3	3	existing Light read; follows S12 wave R	skipped: medium changed in the game
+98	SK_PonytailLow_L	later route	0	3	2	primitive 0: indices differ | primitive 0: UVs differ | proof 3': positions are not the x0.85 Medium's under t	refused: UV0 differs (proof 3/3')
+99	SK_Streetwear_PopGothShoes_L	S12 (applied wave or none)	0	3	1	existing Light read; Medium wave held	skipped: medium changed in the game
+100	SK_Streetwear_PopMic_L	G2	0	3	1	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+101	SK_Casual_WaterproofGloves_L	fix-wave plan	0	2	2	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+102	SK_Cowboy_Poncho_L	fix-wave plan	0	2	2	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+103	SK_FancyDress_Gloves_L	G3	0	2	2	existing Light read; follows S12 wave U	skipped: medium changed in the game
+104	SK_FancyDress_Harness_L	fix-wave plan	0	2	2	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+105	SK_FromTencent_AsianSpiritJacket_L	fix-wave plan	0	2	2	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+106	SK_FromTencent_AsianSpiritWraps01_L	G3	0	2	2	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+107	SK_Historic_EasternEmperorBelt_L	later route	0	2	2	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | proof 3': joints listed on one si	refused: skin joints differ
+108	SK_Historic_EasternEmperorGauntlet_L	later route	0	2	2	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+109	SK_Historic_EasternEmperorLoinArmor_L	later route	0	2	2	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+110	SK_Historic_EasternEmperorPants_L	later route	0	2	2	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | proof 3': joints listed on one si	refused: skin joints differ
+111	SK_Historic_EasternEmperorShoes_L	later route	0	2	2	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+112	SK_Historic_EasternEmperorUpperBody_L	G2	0	2	2	existing reads; a new rule + captures	refused: skin joints differ
+113	SK_Historic_EmpressShoes_L	G2	0	2	2	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+114	SK_Historic_VikingLoincloth_L	G2	0	2	2	existing reads; a new rule + captures	refused: skin joints differ
+115	SK_Historic_VikingShoulderFur_L	later route	0	2	2	primitive count differs	refused: other proof
+116	SK_Medieval_DemonCorset_L	G2	0	2	2	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+117	SK_Medieval_DemonFishnet_L	G1	0	2	2	existing reads; a new rule	refused: UV0 differs (proof 3/3')
+118	SK_Medieval_JesterHat_L	G3	0	2	2	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+119	SK_Medieval_KnightArmsPlain_L	later route	0	2	2	primitive 0: indices differ | primitive 0: UVs differ | proof 3': positions are not the x0.85 Medium's under t	refused: UV0 differs (proof 3/3')
+120	SK_Medieval_KnightCape_L	G2	0	2	2	existing reads; a new rule + captures	refused: skin joints differ
+121	SK_Medieval_KnightTop_L	later route	0	2	2	primitive 0: indices differ | proof 3': normals differ under the mapping (max 0.002341)	refused: UV0 differs (proof 3/3')
+122	SK_Military_DrifterCape_L	G3	0	2	2	existing Light read; follows S12 wave R	skipped: medium changed in the game
+123	SK_Military_TacticalHeadphones_L	G3	0	2	2	existing Light read; follows S12 wave U	skipped: medium changed in the game
+124	SK_Military_TacticalVest_L	G3	0	2	2	existing Light read; follows S12 wave U	skipped: medium changed in the game
+125	SK_Military_TigerWarriorArmour_L	fix-wave plan	0	2	2	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+126	SK_Monsters_EasternDemonGauntlet_L	G2	0	2	2	existing reads; a new rule + captures	refused: skin joints differ
+127	SK_Pirate_CaptainJacket_L	G3	0	2	2	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+128	SK_Pirate_PoetShirtWithVest_L	later route	0	2	2	primitive 0: vertex count differs	refused: other proof
+129	SK_PonytailLow_02_L	later route	0	2	2	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+130	SK_RoboticOrbNeck_L	later route	0	2	2	primitive 0: vertex count differs	refused: other proof
+131	SK_Robots_CordBelt_L	G2	0	2	2	existing reads; a new rule + captures	refused: skin joints differ
+132	SK_Samurai_GetaShoes_L	G3	0	2	2	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+133	SK_SciFi_PantswithStraps_L	G2	0	2	2	existing reads; a new rule + captures	refused: skin joints differ
+134	SK_SciFi_SciFiKnightBottom_L	G2	0	2	2	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+135	SK_Space_SpacePilotPants_L	G2	0	2	2	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+136	SK_Streetwear_HeistVest_L	fix-wave plan	0	2	2	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+137	SK_Streetwear_MessengerBag_L	G4	0	2	2	fresh read	refused: read not current
+138	SK_Streetwear_TechBoots_L	G2	0	2	2	existing reads; a new rule + captures	refused: skin joints differ
+139	SK_Traditional_LunarBoleroShortSleeve_L	fix-wave plan	0	2	2	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+140	SK_Traditional_LunarDressTop_L	fix-wave plan	0	2	2	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+141	SK_Traditional_LunarDress_L	G3	0	2	2	existing Light read; follows S12 wave R	skipped: medium changed in the game
+142	SK_Traditional_LunarLegCover_L	G3	0	2	2	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+143	SK_Traditional_LunarBracelet_L	G3	0	2	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+144	SK_Traditional_LunarRings_L	later route	0	2	1	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | proof 3': positions are not the x	refused: skin joints differ
+145	item:attachments-namebadge-01	Medium-first	0	2	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+146	item:facialhairs-mustacheseventies-black	Medium-first	0	2	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+147	item:hairs-curtainfade-coolbrown	Medium-first	0	2	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+148	item:meta-botgloves-cotton	Medium-first	0	2	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+149	SK_Casual_ChainBelt_L	G2	0	1	1	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+150	SK_Casual_ComfyBoots_L	later route	0	1	1	primitive 0: UVs differ | primitive 1: indices differ | primitive 1: UVs differ | primitive 2: UVs differ | pr	refused: UV0 differs (proof 3/3')
+151	SK_Casual_FrontTieCropTopSleeves_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+152	SK_Casual_HeadPhonesAntennaPart_L	G4	0	1	1	fresh read	refused: read not current
+153	SK_Casual_HeadscarfStraps_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': positions are not the x0.85 Medium's under t	refused: UV0 differs (proof 3/3')
+154	SK_Casual_WinterScarf_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+155	SK_Christmas_ChristmasAntlers_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | skin is not bound to the x0.85 skeleton (max 0.00116 m	refused: UV0 differs (proof 3/3')
+156	SK_Christmas_ElfDress_L	later route	0	1	1	slots ['ElfDress_Fur', 'ElfDress', 'FurDressBase'] do not match the index's ['ElfDress_Fur', 'ElfDress', 'FurD	refused: material slots differ
+157	SK_Christmas_ElfMantle_L	later route	0	1	1	primitive 0: UVs differ | primitive 1: indices differ | primitive 1: UVs differ | primitive 1: material slot d	refused: UV0 differs (proof 3/3')
+158	SK_Christmas_ElfTop_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | primitive 0: material slot differs | primitive 1: indi	refused: UV0 differs (proof 3/3')
+159	SK_Cowboy_Bandolier_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': no vertex bijection on UV0	refused: UV0 differs (proof 3/3')
+160	SK_Cowboy_CoatCape_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | primitive 1: UVs differ | proof 3': no vertex bijectio	refused: UV0 differs (proof 3/3')
+161	SK_Cowboy_JeansJacketNeon_L	later route	0	1	1	primitive 0: vertex count differs | skin joints differ	refused: skin joints differ
+162	SK_Cowboy_JeansJacket_L	G3	0	1	1	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+163	SK_Cowboy_JeansNeon_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': normals differ under the mapping (max 1.7648	refused: UV0 differs (proof 3/3')
+164	SK_Cowboy_LowBoots_L	G3	0	1	1	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+165	SK_Cowboy_SpurBootsNeon_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': normals differ under the mapping (max 0.9815	refused: UV0 differs (proof 3/3')
+166	SK_Cute_TailRounded_L	later route	0	1	1	slots ['TailFurPlanes', 'TailRounded', 'TailRoundedFurPlanes'] do not match the index's ['TailFurPlanes', 'Tai	refused: material slots differ
+167	SK_Cute_TanukiCostumeFur_L	later route	0	1	1	slots ['TanukiCostumeFabric', 'TanukiCostumeFur', 'TanukiCostumeFurPlanes'] do not match the index's ['TanukiC	refused: material slots differ
+168	SK_Cute_TanukiFurPlanes_L	later route	0	1	1	primitive 0: vertex count differs | skin joints differ	refused: skin joints differ
+169	SK_FancyDress_WeddingDressGown_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | primitive 1: UVs differ | primitive 2: UVs differ | pr	refused: UV0 differs (proof 3/3')
+170	SK_FromTencent_MilitaryMonkVest_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+171	SK_FromTencent_MonkPants_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+172	SK_FromTencent_OperaClothingJacket_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+173	SK_FromTencent_OperaClothingPant_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+174	SK_GeishaHairAccessories_01_A_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+175	SK_Halloween_Tights_L	later route	0	1	1	primitive 0: material slot differs | slots ['Tights'] do not match the index's ['Fishnet'] | skin joints diffe	refused: skin joints differ
+176	SK_Halloween_VampireCapelet_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+177	SK_Halloween_VampireFur_L	later route	0	1	1	primitive count differs	refused: other proof
+178	SK_Historic_EasternEmperorCape_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+179	SK_Historic_EasternEmperorGauntletUltimate_L	later route	0	1	1	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+180	SK_Historic_EasternEmperorPlume_L	G2	0	1	1	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+181	SK_Historic_EasternEmperorUpperBodyUltimate_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+182	SK_Historic_NeckCape_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+183	SK_Hologram_AlfaActaPantsHologram_L	fix-wave plan	0	1	1	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+184	SK_Hologram_BackHologram01_L	fix-wave plan	0	1	1	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+185	SK_Hologram_HoltowGlovesHologramS8_L	later route	0	1	1	primitive 0: material slot differs | slots ['HologramS8'] do not match the index's ['HoltowGlovesHologramS8']	refused: material slots differ
+186	SK_Hologram_VaiiyaVestHologram_L	G3	0	1	1	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+187	SK_Medieval_DragonSlayerSkirt_L	G3	0	1	1	existing Light read; follows S12 wave R	skipped: medium changed in the game
+188	SK_Medieval_ElfPrincessLegCoversUltimate_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+189	SK_Medieval_ElfPrincessMask_L	G3	0	1	1	existing Light read; follows S12 wave C3	skipped: medium changed in the game
+190	SK_Medieval_JesterTornNeckCape_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+191	SK_Medieval_KnightArmCloths_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+192	SK_Medieval_NecromancerParts_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': normals differ under the mapping (max 0.0049	refused: UV0 differs (proof 3/3')
+193	SK_Medieval_PeasantHipBelt_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+194	SK_Medieval_PeasantShoulderBag_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+195	SK_Medieval_PeasantSkirt_L	later route	0	1	1	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+196	SK_Medieval_SkeletonWarriorChainmailSleeves_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+197	SK_Medieval_SkeletonWarriorHelmetChainmail_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+198	SK_Medieval_SkeletonWarriorParts_L	G2	0	1	1	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+199	SK_Medieval_TacticalKnightBelt_L	G2	0	1	1	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+200	SK_Medieval_TacticalKnightTop_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': named in a side registry: derived-coverage.j	refused: UV0 differs (proof 3/3')
+201	SK_Medieval_WizardParts_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+202	SK_Mexico_AncientArmDetails_L	fix-wave plan	0	1	1	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+203	SK_Mexico_TraditionalPoncho_L	G3	0	1	1	existing Light read; follows S12 wave R	skipped: medium changed in the game
+204	SK_Military_AssaultPantsNoKneepad_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': positions are not the x0.85 Medium's under t	refused: UV0 differs (proof 3/3')
+205	SK_Military_BulletBandolier_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': no vertex bijection on UV0	refused: UV0 differs (proof 3/3')
+206	SK_Military_CardboardCombatVest_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+207	SK_Military_LanyardBracelet_L	G3	0	1	1	existing Light read; follows S12 wave U	skipped: medium changed in the game
+208	SK_Military_MilitaryMechanicJacketNoTshirt_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+209	SK_Military_OpenShirtWithDogTag_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+210	SK_Military_OperatorHarnessParts_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+211	SK_Military_RiotMedievalPants_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+212	SK_Military_SniperBootsGlitch_L	Medium-first	0	1	1	the Medium is not on the source route	skipped: medium not in the active index
+213	SK_Military_WaistPouches_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+214	SK_Monsters_BigFootCostumeFeetFur_L	later route	0	1	1	primitive 0: UVs differ | primitive 1: UVs differ | primitive 2: UVs differ | slots ['HairCards', 'BigFootCost	refused: UV0 differs (proof 3/3')
+215	SK_Monsters_BigFootCostumeFur_L	later route	0	1	1	primitive 0: UVs differ | primitive 1: UVs differ | primitive 2: UVs differ | slots ['BigFootCostumeFur', 'Big	refused: UV0 differs (proof 3/3')
+216	SK_Monsters_EasternDemonBeard_L	fix-wave plan	0	1	1	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+217	SK_Monsters_EasternDemonMask_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+218	SK_Pirate_CaptainCape_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+219	SK_Pirate_CaptainHat_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+220	SK_Pirate_PirateBandolier_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+221	SK_Pirate_PirateCape_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | proof 3': normals differ under th	refused: skin joints differ
+222	SK_Pirate_SeaBandolier_L	G3	0	1	1	existing Light read; follows S12 wave U	skipped: medium changed in the game
+223	SK_Robots_SynthHelmetAntenna_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+224	SK_Samurai_ClothTop_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | proof 3': normals differ under th	refused: skin joints differ
+225	SK_Samurai_SwatVestSamuraiGlitch_L	Medium-first	0	1	1	the Medium is not on the source route	skipped: medium not in the active index
+226	SK_Samurai_SwatVestSamurai_L	G1	0	1	1	existing reads; a new rule	refused: UV0 differs (proof 3/3')
+227	SK_SciFiHelmet_L	later route	0	1	1	primitive 0: vertex count differs	refused: other proof
+228	SK_SciFi_CyberBoots_L	later route	0	1	1	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+229	SK_SciFi_CyberCape_L	later route	0	1	1	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+230	SK_SciFi_FoxTail_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+231	SK_SciFi_SciFiKnightHeadwearHead_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': normals differ under the mapping (max 0.0076	refused: UV0 differs (proof 3/3')
+232	SK_SciFi_TigerRobotBomberJacketStraps_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+233	SK_SciFi_UrbanTechSleeves_L	G2	0	1	1	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+234	SK_SciFi_UrbanTechVest_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+235	SK_Socks_Crew_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+236	SK_Socks_KneeHigh_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+237	SK_Space_SpaceBracerScreen_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+238	SK_Space_SpacePilotHipRadioUltimate_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+239	SK_Space_SpacePilotJacketUltimate_L	later route	0	1	1	primitive 0: UVs differ | primitive 1: indices differ | primitive 1: UVs differ | primitive 2: UVs differ | pr	refused: UV0 differs (proof 3/3')
+240	SK_Space_SpacePilotJacket_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | primitive 1: indices differ | primitive 1: UVs differ 	refused: UV0 differs (proof 3/3')
+241	SK_Space_SpacePilotPantsBelt_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+242	SK_Streetwear_BandanaCap_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+243	SK_Streetwear_CombinedStockings_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | primitive 1: UVs differ | proof 3': UV sets or indices	refused: UV0 differs (proof 3/3')
+244	SK_Streetwear_CropTopHoodie_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+245	SK_Streetwear_CroppedTshirtOversize_L	S12 (applied wave or none)	0	1	1	existing Light read; Medium wave C1	skipped: medium changed in the game
+246	SK_Streetwear_CrystalHeadband_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+247	SK_Streetwear_FaceGlitch_L	Medium-first	0	1	1	the Medium is not on the source route	skipped: medium not in the active index
+248	SK_Streetwear_PopBraceletSet_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+249	SK_Streetwear_PufferVestGlitch_L	Medium-first	0	1	1	the Medium is not on the source route	skipped: medium not in the active index
+250	SK_Streetwear_RingWrapBracelet_L	G3	0	1	1	existing Light read; follows S12 wave C4	skipped: medium changed in the game
+251	SK_Streetwear_SneakersUntiedGlitch_L	Medium-first	0	1	1	the Medium is not on the source route	skipped: medium not in the active index
+252	SK_Streetwear_StockingsSocks_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | primitive 1: indices differ | primitive 1: UVs differ 	refused: UV0 differs (proof 3/3')
+253	SK_Streetwear_TechCropTopArmPouch_L	later route	0	1	1	skin joints differ | proof 3': joints listed on one side only are not body-skeleton bones	refused: skin joints differ
+254	SK_Streetwear_TechCropTopNoBags_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+255	SK_Streetwear_TechCropTop_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | fitting morphs differ: ['shrink_u	refused: skin joints differ
+256	SK_Streetwear_TechJoggersGlitchCNS_L	Medium-first	0	1	1	the Medium is not on the source route	skipped: medium not in the active index
+257	SK_Streetwear_TechJoggersGlitch_L	Medium-first	0	1	1	the Medium is not on the source route	skipped: medium not in the active index
+258	SK_Traditional_CloudBagMirrored_L	fix-wave plan	0	1	1	existing Light read; the live Medium is a fix-wave build (light-fixwave b10 read)	skipped: medium changed in the game
+259	SK_Traditional_CloudBag_L	G2	0	1	1	existing reads; a new rule + captures	refused: UV0 differs (proof 3/3')
+260	SK_Traditional_GeishaGothSkirtBack_L	G2	0	1	1	existing reads; a new rule + captures	refused: skin joints differ
+261	SK_Traditional_LunarCape_L	G3	0	1	1	existing Light read; follows S12 wave R	skipped: medium changed in the game
+262	SK_Traditional_RabbitMask_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | skin joints differ | proof 3': a flipped quad is not p	refused: skin joints differ
+263	SK_WorkUniforms_Apron_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+264	SK_WorkUniforms_CatEars_L	later route	0	1	1	primitive 0: indices differ | primitive 0: UVs differ | proof 3': a flipped quad is not planar (diagonal gap 0	refused: UV0 differs (proof 3/3')
+265	SK_WorkUniforms_CuteDressTop_L	fix-wave plan	0	1	1	existing reads; light-fixwave PLAN steps 2-3	skipped: live Medium reweighted
+266	item:asiansword-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+267	item:assets-cutetechhelmet	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+268	item:attachment-coweggcharm	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+269	item:attachment-geofence-01-arctic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+270	item:attachment-geofence-01-ntmr-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+271	item:attachment-mask-gasmask-03-alfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+272	item:attachment-mask-paintball-01-plastic-esportkz	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+273	item:attachment-militarymedal-pink	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+274	item:attachment-pressuregauge-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+275	item:attachment-roundsunglasses-metallic-arenase-b682	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+276	item:attachments-arrowmedieval-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+277	item:attachments-banana-lowerback-apesquad	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+278	item:attachments-baseballbat-matte-orf	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+279	item:attachments-clover-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+280	item:attachments-crystalballhead	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+281	item:attachments-detectivebadge-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+282	item:attachments-drinkingcup	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+283	item:attachments-football-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+284	item:attachments-lute-01-back	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+285	item:attachments-mannequinhead	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+286	item:attachments-militaryglasses-volpe	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+287	item:attachments-pizzaplushie-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+288	item:attachments-scifihelmet-alt-envy	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+289	item:attachments-spacetiara-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+290	item:attachments-weddingbouquet-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+291	item:attachments-wizardstaff-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+292	item:bodycosmetics-bodypaint-wraith-02	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+293	item:bodycosmetics-eyes-emissiveblue-03	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+294	item:bodycosmetics-eyes-emissivegreen-04	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+295	item:bodycosmetics-makeup-casual-01	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+296	item:bodycosmetics-makeup-glitterglam-05	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+297	item:casual-shirtrolledupsleeves-cotton-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+298	item:cowboy-casualpants-denim-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+299	item:cowboy-flathat-base-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+300	item:cowboy-huntingknife-leather-bandit	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+301	item:cowboy-huntingknife-nylon-fnesport	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+302	item:cowboy-huntingknife-nylon-green	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+303	item:cowboy-spurboots-leather-blackwhite	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+304	item:cute-headphones-plastic-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+305	item:cutetechhelmetnoears-fnatic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+306	item:deepsea-deepseasuit-canvas	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+307	item:fromtencent-asianspirithelmet-rubber	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+308	item:fromtencent-asianspirithelmet-rubber-whiteblue	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+309	item:hairs-dreadsponytail-saltpepper	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+310	item:hairs-highponytail-02-saltpepper	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+311	item:hairs-longbraid-saltpepper	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+312	item:hairs-longcurly-02-saltpepper	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+313	item:hairs-longwavy-saltpepper	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+314	item:hairs-shortwavy-blonde	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+315	item:hairs-shortwavy-goldenblonde	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+316	item:hairs-updostylized	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+317	item:halloween-lowheels-leather-white	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+318	item:halloween-vampiredress-cotton-white	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+319	item:historic-censer	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+320	item:historic-sandals-leather	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+321	item:historic-sandals-metal	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+322	item:historic-togaupper-cotton	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+323	item:medieval-dragonslayershield-bone	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+324	item:medieval-jestergloves-satin-bright	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+325	item:medieval-knightsword-02-steel	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+326	item:medieval-peasantshoulderbag-leather	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+327	item:medieval-scifiknightsword-metal-blackorange	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+328	item:medieval-techknightlower-plastic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+329	item:meta-botlegs	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+330	item:meta-botlegs-blackivada	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+331	item:meta-botlegs-whitevaiiya	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+332	item:meta-botlegs-wood	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+333	item:meta-botshoes	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+334	item:meta-botshoes-wood	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+335	item:meta-bottorso	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+336	item:meta-bottorso-blackivada	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+337	item:meta-bottorso-whitevaiiya	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+338	item:meta-bottorso-wood	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+339	item:mexico-ancientrings-metal	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+340	item:mexico-ancientrings-metal-wizard	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+341	item:military-acepilotgloves-leather-sponsorospuze	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+342	item:military-assaulthelmet-metal	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+343	item:military-bombsuitvest-nylon-sponsoralfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+344	item:military-claviclegun-steel-sponsoralfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+345	item:military-hardcase-plastic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+346	item:military-hardcase-plastic-sponsoralfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+347	item:military-marinepants-canvas-sponsoralfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+348	item:military-riotmedievalshield-plastic-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+349	item:military-riotmedievalsword-metal-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+350	item:military-scythemask-plastic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+351	item:military-scythepants-windbreaker	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+352	item:military-scytheupper-windbreaker	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+353	item:military-sniperboots-leather-sponsoralfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+354	item:military-sniperboots-leather-sponsorospuzeblack	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+355	item:military-tacticalhelmet-base-sponsoralfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+356	item:military-tacticaltrousers-cotton-grayred	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+357	item:monsters-bigfootcostumehead-base	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+358	item:monsters-easterndemonbrooch-metal-brass	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+359	item:monsters-ogrehead-base	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+360	item:municipal-boots-leatherrough-bow	Medium-first	0	1	1	no Light row yet: the item is not on the source route	Light offset rule
+361	item:ospuze-toddlerbandolier-leather	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+362	item:prop-skateboard-lumbar-90sskateboarder	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+363	item:robots-halo	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+364	item:robots-halo-white	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+365	item:robots-hoodiekeyboard-cotton-blackcns	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+366	item:robots-lavalamphelmet-metal	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+367	item:robots-retrorobotheadultimate-plastic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+368	item:robots-retrorobottorsoultimate-plastic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+369	item:robots-roboticskeleton-plastic-ivada	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+370	item:robots-roboticskeleton-plastic-vaiiya	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+371	item:robots-urbanoperativehelmet-metal-tsm	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+372	item:samurai-facemaskhorns-metal-cnsglitch	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+373	item:scifi-camocombatvest-nylon-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+374	item:scifi-hackerhelmet-metal	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+375	item:scifi-scifiknightheadwear-plastic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+376	item:scifi-singlekatana-metal-blackgold	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+377	item:scifi-singlekatana-metal-bluesilver	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+378	item:scifi-singlekatana-metal-teamsecret	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+379	item:scifi-techbomberjacket-nylon-dragon	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+380	item:scifi-tigerrobothead-metal	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+381	item:space-astropilothelmet-orange	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+382	item:space-astropilothelmet-space	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+383	item:space-spacehelmet-metal	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+384	item:space-spacepilotradio-plastic	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+385	item:space-spacepilotradio-plastic-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+386	item:sport-cleats-cashballvolpe-ltm	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+387	item:sport-glasses-metal-goldbrown	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+388	item:streetwear-baseballcap-cotton-sponsorospuze-c01d	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+389	item:streetwear-heistpants-polyester-sponsorospu-627b	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+390	item:streetwear-heisttorso-cotton-sponsorospuzeblack	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+391	item:streetwear-oversizedbomberjacket-nylon-cnss7sp	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+392	item:streetwear-oversizedbomberjacket-satin-oran-3de3	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+393	item:streetwear-singleglove-leather-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+394	item:streetwear-skimask-black	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+395	item:streetwear-skimask-cotton-fivefears	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+396	item:streetwear-skimask-cotton-pulsar	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+397	item:streetwear-sportsjacket-translucentalfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+398	item:streetwear-tacticalbandolier-windbreaker-fi-2d5a	Medium-first	0	1	1	no Light row yet: the item is not on the source route	Light offset rule
+399	item:streetwear-tacticalbandolier-windbreaker-white	Medium-first	0	1	1	no Light row yet: the item is not on the source route	Light offset rule
+400	item:streetwear-techgloves-nylon-sponsoralfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+401	item:streetwear-vaporwaveglasses-plastic-cns	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+402	item:streetwear-vaporwaveglasses-redalfaacta	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)
+403	item:traditional-urbanwarriorsword-leather-silver	Medium-first	0	1	1	no Light row yet: the item is not on the source route	not on the source route (Medium-first)

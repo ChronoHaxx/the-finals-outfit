@@ -59,8 +59,11 @@ The poses:
 
 64 shots, Light against Medium, 0 console errors. Each item builds on Light, with no class notice, except one:
 - **`starterset-sneakers-leather-redpanda` stays off Light, named "Low Sneakers".** That item also wears
-  `SK_Socks_Quarter_M`, which has no Light mesh yet. The same pair is why Arena Ready's Low Sneakers are off Light. Those
-  variants need `SK_Socks_Quarter_L` too.
+  `SK_Socks_Quarter_M`, which has no Light mesh yet. The four colourways that come with quarter socks (blackpurple,
+  darkgraywhite, redpanda, skillissue) need `SK_Socks_Quarter_L` too.
+  - **Corrected 28 Nov:** Arena Ready's Low Sneakers are `starterset-sneakers-leather-blackyellow`, which wears only
+    `SK_Sneakers_M`, so they need no socks. They join Light with this patch
+    ([light-wave2-plan](../light-wave2-plan-2026-11-28/README.md)). An earlier line here said the socks held them off.
 
 **What the shots show:**
 - **T-shirt (black, idle, kick and flex; front, back and side):** on Light it moves as the Medium does.
@@ -71,14 +74,23 @@ The poses:
 - **Sneakers (black leather, nylon):** the texture is as on Medium on every island, the shifted one included (laces,
   sole, leather). The shoes follow the feet through the kick and the landing.
   - **The starting outfit's jeans cover the collar**, so these shots cannot show the ankle, where a mask gap would
-    appear. A bare-ankle capture (shorts) follows when the heavy slot is free.
+    appear. A bare-ankle capture (shorts) followed.
+
+**Bare-ankle captures, 28 Nov ([capture-ankles.mjs](capture-ankles.mjs), same overlay):**
+- **The setup:** black leather and nylon sneakers, worn with black basic shorts, whose grey tights stop above the shoe.
+- **The shots:** three ankle views (front, side, back) in the idle, the Tornado Warning kick and its landing. That is 20
+  shots, Light against Medium, with 0 console errors and no class notice.
+- **The result:** the collar sits on the ankle as on Medium in every pose. No skin shows through the shoe, and no gap
+  opens between the collar and the leg.
+- **So the Medium's mask holds for both rows in motion.** That narrowed the user's choice to A (the Medium's mask) or B
+  (keep them off Light). The trimmed-mask option was only for a gap, and none showed.
 
 ## The body-mask choice
 
 In bind pose these meshes are the Medium's surface scaled (within 5e-8 m), and the Light body is the Medium body scaled.
 So a mask projected for Light would reproduce the Medium's. The real choice is:
 1. **The Medium's mask**, as more than 100 Light rows already use. This is what the dry run does. The captures show no
-   gap for the T-shirt; the sneakers wait on the bare-ankle shots.
+   gap for the T-shirt or, in the bare-ankle shots, for the sneakers.
 2. **A trimmed mask**, keeping a little more skin under the garment where motion opens a gap. Only needed if the captures
    show one.
 3. **Keep them off Light** for now.

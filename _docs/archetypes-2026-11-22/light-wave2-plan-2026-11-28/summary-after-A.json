@@ -1,0 +1,74 @@
+{
+ "assumed": [
+  "/Game/Discovery/Characters/StarterSet/Assets/Sneakers/SK_Sneakers_L.SK_Sneakers_L",
+  "/Game/Discovery/Characters/StarterSet/Assets/TShirt/SK_StarterSet_TShirt_L.SK_StarterSet_TShirt_L"
+ ],
+ "presets": 352,
+ "presetsWhole": 51,
+ "blockersPerPreset": {
+  "0": 51,
+  "1": 108,
+  "2": 82,
+  "3": 56,
+  "4": 29,
+  "5+": 26
+ },
+ "facePiecesNotModelled": 35,
+ "byCategory": {
+  "skipped: medium changed in the game": {
+   "blockers": 75,
+   "presetsHeldOffAlone": 35,
+   "presetsTouched": 139
+  },
+  "refused: UV0 differs (proof 3/3')": {
+   "blockers": 50,
+   "presetsHeldOffAlone": 25,
+   "presetsTouched": 91
+  },
+  "not on the source route (Medium-first)": {
+   "blockers": 156,
+   "presetsHeldOffAlone": 18,
+   "presetsTouched": 112
+  },
+  "refused: other proof": {
+   "blockers": 27,
+   "presetsHeldOffAlone": 10,
+   "presetsTouched": 50
+  },
+  "refused: skin joints differ": {
+   "blockers": 45,
+   "presetsHeldOffAlone": 9,
+   "presetsTouched": 64
+  },
+  "skipped: live Medium reweighted": {
+   "blockers": 25,
+   "presetsHeldOffAlone": 4,
+   "presetsTouched": 36
+  },
+  "refused: read not current": {
+   "blockers": 7,
+   "presetsHeldOffAlone": 4,
+   "presetsTouched": 23
+  },
+  "refused: material slots differ": {
+   "blockers": 7,
+   "presetsHeldOffAlone": 2,
+   "presetsTouched": 11
+  },
+  "skipped: swap conflict": {
+   "blockers": 1,
+   "presetsHeldOffAlone": 1,
+   "presetsTouched": 1
+  },
+  "skipped: medium not in the active index": {
+   "blockers": 7,
+   "presetsHeldOffAlone": 0,
+   "presetsTouched": 2
+  },
+  "Light offset rule": {
+   "blockers": 3,
+   "presetsHeldOffAlone": 0,
+   "presetsTouched": 3
+  }
+ }
+}
