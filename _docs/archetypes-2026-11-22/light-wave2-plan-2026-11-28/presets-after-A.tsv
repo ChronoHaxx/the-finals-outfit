@@ -1,0 +1,353 @@
+preset	name	season	blockers
+arcadefighter	ARCH ARCADIAN	12	
+paperhead-02	BAG TO BUSINESS	12	SK_FancyDress_SuitJacket_L; SK_Military_DoubleHolsterPants_L; SK_Socks_Quarter_L
+paperhead-01	BAGHOLDER	12	SK_Socks_Quarter_L
+fancydress	BELLE MORTELLE	12	SK_FancyDress_Gloves_L; SK_FancyDress_Harness_L
+swampula	BOG STANDARD	12	item:monsters-swampulahead-base
+dustwalker	BUSHWISER	12	SK_Cowboy_DusterCoat_L
+nightwalker	BUSHWRAITH	12	SK_Cowboy_DusterCoat_L; SK_Streetwear_SkiMask_L
+scythe	DEAD CERTAIN	12	item:military-scythemask-plastic; item:military-scythepants-windbreaker; item:military-scytheupper-windbreaker
+alfaactasponsor-01	FAMILY FIRST	12	item:attachment-mask-gasmask-03-alfaacta; item:military-bombsuitvest-nylon-sponsoralfaacta; item:military-claviclegun-steel-sponsoralfaacta; item:military-hardcase-plastic-sponsoralfaacta; item:military-marinepants-canvas-sponsoralfaacta; item:military-sniperboots-leather-sponsoralfaacta; item:military-tacticalhelmet-base-sponsoralfaacta; item:streetwear-techgloves-nylon-sponsoralfaacta
+ospuzesponsor01	FIZZ SITTER	12	item:military-acepilotgloves-leather-sponsorospuze; item:military-sniperboots-leather-sponsorospuzeblack; item:ospuze-toddlerbandolier-leather; item:streetwear-baseballcap-cotton-sponsorospuze-c01d; item:streetwear-heistpants-polyester-sponsorospu-627b; item:streetwear-heisttorso-cotton-sponsorospuzeblack
+tigerrobotfighter	GOLDEN CLAW	12	SK_SciFi_TigerRobotBomberJacketStraps_L; item:scifi-tigerrobothead-metal
+jaguarwarriorultimate	LA TECUÁN	12	SK_SciFi_PantswithStraps_L; item:hairs-dreadsponytail-saltpepper; item:scifi-camocombatvest-nylon-black
+fancyultimate	MADAME REVANCHE	12	SK_FancyDress_Gloves_L; SK_FancyDress_Harness_L; item:hairs-longwavy-saltpepper
+jaguarwarrior	NADIA LEÓN	12	SK_SciFi_PantswithStraps_L; item:hairs-longbraid-saltpepper
+paperhead-03	PAPER PUSHER	12	SK_Socks_Quarter_L; SK_WorkUniforms_ShirtRolledUpSleeves_L; SK_WorkUniforms_Tie_L
+prettyclown	PRETTY HOSTILE	12	SK_Casual_ShortSkirt_L; SK_Halloween_Tights_L
+whitewraith	REVENANT COUNTESS	12	item:bodycosmetics-bodypaint-wraith-02; item:bodycosmetics-eyes-emissiveblue-03; item:halloween-lowheels-leather-white; item:halloween-vampiredress-cotton-white; item:medieval-jestergloves-satin-bright
+halloween2026event	Underworld Outcast	12	SK_Military_TacticalTrousers_L; SK_Streetwear_BikerJacketHoodie_L; item:bodycosmetics-eyes-emissivegreen-04
+nightrunner	AZIMUTH	11	SK_CrossPromo_NRSuit_L
+boatswain	BOSUN AROUND	11	SK_Pirate_PoetShirtWithVest_L; SK_Pirate_SeaBandolier_L
+alienexplorer	CASUAL CONTACT	11	SK_Space_SpaceCape_L
+street-iseult-02	CROSSFADER	11	SK_FromTencent_AsianSpiritBelt_L; SK_Streetwear_MessengerBag_L; item:hairs-shortwavy-blonde
+purplebiker	FEEDBACK LOOPER	11	
+alienexplorerultimate	FINAL CONTACT	11	SK_Space_SpaceBracerScreen_L; item:space-spacehelmet-metal
+scifihippie	FLOWER POWERPLANT	11	SK_Casual_ChainBelt_L; SK_Casual_FrontTieCropTopSleeves_L; SK_Casual_HeadPhonesAntennaPart_L; SK_Casual_HeadscarfStraps_L; SK_Casual_ShortSkirt_L; SK_Medieval_PeasantShoulderBag_L; item:historic-sandals-leather
+discobot	FUNKOMATIC 2000	11	
+spacedress	FUTURE FAMOUS	11	item:attachments-spacetiara-01; item:bodycosmetics-makeup-glitterglam-05
+cometaspacecrew-02	HABITABILITY AUDITOR	11	SK_Monsters_BigFootCostumeHands_L; SK_Streetwear_BoilerSuitTorso_L
+spacepioneer	HULLWALKER	11	item:space-pioneerspacehelmet-metal
+cosmicsoldier	MARSHAL METEOR	11	SK_Space_SpaceCombatTorso_L
+bountyhunter	NEBULA DESPERADO	11	SK_FromTencent_AsianSpiritBoots_L; SK_Medieval_KnightCape_L
+spaceengineer	REACTOR WHISPERER	11	SK_FromTencent_AsianSpiritBoots_L; SK_Streetwear_TechCropTopArmPouch_L; SK_Streetwear_TechCropTopNoBags_L
+cometaspacecrew-03	RELOCATION SPECIALIST	11	SK_Casual_ShortSkirt_L; item:hairs-highponytail-02-saltpepper
+cometaspacecrew-01	RETENTION SPECIALIST	11	SK_Cowboy_Bandolier_L; SK_Streetwear_BoilerSuitTorso_L
+cybercop	SILENT CYPHER	11	
+astropilot	STARBOUNDER	11	item:facialhairs-mustacheseventies-black; item:space-astropilothelmet-orange
+spacepilot	STARLANE DRIFTER	11	SK_Space_SpacePilotJacket_L; SK_Space_SpacePilotPants_L; item:space-spacepilotradio-plastic
+spacepilotultimate	STARLANE PHANTOM	11	SK_Space_SpacePilotHipRadioUltimate_L; SK_Space_SpacePilotJacketUltimate_L; SK_Space_SpacePilotPantsBelt_L; SK_Space_SpacePilotPants_L; item:space-spacepilotradio-plastic-black
+sportyrobotblack	SUGAR CRASHER	11	SK_Robots_SportyRobotLegs_L
+sportyrobotpink	SUGAR SHOCKER	11	SK_Robots_SportyRobotLegs_L
+astropilotultimate	SUPERNOVA STARBOUNDER	11	item:facialhairs-mustacheseventies-black; item:space-astropilothelmet-space
+retrorobot	TOMORROW'S HELPER	11	SK_Robots_RetroRobotHands_L
+retrorobotultimate	TOMORROW'S SUPERVISOR	11	SK_Robots_RetroRobotHands_L; item:robots-retrorobotheadultimate-plastic; item:robots-retrorobottorsoultimate-plastic
+spacesoldier	VACUUM GRUNT	11	SK_Space_SpaceSoldierBandolier_L
+spaceheroine	VENUS VALIANT	11	
+arenasecurityspacecrew-03	ZOLGABAR ARCHIVIST	11	SK_Medieval_TechJacketHarness_L
+arenasecurityspacecrew-02	ZOLGABAR ENGINEER	11	SK_AmmoBackpack_L; SK_Military_WaistPouches_L
+arenasecurityspacecrew-01	ZOLGABAR PILOT	11	SK_FromTencent_AsianSpiritBoots_L
+medievalbot	Bull's Eye Barrel	10	item:attachments-arrowmedieval-01; item:meta-botlegs-wood; item:meta-botshoes-wood; item:meta-bottorso-wood
+skeletonwarrior	CUT TO THE BONE	10	SK_Medieval_SkeletonWarriorChainmailSleeves_L; SK_Medieval_SkeletonWarriorHelmetChainmail_L; SK_Medieval_SkeletonWarriorParts_L; SK_Pirate_CaptainBoots_L
+techknight	DATA CRUSADER	10	SK_Historic_VikingCloak_L; item:medieval-techknightlower-plastic
+tacticalknight	DEADBOLT DIRECTIVE	10	SK_Medieval_TacticalKnightBelt_L; SK_Medieval_TacticalKnightTop_L; item:medieval-knightsword-02-steel; item:streetwear-skimask-black
+dragonslayer	DRAKEBREAKER	10	SK_Medieval_DragonSlayerSkirt_L; item:medieval-dragonslayershield-bone
+footballospuzetiger	FIZZKICK BRAWLER	10	SK_Socks_KneeHigh_L; item:attachments-football-01
+scifiknightblack	HELION ECLIPSE	10	SK_SciFi_SciFiKnightBottom_L; SK_SciFi_SciFiKnightHeadwearHead_L
+scifiknight	HELION EXARCH	10	SK_SciFi_SciFiKnightBottom_L; item:scifi-scifiknightheadwear-plastic
+sponsortrackalfaactas10	Homefront Division	10	SK_Military_AssaultPants_L; SK_Military_CombatVest_L
+knightplain	Imperion Plate	10	SK_Medieval_KnightTopPlain_L
+monk	Iron Vow	10	SK_Historic_NeckCape_L; item:historic-censer
+elegantknight	LADY UNYIELDING	10	item:medieval-elegantknightlegs-steel
+ballisticgeldummy	M.E.L.V.I.N.	10	SK_Streetwear_HeistTorso_L
+archer	Marksman Valor	10	SK_FromTencent_AsianSpiritGloves_L; SK_Medieval_DemonCorset_L; SK_Medieval_DemonFishnet_L; SK_Samurai_WornCape_L
+cottagecore	MISS BEHAYVIN’	10	SK_Medieval_PeasantHipBelt_L; SK_Medieval_PeasantSkirt_L; item:bodycosmetics-makeup-casual-01; item:medieval-peasantshoulderbag-leather
+demonlady	Morrígan’s Call	10	SK_Medieval_DemonCorset_L; SK_Medieval_DemonFishnet_L; SK_Monsters_EasternDemonGauntlet_L
+floatingskullpirate	Necro Dominion	10	SK_Pirate_CaptainCape_L; SK_Pirate_CaptainJacket_L
+riotmedievalblackyellow	ORDERKEEPER	10	SK_Military_RiotMedievalPants_L; item:military-riotmedievalshield-plastic-black; item:military-riotmedievalsword-metal-black
+thief	Sherwood Bandit	10	SK_Steampunk_VestWithHood_L
+skillissue02	SKILL ISSUE 3.0	10	SK_Socks_Quarter_L; SK_Streetwear_BaseTankTop_L; SK_Streetwear_Jacket_L
+king	THE CROWN THAT REMAINS	10	SK_Historic_VikingCloak_L; SK_Pirate_CaptainBoots_L
+badguy80s	THE FACE OFFENDER	10	SK_Military_BulletBandolier_L; SK_Military_OperatorHarnessParts_L
+necromancer	The Rift Ascendant	10	SK_Medieval_NecromancerParts_L; item:attachments-crystalballhead
+knight	The Sovereignbound	10	SK_Medieval_KnightArmCloths_L; SK_Medieval_KnightArmsPlain_L; SK_Medieval_KnightTop_L
+knightultimate	The Sovereignless	10	SK_Medieval_KnightArmsPlain_L; SK_Medieval_KnightCape_L; SK_Medieval_KnightTop_L
+wizard	The Spellrigger	10	SK_Medieval_WizardParts_L; item:attachments-wizardstaff-01; item:mexico-ancientrings-metal-wizard
+knightorf	THE WÖRFY KNIGHT	10	SK_Medieval_KnightTopPlain_L; SK_Traditional_LunarBoots_L; item:attachments-baseballbat-matte-orf
+scifitechknight	URBAN PALADIN	10	SK_Medieval_TechJacketHarness_L; item:medieval-scifiknightsword-metal-blackorange
+elfprincessultimate	Vahelith Hex	10	SK_Medieval_ElfPrincessLegCoversUltimate_L; SK_PonytailLow_02_L
+elfprincess	Vahelith Sovereign	10	SK_Medieval_ElfPrincessMask_L; SK_PonytailLow_02_L
+jesterred	Velare	10	SK_Medieval_JesterHat_L; item:attachments-lute-01-back
+jesterblack	Velare Noctis	10	SK_Medieval_JesterHat_L; SK_Medieval_JesterTornNeckCape_L
+urbanredgray-02	Alley Wanderer	9	SK_Military_DoubleHolsterPants_L; item:asiansword-01
+tigerphantom	Baihu Blackguard	9	SK_Military_TigerWarriorArmour_L; SK_Streetwear_BaseTankTop_L; item:hairs-curtainfade-coolbrown; item:military-assaulthelmet-metal
+tigerwarrior	Baihu Pathfinder	9	SK_Military_TigerWarriorArmour_L; SK_Streetwear_BaseTankTop_L; item:hairs-curtainfade-coolbrown
+newyear2026-02	Ballroom Bouncer	9	SK_FancyDress_SuitJacket_L
+newyear2026-01	Ballroom Crasher	9	SK_Casual_ShortSkirt_L; SK_FancyDress_WeddingNecklace_L; SK_Halloween_LowHeels_L
+urbanwarriorblack	Black Koi Drifter	9	item:traditional-urbanwarriorsword-leather-gold
+goldwinner	Champion's Outfit	9	SK_Military_DoubleHolsterPants_L
+stpatricksuit	Charm Offensive	9	SK_FancyDress_DressShoes_L; SK_FancyDress_SuitJacket_L; SK_Socks_Quarter_L; item:attachments-clover-01
+alienteam-01	Cosmic Casual	9	SK_Casual_Sweater_L; SK_Cowboy_Poncho_L; item:attachments-namebadge-01; item:meta-botgloves-cotton
+operaclothing	Curtain Caller	9	SK_FromTencent_OperaClothingJacket_L; SK_FromTencent_OperaClothingPant_L
+easternemperorblack	Dynasty Breaker	9	SK_Historic_EasternEmperorBelt_L; SK_Historic_EasternEmperorCape_L; SK_Historic_EasternEmperorGauntletUltimate_L; SK_Historic_EasternEmperorGauntlet_L; SK_Historic_EasternEmperorLoinArmor_L; SK_Historic_EasternEmperorPants_L; SK_Historic_EasternEmperorPlume_L; SK_Historic_EasternEmperorShoes_L; SK_Historic_EasternEmperorUpperBodyUltimate_L; SK_Historic_EasternEmperorUpperBody_L; SK_Streetwear_SkiMask_L
+lunarprincess	Eclipstress	9	SK_Traditional_CloudBagMirrored_L; SK_Traditional_LunarBoleroShortSleeve_L; SK_Traditional_LunarBoots_L; SK_Traditional_LunarBracelet_L; SK_Traditional_LunarCape_L; SK_Traditional_LunarDressTop_L; SK_Traditional_LunarDress_L; SK_Traditional_LunarLegCover_L; SK_Traditional_LunarRings_L; SK_Traditional_RabbitMask_L
+cpoptrio2	EMBERIX	9	SK_Streetwear_CroppedTshirtOversize_L; SK_Streetwear_CrystalHeadband_L; SK_Streetwear_PopBraceletSet_L; SK_Streetwear_PopGothShoes_L; SK_Streetwear_PopMic_L; SK_Streetwear_StockingsSocks_L
+easternemperorgray	Fangmarshal	9	SK_Historic_EasternEmperorBelt_L; SK_Historic_EasternEmperorGauntlet_L; SK_Historic_EasternEmperorLoinArmor_L; SK_Historic_EasternEmperorPants_L; SK_Historic_EasternEmperorShoes_L; SK_Historic_EasternEmperorUpperBody_L; SK_Streetwear_SkiMask_L
+monklunarnewyear2026	Final Mantra	9	SK_FromTencent_MilitaryMonkVest_L; SK_FromTencent_MonkPants_L
+footballhoodieospuze	Fizzy Linebreaker	9	SK_Socks_ThighHigh_L; SK_Streetwear_TechGloves_L
+arcticsoldier-01	Frostbite Ace	9	SK_AmmoBackpack_L
+coolelf	Gift Ripper	9	SK_Christmas_ElfDress_L; SK_Christmas_ElfMantle_L; SK_Christmas_ElfTop_L; SK_Socks_ThighHigh_L
+arcticsoldier-03	Glacier Scout	9	SK_Military_CombatVest_L; SK_Military_TacticalGloves_L; SK_Military_TacticalHelmet_L
+cybercatwhite	Glitch Prowler	9	SK_Streetwear_TechGloves_L; SK_Streetwear_TechPants_L
+cpoptrio3	GLYDRYN	9	SK_Casual_ShortSkirt_L; SK_Streetwear_CombinedStockings_L; SK_Streetwear_CropTopHoodie_L; SK_Streetwear_PopGothShoes_L; SK_Streetwear_PopMic_L
+asianspiritwhite	Graveward Revenant	9	SK_FromTencent_AsianSpiritBelt_L; SK_FromTencent_AsianSpiritBoots_L; SK_FromTencent_AsianSpiritGloves_L; SK_FromTencent_AsianSpiritJacket_L; SK_FromTencent_AsianSpiritWraps01_L; item:fromtencent-asianspirithelmet-rubber-whiteblue
+arcticsoldier-02	Icebreaker	9	SK_Streetwear_SkiMask_L; item:attachment-geofence-01-arctic
+christmastvblue	Jingle Static	9	SK_Casual_Sweater_L
+urbanredgray-01	Lianpu Specter	9	SK_Military_CombatVest_L; SK_Military_TacticalHeadphones_L; item:military-tacticaltrousers-cotton-grayred
+asianspiritblackred	Ling Shen Revenant	9	SK_FromTencent_AsianSpiritBelt_L; SK_FromTencent_AsianSpiritBoots_L; SK_FromTencent_AsianSpiritGloves_L; SK_FromTencent_AsianSpiritJacket_L; SK_FromTencent_AsianSpiritWraps01_L; item:fromtencent-asianspirithelmet-rubber
+robotwarrior	Longwei Prime	9	SK_Robots_RobotWarriorTop_L
+easterndemon	Lord Mo Ming	9	SK_Monsters_EasternDemonBeard_L; SK_Monsters_EasternDemonGauntlet_L; SK_Monsters_EasternDemonMask_L; item:monsters-easterndemonbrooch-metal-brass
+lunarprincesslight	Luminosity	9	SK_Traditional_CloudBag_L; SK_Traditional_LunarBoleroShortSleeve_L; SK_Traditional_LunarBoots_L; SK_Traditional_LunarBracelet_L; SK_Traditional_LunarDressTop_L; SK_Traditional_LunarDress_L; SK_Traditional_LunarLegCover_L; SK_Traditional_LunarRings_L
+cpoptrio1	ONYXRA	9	SK_Streetwear_PopGothShoes_L; SK_Streetwear_PopMic_L
+skiervolpe	Peak-Form Striker	9	
+ospuzesponsortrack	Pour Runner	9	item:attachments-cansoda-ospuzetiger
+cyberfox	Project Hú	9	SK_SciFi_CyberBoots_L; SK_SciFi_CyberCape_L; SK_SciFi_FoxTail_L
+greenmusclemarine	Rayzer	9	item:military-hardcase-plastic-darkblue
+volpesponsortrack	Rope-a-Doper	9	
+shovelsuit	Snow Poser	9	
+urbanredgray-03	Stage Patroler	9	SK_AmmoBackpack_L; SK_Military_TacticalGloves_L; item:attachments-militaryglasses-volpe
+alienteam-03	Totally Human	9	item:attachments-namebadge-01; item:meta-botgloves-cotton
+alienteam-02	U.F.O. Chic	9	
+angel	Veni, Vola	9	item:hairs-shortwavy-goldenblonde; item:historic-sandals-metal; item:historic-togaupper-cotton
+arcraider	Voltage Marauder	9	
+cozywinter	Winter Vicious	9	SK_Casual_ComfyBoots_L; SK_Casual_ShortSkirt_L; SK_Casual_WinterScarf_L
+urbanwarriorred	Wukong Runner	9	SK_HighPonytail_Tail_L; item:traditional-urbanwarriorsword-leather-silver
+cashballvolpe-ltm	Zone Enforcer	9	SK_Streetwear_TechGloves_L; item:sport-cleats-cashballvolpe-ltm
+alliancefencer	ALLIANCE Outfit	8	item:sport-fencermask-led-alliance
+apesquadbandit	APE SQUAD Outfit	8	SK_Streetwear_TechGloves_L; item:attachments-banana-lowerback-apesquad
+teamorf-pip	Cheddar Chase	8	SK_Military_DedeVest_L
+ospuzestarterpack4	Corecharger	8	SK_Municipal_RescueHarness_L
+gothstreamer	Dark Mode IRL	8	SK_Streetwear_SkirtHipChain_L
+teammoguls-03	Deaf Dividend	8	SK_FancyDress_SuitJacket_L; item:attachments-coin-01
+deepseadiver	Depth Charger	8	SK_Casual_WaterproofBoots_L; item:attachment-pressuregauge-01; item:deepsea-deepseasuit-canvas
+esportdrg	DRG Outfit	8	SK_Streetwear_HeistBag_L
+dragonfang	Ember Bender	8	SK_Streetwear_RingWrapBracelet_L; item:cute-headphones-plastic-black; item:scifi-techbomberjacket-nylon-dragon
+envysamurai	ENVY Outfit	8	SK_Casual_WaterproofGloves_L; SK_Military_CombatPants_L; item:attachments-scifihelmet-alt-envy
+militarymechanicblack	Estrela Morta	8	SK_Military_MilitaryMechanicJacket_L
+holtow	Exclusion Clause	8	SK_Hologram_HoltowGlovesHologramS8_L; SK_Streetwear_BoilerSuitTorso_L
+trentila	Field Agent	8	SK_Military_TacticalBoots_L
+fivefearsfighter	FIVE FEARS Outfit	8	SK_Military_AssaultPants_L; SK_Streetwear_ClosedRainJacket_L; item:streetwear-skimask-cotton-fivefears; item:streetwear-tacticalbandolier-windbreaker-fi-2d5a
+fnesportfighter	FN ESPORT Outfit	8	SK_Military_CombatVest_L; item:cowboy-huntingknife-nylon-fnesport
+fnaticfighter	FNATIC Outfit	8	SK_Military_CombatPants_L; SK_Military_MilitaryMechanicJacketNoTshirt_L; SK_Streetwear_BaseTankTop_L; item:cutetechhelmetnoears-fnatic
+gengrecruit	GEN.G Outfit	8	SK_Military_SWATVest_L; SK_Streetwear_TechGloves_L
+majorseventpass2025	Grandstand Glory	8	SK_Military_CombatPants_L
+teamorf-chubble	Grumpaw	8	SK_Military_CombatVest_L
+militarymechanicyellow	Helios Unit	8	SK_Military_MilitaryMechanicJacket_L
+empresslight	Imperatrix Aurea	8	SK_Historic_EmpressShoes_L; SK_PonytailLow_L
+empressdark	Imperatrix Tenebris	8	SK_Historic_EmpressShoes_L; SK_PonytailLow_L
+kcpcowboy	KCP Outfit	8	SK_Cowboy_CasualPants_L; SK_Streetwear_TechGloves_L
+kzesport	KINGZERO Outfit	8	SK_Military_AssaultPants_L; item:attachment-mask-paintball-01-plastic-esportkz
+dayofthedead	Marigold Possession	8	SK_Streetwear_SkiMask_L
+teamorf-orf	Mewhem Maker	8	SK_Military_TacticalGloves_L; item:attachments-pizzaplushie-01
+pumpkinspice	Miss Elimi-Latte	8	
+ntmrhooded	NTMR Outfit	8	SK_Military_DrifterCape_L; SK_Streetwear_TacticalVestPolo_L; item:attachment-geofence-01-ntmr-01
+cowboy-ospuze	OSPUZE - Gaucho 2072	8	SK_Cowboy_Coat_L
+pulsar	PULSAR Outfit	8	SK_Military_TacticalGloves_L; SK_Streetwear_ClosedRainJacket_L; item:streetwear-skimask-cotton-pulsar
+redsoldierevent	S.O. Sleek	8	SK_Military_AssaultPants_L; SK_Military_AssaultVest_L; SK_Military_TacticalHelmet_L
+dragontechwear	Scale of Heaven	8	SK_HighPonytail_Tail_L
+privatedetectiveblack	Silent Ledger	8	SK_Military_DoubleHolsterPants_L; SK_Socks_Quarter_L; SK_Streetwear_HeistBag_L; SK_Streetwear_TechGloves_L; SK_WorkUniforms_ShirtRolledUpSleeves_L; SK_WorkUniforms_Tie_L
+teammoguls-01	Silent Stock	8	item:attachments-coin-01
+classicsoldierredblue	Skill Issue 2.0	8	SK_Military_AssaultPants_L; SK_Military_AssaultVest_L; SK_Military_TacticalBoots_L; SK_Military_TacticalHelmet_L
+ssgastronaut	SSG Outfit	8	SK_Military_CombatPants_L; SK_Streetwear_ClosedRainJacket_L
+ogrehalloween2025	Swamp Formal	8	SK_Cowboy_CoatCape_L; SK_Monsters_BigFootCostumeHands_L; SK_Pirate_CaptainPants_L; SK_Samurai_WornCape_L; item:monsters-ogrehead-base
+teamsecretninja	TEAM SECRET Outfit	8	SK_Streetwear_TechGloves_L; item:scifi-singlekatana-metal-teamsecret
+britishpunkultimate	The Ampwrecker	8	SK_Mohawk_L
+plaguedoctor	The Apothecarion	8	SK_Steampunk_VestWithHood_L
+plaguedoctorwhite	The Chirurgeon	8	SK_Steampunk_VestWithHood_L
+britishpunk	The Gutstitcher	8	SK_Mohawk_L
+scifimarine	The Hawk Commander	8	
+scifimarineblack	The Midnight Eagle	8	
+vikingwhite	The Smoke Seer	8	SK_Historic_VikingCloak_L; SK_Historic_VikingLoincloth_L; SK_Historic_VikingShoulderFur_L
+vampire	The Stakeholder	8	SK_Casual_WaterproofGloves_L; SK_Halloween_VampireCapelet_L; SK_Halloween_VampireFur_L; item:hairs-longcurly-02-saltpepper
+viking	The Wyrd Shaper	8	SK_Historic_VikingCloak_L; SK_Historic_VikingLoincloth_L; SK_Historic_VikingShoulderFur_L
+trentilaracing	Thrash Harvester	8	SK_Racing_Helmet_L; SK_Streetwear_HeistTorso_L
+tsmtrooper	TSM Outfit	8	SK_SciFi_TechBomberJacket_L; SK_Streetwear_TechGloves_L; item:robots-urbanoperativehelmet-metal-tsm
+scifisoldier	Ursa	8	SK_Military_SciFiGloves_L
+vanguardmodernsamurai	VANGUARD Outfit	8	SK_Military_CombatPants_L; SK_Military_TacticalGloves_L
+teammoguls-02	Veiled Vision	8	item:attachments-coin-01
+vaiiyalawyerwhite	Arbiter Lucis	7	SK_Socks_Quarter_L
+vaiiyalawyerblack	Arbiter Noctis	7	SK_Socks_Quarter_L
+japaneserobotblack	ASTROKATANA	7	item:robots-japaneserobot-base-black
+samuraiblackgold	Aurus Shogun Dread	7	SK_Pirate_CaptainPants_L; item:scifi-singlekatana-metal-blackgold
+fighter	Blindside Bancho	7	
+ballerina-red	Crimson Pointe	7	SK_Ballerina_TutuSkirt_L
+summeroutfit	Daisy Doom	7	SK_Casual_ShortSkirt_L; SK_FancyDress_WeddingNecklace_L; item:attachments-drinkingcup
+datadrifter	Final Hacktivist	7	SK_SciFi_TechBomberJacket_L; item:scifi-hackerhelmet-metal
+s7eventorangegreen	Grenade Ranger	7	SK_Cowboy_CasualPants_L
+kaiju	Hammerhead Ned	7	SK_Monsters_KaijuBody_L
+samuraisilver	Iron Shogun Dread	7	SK_Pirate_CaptainPants_L; item:scifi-singlekatana-metal-bluesilver
+samuraicnsglitch	Kurobyte	7	SK_Military_SWATVest_L; SK_Military_SniperBootsGlitch_L; SK_Samurai_SwatVestSamuraiGlitch_L; SK_Samurai_SwatVestSamurai_L; SK_Streetwear_TechGloves_L; SK_Streetwear_TechJoggersGlitchCNS_L; item:samurai-facemaskhorns-metal-cnsglitch
+roboticskeletonivada	Lux Terminata	7	SK_HighPonytail_Tail_L; item:robots-halo; item:robots-roboticskeleton-plastic-ivada
+silveralien	Major Anomaly	7	item:space-alienhead2-plastic
+orangeneturban	Meshrunner	7	SK_Military_DoubleHolsterPants_L; item:military-hardcase-plastic; item:streetwear-oversizedbomberjacket-satin-oran-3de3
+maid	Miss Demeanor	7	SK_Halloween_LowHeels_L; SK_WorkUniforms_Apron_L; SK_WorkUniforms_CatEars_L; SK_WorkUniforms_CuteDressTop_L
+datanomad	Neurocalypse Spike	7	SK_SciFi_TechBomberJacket_L
+cnss7sp	Off the Grid	7	SK_Streetwear_TechBoots_L; item:streetwear-oversizedbomberjacket-nylon-cnss7sp
+musclesuit	Ops Override	7	item:scifi-katanas-metal
+phantom	Phantom Inferi	7	SK_SciFi_UrbanTechSleeves_L; SK_SciFi_UrbanTechVest_L; SK_Streetwear_TechGloves_L; SK_Streetwear_TechPants_L
+ivadabot	Scorian Signalfiend	7	SK_RoboticOrbNeck_L; item:meta-botlegs-blackivada; item:meta-bottorso-blackivada
+90sskateboarder	Sick Trick Rick	7	SK_Socks_Crew_L; item:prop-skateboard-lumbar-90sskateboarder
+vaiiyas7sp	Silent March	7	SK_Hologram_VaiiyaVestHologram_L; SK_Municipal_RescueHarness_L
+cnsmusicianblack	Synthwave Trojan	7	SK_Robots_CordBelt_L; SK_Robots_SynthHelmetAntenna_L; SK_Socks_Quarter_L; item:robots-hoodiekeyboard-cotton-blackcns
+cardboardsoldier	The Boxcutter	7	SK_Military_AssaultPantsNoKneepad_L; SK_Military_CardboardCombatVest_L
+roboticskeletonvaiiya	The Devourer	7	SK_HighPonytail_Tail_L; item:robots-halo-white; item:robots-roboticskeleton-plastic-vaiiya
+geishagoth	Tomoe Crimson	7	SK_GeishaHairAccessories_01_A_L; SK_Traditional_GeishaGothSkirtBack_L
+cnsmusiciangray	Treble Breaker	7	SK_Robots_CordBelt_L; SK_Socks_Quarter_L
+cnsblue	Urban Offliner	7	SK_Cowboy_CasualPants_L; SK_Streetwear_HeistBag_L; item:streetwear-vaporwaveglasses-plastic-cns
+ninjastreet	Urban Ronin	7	SK_Military_CombatPants_L; SK_Streetwear_SkiMask_L; SK_Streetwear_TechGloves_L; item:streetwear-tacticalbandolier-windbreaker-white
+vaiiyabot	VAIILANT E-3	7	SK_RoboticOrbNeck_L; item:meta-botlegs-whitevaiiya; item:meta-bottorso-whitevaiiya
+cashballeventvaiiya	Zone Enforcer	7	
+footballhoodie	Blitz Breaker	6	SK_Socks_Quarter_L; SK_Streetwear_TechGloves_L
+alfaactabot	Bull’s Eye Barry	6	item:meta-botlegs; item:meta-botshoes; item:meta-bottorso
+jungleoperative	Canopy Reaper	6	SK_AmmoBackpack_L; SK_Military_OpenShirtWithDogTag_L
+arenasecurity-02	Chaos Wrangler	6	SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Military_TacticalHelmet_L; SK_Streetwear_BaseTankTop_L; SK_Streetwear_HeistBag_L; SK_Streetwear_Jacket_L
+arenasecurity-03	Crowd Queller	6	SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; item:attachment-roundsunglasses-metallic-arenase-b682
+engimosponsortracks6	DATACRYPTER	6	SK_Ninja_ShinobiRope_L
+lumberjack	Flannel Enforcer	6	SK_Military_TacticalBoots_L; SK_Streetwear_HeistTorso_L
+alfaactasponsortracks6	Fortimancer	6	SK_Hologram_AlfaActaPantsHologram_L; SK_Military_DoubleHolsterPants_L; SK_Municipal_RescueHarness_L
+valkyracepilot-alfaacta	Hildrswing	6	
+moolahsoldier	Liberty 4 Moolah	6	SK_Military_AssaultPants_L; SK_Military_AssaultVest_L; SK_Military_TacticalBoots_L
+orffashion	Mischief Maker	6	
+assaultrabbit	Night Ops Nibbles	6	SK_Military_AssaultVest_L
+bananabasic	Slip Hazard	6	item:attachments-banana-01
+arenasecurity-01	Stage Deflector	6	SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Military_TacticalVest_L; SK_Streetwear_SkiMask_L
+cowmascot	Stampeder	6	
+bighoodivada	Strike Commander	6	SK_Streetwear_OversizedJacket_L
+ospuzesponsortracks6	The Adrenacaster	6	SK_Hologram_BackHologram01_L; SK_Military_TacticalBoots_L
+sponsorengimoriotsamurai	The Datacutioner	6	
+latexdress	The Ecliptique	6	
+shinydress	The Luminara	6	
+riotsamurai	The Paravoker	6	
+valkyracepilot	Valkyria	6	
+alfaactatranslucent	Vigilant Authority	6	item:streetwear-sportsjacket-translucentalfaacta; item:streetwear-vaporwaveglasses-redalfaacta
+astronaut	Zero-G Menace	6	SK_Space_AstronautSuit_L
+cupid	Arena Amorator	5	
+vaquero	Arena Charro	5	SK_Socks_Quarter_L
+dede	DEDE	5	SK_Military_DedeVest_L
+bigfoot	Hairy Hiker	5	SK_Monsters_BigFootCostumeFeetFur_L; SK_Monsters_BigFootCostumeFur_L; SK_Monsters_BigFootCostumeHands_L; item:monsters-bigfootcostumehead-base
+cutetechwear	IVADA Predaclipser	5	SK_Streetwear_TechBoots_L; SK_Streetwear_TechCropTop_L; SK_Streetwear_TechGloves_L; SK_Streetwear_TechPants_L; item:assets-cutetechhelmet
+santapunk	Northbound Rebel	5	SK_Military_SWATVest_L
+mariachi	Serenade Slayer	5	SK_Socks_Quarter_L
+lunarnewyearsnake	Snake Charmer	5	
+gothicdress	Soul Survivor	5	SK_Halloween_LowHeels_L; item:attachments-weddingbouquet-01
+dissunpowerispower	Streamrunner	5	SK_Streetwear_BikerJacket_L
+drifter	The Bluff Shadow	5	item:mexico-traditionalponcho-wool
+climber	The Cliffhanger	5	SK_Streetwear_ClosedRainJacket_L
+ponchobandit	The Plunderer	5	SK_Mexico_TraditionalPoncho_L; SK_Military_DoubleHolsterPants_L; SK_Streetwear_HeistTorso_L; item:cowboy-huntingknife-leather-bandit
+ranchero	The Ranchero	5	
+valentines2025	The Sweetheart	5	SK_Military_DoubleHolsterPants_L; SK_Military_TacticalBoots_L
+pirateknight	The Wavereaver	5	SK_Pirate_CaptainBoots_L; SK_Pirate_CaptainPants_L; SK_Pirate_PirateCape_L; SK_Pirate_PoetShirtWithVest_L; SK_Streetwear_BaseTankTop_L
+biker	Throttle Creed	5	
+luchadorgreentrentila	Ultimate Harvest	5	
+luchadorred	Underhand Tactician	5	
+lavalampman	Viscous Visionary	5	SK_FancyDress_SuitJacket_L; SK_Socks_Quarter_L; item:robots-lavalamphelmet-metal
+ancientwarrior	Wild Herald	5	SK_Mexico_AncientArmDetails_L; item:cowboy-huntingknife-nylon-green; item:mexico-ancientrings-metal
+christmastv	Winter Channel	5	SK_Casual_Sweater_L
+privatedetective	Case Closer	4	SK_FancyDress_DressShoes_L; SK_Socks_Quarter_L; SK_WorkUniforms_ShirtRolledUpSleeves_L; SK_WorkUniforms_Tie_L; item:attachments-detectivebadge-01
+captain	Cash Box Buccaneer	4	SK_Pirate_CaptainBoots_L; SK_Pirate_CaptainHat_L; SK_Pirate_CaptainJacket_L; SK_Pirate_CaptainPants_L; SK_Pirate_PirateBandolier_L
+witch	Cashout Conjurer	4	SK_Halloween_LowHeels_L
+helicopterrescue	Chopperaider	4	
+rescue	Crisis Clipper	4	SK_Military_AssaultPants_L; SK_Military_TacticalBoots_L; SK_Military_TacticalHelmet_L; SK_Municipal_RescueHarness_L
+baseballplayer	Designated Hitter	4	SK_Socks_Quarter_L
+specialist	Duskvane Striker	4	SK_Military_AssaultPants_L; SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Streetwear_ClosedRainJacket_L
+commando	Fearless Front	4	SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L
+nightops	Noctovantage	4	item:cowboy-huntingknife-nylon
+ospuzestarterpack1	OSPUZE Fleet Set	4	SK_Military_TacticalGloves_L
+ospuzestarterpack3	OSPUZE Fortify Set	4	SK_Military_AssaultPants_L; SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Streetwear_HeistTorso_L; SK_Streetwear_HeistVest_L
+rollerderbyospuze	OSPUZE Smashquaker	4	
+ospuzestarterpack2	OSPUZE Support Set	4	
+fencer	Parry Prodigy	4	SK_Sport_FencerGlove_L
+volpewolf	Permafang Prowler	4	SK_Military_DoubleHolsterPants_L
+adventurer	Relic Roamer	4	SK_Military_DoubleHolsterPants_L; SK_PonytailLow_L
+paintball	Splatter Blitz	4	
+stealthspecter	Stealth Specter	4	SK_Military_TacticalTrousers_L; SK_Streetwear_BikerJacketHoodie_L
+cyberpunk	The Synthsprawler	4	item:bodycosmetics-technical-cyberskin-01
+ftue-04-tracklayer	Track Player	4	
+deathbyrhodentrocker	Wrath of Rats	4	SK_Socks_ThighHigh_L
+template	Arch Rival	3	SK_Samurai_GetaShoes_L; item:hairs-updostylized
+summercasual	Beach Of Decorum	3	
+suitplaid	Boardroom Battler	3	SK_FancyDress_DressShoes_L; SK_FancyDress_SuitJacket_L; SK_Socks_Quarter_L
+cutemilitarydress	Dressed To Deploy	3	item:attachment-militarymedal-pink; item:municipal-boots-leatherrough-bow
+samurai02	FINALS Samurai	3	SK_Samurai_Pants02_L
+bombsuit	Hazard Duty	3	SK_Military_AssaultPants_L; SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L
+sniper	Hedge Hunter	3	item:military-snipertop-windbreaker
+street-iseult	ISEUL-T - Bias Wrecker	3	SK_Streetwear_BaseTankTop_L; SK_Streetwear_Jacket_L; SK_Streetwear_MessengerBag_L
+ftue-02-lowprofile	Low Profile	3	SK_Casual_LongHoodie_L
+archersportevent	Marks Master	3	
+metrodrifter	Metro Drifter	3	SK_Military_CombatPants_L; SK_Military_CombatVest_L; SK_Military_DrifterCape_L
+boxersportevent	Neutral Corner	3	
+frogcostume	Pond Dweller	3	SK_Cute_FrogShoes_L
+japaneserobot	Protocol Core	3	item:robots-japaneserobot-base
+kawaii	Sakura Streetwear	3	SK_Casual_LongHoodie_L
+sushichef	Tempura Tactician	3	SK_Samurai_ClothTopNoBandage_L
+mechanic	The Gearhead	3	
+redurban	The Punktuator	3	SK_Military_TacticalBoots_L; SK_SciFiHelmet_L
+shinobi	The Saboteur	3	SK_Ninja_ShinobiRope_L
+ronin	The Wanderer	3	SK_Samurai_ClothTop_L; SK_Samurai_GetaShoes_L; SK_Samurai_WornCape_L
+tanuki	Trickpaw Tanuki	3	SK_Cute_TailRounded_L; SK_Cute_TanukiCostumeFur_L; SK_Cute_TanukiFurPlanes_L
+sentinelyellow	Virtual World Warrior	3	
+cnspersona	Ariad, CNS	2	SK_Streetwear_FaceGlitch_L; SK_Streetwear_PufferVestGlitch_L; SK_Streetwear_SneakersUntiedGlitch_L; SK_Streetwear_TechJoggersGlitch_L
+bunnycostume	Bank Rabbit	2	SK_Cute_BunnyCostumeFur_L
+cuteskeleton	Bony Boo	2	SK_Socks_Quarter_L
+easterevent	Bunny Bash	2	
+urbanoperative2	City Lancer	2	SK_Streetwear_TacticalVestPolo_L
+retrofashion	COLÖRFAST Casual	2	
+action	Combo Calculator	2	SK_Streetwear_VarsityJacket_L
+gothic	Darque Mood	2	SK_Goth_L
+whiteurban	DXZ Set	2	SK_Streetwear_BikerJacketHoodie_L
+racedriver	HOLTOW Insured Driver	2	SK_Racing_Helmet_L
+atd	Impact Candidate	2	SK_Streetwear_HeistTorso_L; item:attachments-mannequinhead
+tvhead	Max Viewing	2	
+owlhead	Nocturnal Wisdom	2	SK_Casual_Sweater_L; SK_Cowboy_Poncho_L
+punk	The Aggressor	2	SK_Streetwear_BikerJacketHoodie_L
+soldier-mercenary	The Mercenary	2	SK_Military_LanyardBracelet_L; SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Military_TacticalHeadphones_L; SK_Military_TacticalTrousers_L; SK_Military_TacticalVest_L; item:attachment-coweggcharm
+swat	VAIIYA Arena Guard	2	SK_Military_AssaultPants_L; SK_Military_SWATVest_L; SK_Military_TacticalBoots_L; SK_Military_TacticalHelmet_L
+ftue-01-arenaready	Arena Ready	1	
+street-pandahead	Bamboo Brawler	1	
+ftue-05-baselineace	Baseline Ace	1	
+greenalien	Captain Saucerian	1	SK_Streetwear_BoilerSuitTorso_L
+americanfootballerredblue	Cash Box Quarterback	1	SK_Socks_ThighHigh_L
+americanfootballerwhiteorange	Cash Box Quarterback	1	SK_Socks_ThighHigh_L
+americanfootballeryellowblack	Cash Box Quarterback	1	SK_Socks_ThighHigh_L
+americanfootballeryellowpurple	Cash Box Quarterback	1	SK_Socks_ThighHigh_L
+americanfootballer	Cash Box Quarterback	1	SK_Socks_ThighHigh_L
+closedbeta2-a	CB2 Comfort	1	
+closedbeta2-b	CB2 Stealth	1	SK_Military_TacticalTrousers_L
+starterset-closedbetareward	Closed Beta Casual	1	
+varsity-closedbeta	Closed Beta Chic	1	SK_Streetwear_VarsityJacket_L
+biohazardyellow	Contam Couture	1	SK_Casual_WaterproofBoots_L
+lasvegascowboy	Downtown Desperado	1	SK_Cowboy_CasualPants_L; item:sport-glasses-metal-goldbrown
+street-gangnam	Draco Star	1	SK_Streetwear_VarsityJacket_L
+ftue-03-freshformation	Fresh Formation	1	SK_Streetwear_BandanaCap_L; SK_Streetwear_BikerJacketHoodie_L
+street-skullperson	Glowy Bones	1	SK_Streetwear_SmartWatch_L
+vintagecowboy	High-noon Noir	1	item:casual-shirtrolledupsleeves-cotton-black; item:cowboy-casualpants-denim-black; item:cowboy-flathat-base-black; item:cowboy-spurboots-leather-blackwhite; item:streetwear-singleglove-leather-black
+street-kawaii	Kawaii Paws	1	SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Streetwear_VarsityJacket_L
+suit-goldmask	Masked Mogul	1	SK_FancyDress_DressShoes_L; SK_FancyDress_SuitJacket_L; SK_Socks_Quarter_L
+neoncowboy	Neon Nightslinger	1	SK_Cowboy_JeansJacketNeon_L; SK_Cowboy_JeansJacket_L; SK_Cowboy_JeansNeon_L; SK_Cowboy_SpurBootsNeon_L
+christmaself	North Pole Glow-up	1	SK_Casual_Sweater_L; SK_Christmas_ChristmasAntlers_L
+ballerina-black	Obsidian Pointe	1	SK_Ballerina_TutuSkirt_L
+openbetaospuze	OSPUZE OB-STRUCTOR	1	SK_Military_TacticalTrousers_L
+lasvegasperformerwhite	Rockabilly	1	
+redpandahead	Rusty Rascal	1	SK_Socks_Quarter_L
+classicsoldier	S.O. Sleek	1	SK_Military_AssaultPants_L; SK_Military_AssaultVest_L; SK_Military_TacticalBoots_L; SK_Military_TacticalHelmet_L
+junglesoldierplaystation	S.O. Sleek	1	SK_Military_AssaultVest_L; SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Military_TacticalHelmet_L; SK_Military_TacticalTrousers_L
+snowsoldierplaystation	S.O. Sleek	1	SK_Military_AssaultVest_L; SK_Military_TacticalBoots_L; SK_Military_TacticalGloves_L; SK_Military_TacticalHelmet_L; SK_Military_TacticalTrousers_L
+skillissue	Skill Issue Set	1	
+ballerina	Snowflake Pointe	1	SK_Ballerina_TutuSkirt_L
+sneakyfox	Spirited Vixen	1	SK_Socks_Quarter_L
+starterset-02	Sporty Starter Set	1	
+heist	Spotlight Stealer	1	SK_Military_TacticalBoots_L; SK_Streetwear_HeistBag_L; SK_Streetwear_HeistTorso_L; SK_Streetwear_HeistVest_L
+starterset-01	The Original Groutfit	1	SK_Shirt_L
+blackstreet	Urban Operative	1	SK_Military_TacticalTrousers_L; SK_Racing_Helmet_L; SK_Streetwear_BaseTankTop_L; SK_Streetwear_Jacket_L
+boxervolpe	VOLPE Haptic Jab	1	
+bride	Vow Warrior	1	SK_Cowboy_LowBoots_L; SK_FancyDress_WeddingDressGown_L; SK_FancyDress_WeddingNecklace_L

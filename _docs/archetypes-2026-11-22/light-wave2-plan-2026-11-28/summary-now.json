@@ -1,0 +1,71 @@
+{
+ "assumed": [],
+ "presets": 352,
+ "presetsWhole": 44,
+ "blockersPerPreset": {
+  "0": 44,
+  "1": 105,
+  "2": 89,
+  "3": 58,
+  "4": 29,
+  "5+": 27
+ },
+ "facePiecesNotModelled": 35,
+ "byCategory": {
+  "skipped: medium changed in the game": {
+   "blockers": 75,
+   "presetsHeldOffAlone": 31,
+   "presetsTouched": 139
+  },
+  "refused: UV0 differs (proof 3/3')": {
+   "blockers": 51,
+   "presetsHeldOffAlone": 28,
+   "presetsTouched": 104
+  },
+  "not on the source route (Medium-first)": {
+   "blockers": 156,
+   "presetsHeldOffAlone": 18,
+   "presetsTouched": 112
+  },
+  "refused: other proof": {
+   "blockers": 27,
+   "presetsHeldOffAlone": 9,
+   "presetsTouched": 50
+  },
+  "refused: skin joints differ": {
+   "blockers": 46,
+   "presetsHeldOffAlone": 8,
+   "presetsTouched": 67
+  },
+  "skipped: live Medium reweighted": {
+   "blockers": 25,
+   "presetsHeldOffAlone": 4,
+   "presetsTouched": 36
+  },
+  "refused: read not current": {
+   "blockers": 7,
+   "presetsHeldOffAlone": 4,
+   "presetsTouched": 23
+  },
+  "refused: material slots differ": {
+   "blockers": 7,
+   "presetsHeldOffAlone": 2,
+   "presetsTouched": 11
+  },
+  "skipped: swap conflict": {
+   "blockers": 1,
+   "presetsHeldOffAlone": 1,
+   "presetsTouched": 1
+  },
+  "skipped: medium not in the active index": {
+   "blockers": 7,
+   "presetsHeldOffAlone": 0,
+   "presetsTouched": 2
+  },
+  "Light offset rule": {
+   "blockers": 3,
+   "presetsHeldOffAlone": 0,
+   "presetsTouched": 3
+  }
+ }
+}

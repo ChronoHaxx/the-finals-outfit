@@ -1,0 +1,404 @@
+rank	blocker	category	presetsHeldOffAlone	presetsBlocked	items
+1	SK_Socks_Quarter_L	refused: UV0 differs (proof 3/3')	9	21	18
+2	SK_Socks_ThighHigh_L	skipped: medium changed in the game	6	8	8
+3	SK_Streetwear_VarsityJacket_L	refused: UV0 differs (proof 3/3')	3	4	4
+4	SK_Ballerina_TutuSkirt_L	refused: UV0 differs (proof 3/3')	3	3	3
+5	SK_Steampunk_VestWithHood_L	skipped: medium changed in the game	3	3	3
+6	SK_Military_DoubleHolsterPants_L	refused: UV0 differs (proof 3/3')	2	10	10
+7	SK_Military_TacticalTrousers_L	skipped: medium changed in the game	2	8	8
+8	SK_Casual_Sweater_L	refused: skin joints differ	2	5	5
+9	SK_Streetwear_BikerJacketHoodie_L	skipped: medium changed in the game	2	5	5
+10	item:attachments-coin-01	not on the source route (Medium-first)	2	3	1
+11	SK_Casual_LongHoodie_L	skipped: medium changed in the game	2	2	2
+12	SK_Military_DedeVest_L	refused: other proof	2	2	2
+13	SK_Military_MilitaryMechanicJacket_L	refused: UV0 differs (proof 3/3')	2	2	2
+14	SK_Mohawk_L	skipped: medium changed in the game	2	2	2
+15	SK_Ninja_ShinobiRope_L	skipped: medium changed in the game	2	2	2
+16	SK_Robots_SportyRobotLegs_L	refused: UV0 differs (proof 3/3')	2	2	2
+17	SK_Military_TacticalBoots_L	skipped: medium changed in the game	1	22	20
+18	SK_Military_TacticalGloves_L	skipped: medium changed in the game	1	17	15
+19	SK_FancyDress_SuitJacket_L	skipped: live Medium reweighted	1	7	7
+20	SK_Military_AssaultVest_L	refused: other proof	1	7	7
+21	SK_Military_CombatPants_L	skipped: medium changed in the game	1	7	7
+22	SK_Streetwear_HeistTorso_L	skipped: medium changed in the game	1	7	7
+23	SK_Streetwear_SkiMask_L	refused: read not current	1	7	7
+24	SK_Military_CombatVest_L	skipped: medium changed in the game	1	6	6
+25	SK_FromTencent_AsianSpiritBoots_L	refused: other proof	1	5	5
+26	SK_Streetwear_ClosedRainJacket_L	refused: skin joints differ	1	5	5
+27	SK_Streetwear_HeistBag_L	skipped: medium changed in the game	1	5	5
+28	SK_AmmoBackpack_L	refused: other proof	1	4	4
+29	SK_Cowboy_CasualPants_L	skipped: medium changed in the game	1	4	4
+30	SK_Halloween_LowHeels_L	refused: material slots differ	1	4	4
+31	SK_HighPonytail_Tail_L	refused: read not current	1	4	4
+32	SK_Military_SWATVest_L	skipped: medium changed in the game	1	4	4
+33	SK_Municipal_RescueHarness_L	skipped: medium changed in the game	1	4	4
+34	SK_Streetwear_BoilerSuitTorso_L	refused: skin joints differ	1	4	4
+35	SK_Racing_Helmet_L	refused: other proof	1	3	3
+36	SK_SciFi_TechBomberJacket_L	skipped: medium changed in the game	1	3	3
+37	SK_Casual_WaterproofBoots_L	skipped: medium changed in the game	1	2	2
+38	SK_Cowboy_DusterCoat_L	skipped: live Medium reweighted	1	2	2
+39	SK_Medieval_KnightTopPlain_L	skipped: medium changed in the game	1	2	2
+40	SK_Medieval_TechJacketHarness_L	refused: read not current	1	2	2
+41	SK_Robots_RetroRobotHands_L	refused: skin joints differ	1	2	2
+42	SK_Streetwear_TacticalVestPolo_L	refused: UV0 differs (proof 3/3')	1	2	2
+43	SK_Cowboy_Coat_L	skipped: live Medium reweighted	1	1	1
+44	SK_CrossPromo_NRSuit_L	refused: UV0 differs (proof 3/3')	1	1	1
+45	SK_Cute_BunnyCostumeFur_L	refused: material slots differ	1	1	1
+46	SK_Cute_FrogShoes_L	refused: UV0 differs (proof 3/3')	1	1	1
+47	SK_Goth_L	skipped: swap conflict	1	1	1
+48	SK_Military_SciFiGloves_L	refused: UV0 differs (proof 3/3')	1	1	1
+49	SK_Monsters_KaijuBody_L	refused: skin joints differ	1	1	1
+50	SK_Robots_RobotWarriorTop_L	refused: other proof	1	1	1
+51	SK_Samurai_ClothTopNoBandage_L	refused: skin joints differ	1	1	1
+52	SK_Samurai_Pants02_L	refused: other proof	1	1	1
+53	SK_Shirt_L	refused: skin joints differ	1	1	1
+54	SK_Space_AstronautSuit_L	skipped: medium changed in the game	1	1	1
+55	SK_Space_SpaceCape_L	skipped: live Medium reweighted	1	1	1
+56	SK_Space_SpaceCombatTorso_L	refused: read not current	1	1	1
+57	SK_Space_SpaceSoldierBandolier_L	refused: skin joints differ	1	1	1
+58	SK_Sport_FencerGlove_L	skipped: medium changed in the game	1	1	1
+59	SK_Streetwear_BikerJacket_L	skipped: medium changed in the game	1	1	1
+60	SK_Streetwear_OversizedJacket_L	refused: other proof	1	1	1
+61	SK_Streetwear_SkirtHipChain_L	refused: other proof	1	1	1
+62	SK_Streetwear_SmartWatch_L	skipped: medium changed in the game	1	1	1
+63	item:attachments-banana-01	not on the source route (Medium-first)	1	1	1
+64	item:attachments-cansoda-ospuzetiger	not on the source route (Medium-first)	1	1	1
+65	item:bodycosmetics-technical-cyberskin-01	not on the source route (Medium-first)	1	1	1
+66	item:cowboy-huntingknife-nylon	not on the source route (Medium-first)	1	1	1
+67	item:medieval-elegantknightlegs-steel	not on the source route (Medium-first)	1	1	1
+68	item:mexico-traditionalponcho-wool	not on the source route (Medium-first)	1	1	1
+69	item:military-hardcase-plastic-darkblue	not on the source route (Medium-first)	1	1	1
+70	item:military-snipertop-windbreaker	not on the source route (Medium-first)	1	1	1
+71	item:monsters-swampulahead-base	not on the source route (Medium-first)	1	1	1
+72	item:robots-japaneserobot-base	not on the source route (Medium-first)	1	1	1
+73	item:robots-japaneserobot-base-black	not on the source route (Medium-first)	1	1	1
+74	item:scifi-katanas-metal	not on the source route (Medium-first)	1	1	1
+75	item:space-alienhead2-plastic	not on the source route (Medium-first)	1	1	1
+76	item:space-pioneerspacehelmet-metal	not on the source route (Medium-first)	1	1	1
+77	item:sport-fencermask-led-alliance	not on the source route (Medium-first)	1	1	1
+78	item:traditional-urbanwarriorsword-leather-gold	not on the source route (Medium-first)	1	1	1
+79	SK_Streetwear_TechGloves_L	refused: skin joints differ	0	14	14
+80	SK_Military_AssaultPants_L	refused: UV0 differs (proof 3/3')	0	12	12
+81	SK_Military_TacticalHelmet_L	skipped: medium changed in the game	0	9	9
+82	SK_Streetwear_BaseTankTop_L	skipped: medium changed in the game	0	8	8
+83	SK_Casual_ShortSkirt_L	refused: read not current	0	7	7
+84	SK_Pirate_CaptainPants_L	skipped: medium changed in the game	0	5	5
+85	SK_FancyDress_DressShoes_L	skipped: medium changed in the game	0	4	4
+86	SK_Historic_VikingCloak_L	skipped: live Medium reweighted	0	4	4
+87	SK_Pirate_CaptainBoots_L	skipped: medium changed in the game	0	4	4
+88	SK_Streetwear_Jacket_L	skipped: medium changed in the game	0	4	4
+89	SK_FancyDress_WeddingNecklace_L	refused: other proof	0	3	3
+90	SK_FromTencent_AsianSpiritBelt_L	refused: other proof	0	3	3
+91	SK_FromTencent_AsianSpiritGloves_L	skipped: medium changed in the game	0	3	3
+92	SK_Monsters_BigFootCostumeHands_L	refused: material slots differ	0	3	3
+93	SK_Samurai_WornCape_L	refused: other proof	0	3	3
+94	SK_Streetwear_TechPants_L	refused: skin joints differ	0	3	3
+95	SK_Traditional_LunarBoots_L	refused: UV0 differs (proof 3/3')	0	3	3
+96	SK_WorkUniforms_ShirtRolledUpSleeves_L	skipped: medium changed in the game	0	3	3
+97	SK_WorkUniforms_Tie_L	skipped: medium changed in the game	0	3	3
+98	SK_PonytailLow_L	refused: UV0 differs (proof 3/3')	0	3	2
+99	SK_Streetwear_PopGothShoes_L	skipped: medium changed in the game	0	3	1
+100	SK_Streetwear_PopMic_L	refused: UV0 differs (proof 3/3')	0	3	1
+101	SK_Casual_WaterproofGloves_L	skipped: medium changed in the game	0	2	2
+102	SK_Cowboy_Poncho_L	skipped: live Medium reweighted	0	2	2
+103	SK_FancyDress_Gloves_L	skipped: medium changed in the game	0	2	2
+104	SK_FancyDress_Harness_L	skipped: live Medium reweighted	0	2	2
+105	SK_FromTencent_AsianSpiritJacket_L	skipped: medium changed in the game	0	2	2
+106	SK_FromTencent_AsianSpiritWraps01_L	skipped: medium changed in the game	0	2	2
+107	SK_Historic_EasternEmperorBelt_L	refused: skin joints differ	0	2	2
+108	SK_Historic_EasternEmperorGauntlet_L	refused: skin joints differ	0	2	2
+109	SK_Historic_EasternEmperorLoinArmor_L	refused: skin joints differ	0	2	2
+110	SK_Historic_EasternEmperorPants_L	refused: skin joints differ	0	2	2
+111	SK_Historic_EasternEmperorShoes_L	refused: skin joints differ	0	2	2
+112	SK_Historic_EasternEmperorUpperBody_L	refused: skin joints differ	0	2	2
+113	SK_Historic_EmpressShoes_L	refused: UV0 differs (proof 3/3')	0	2	2
+114	SK_Historic_VikingLoincloth_L	refused: skin joints differ	0	2	2
+115	SK_Historic_VikingShoulderFur_L	refused: other proof	0	2	2
+116	SK_Medieval_DemonCorset_L	refused: UV0 differs (proof 3/3')	0	2	2
+117	SK_Medieval_DemonFishnet_L	refused: UV0 differs (proof 3/3')	0	2	2
+118	SK_Medieval_JesterHat_L	skipped: medium changed in the game	0	2	2
+119	SK_Medieval_KnightArmsPlain_L	refused: UV0 differs (proof 3/3')	0	2	2
+120	SK_Medieval_KnightCape_L	refused: skin joints differ	0	2	2
+121	SK_Medieval_KnightTop_L	refused: UV0 differs (proof 3/3')	0	2	2
+122	SK_Military_DrifterCape_L	skipped: medium changed in the game	0	2	2
+123	SK_Military_TacticalHeadphones_L	skipped: medium changed in the game	0	2	2
+124	SK_Military_TacticalVest_L	skipped: medium changed in the game	0	2	2
+125	SK_Military_TigerWarriorArmour_L	skipped: live Medium reweighted	0	2	2
+126	SK_Monsters_EasternDemonGauntlet_L	refused: skin joints differ	0	2	2
+127	SK_Pirate_CaptainJacket_L	skipped: medium changed in the game	0	2	2
+128	SK_Pirate_PoetShirtWithVest_L	refused: other proof	0	2	2
+129	SK_PonytailLow_02_L	refused: skin joints differ	0	2	2
+130	SK_RoboticOrbNeck_L	refused: other proof	0	2	2
+131	SK_Robots_CordBelt_L	refused: skin joints differ	0	2	2
+132	SK_Samurai_GetaShoes_L	skipped: medium changed in the game	0	2	2
+133	SK_SciFi_PantswithStraps_L	refused: skin joints differ	0	2	2
+134	SK_SciFi_SciFiKnightBottom_L	refused: UV0 differs (proof 3/3')	0	2	2
+135	SK_Space_SpacePilotPants_L	refused: UV0 differs (proof 3/3')	0	2	2
+136	SK_Streetwear_HeistVest_L	skipped: medium changed in the game	0	2	2
+137	SK_Streetwear_MessengerBag_L	refused: read not current	0	2	2
+138	SK_Streetwear_TechBoots_L	refused: skin joints differ	0	2	2
+139	SK_Traditional_LunarBoleroShortSleeve_L	skipped: live Medium reweighted	0	2	2
+140	SK_Traditional_LunarDressTop_L	skipped: live Medium reweighted	0	2	2
+141	SK_Traditional_LunarDress_L	skipped: medium changed in the game	0	2	2
+142	SK_Traditional_LunarLegCover_L	skipped: medium changed in the game	0	2	2
+143	SK_Traditional_LunarBracelet_L	skipped: medium changed in the game	0	2	1
+144	SK_Traditional_LunarRings_L	refused: skin joints differ	0	2	1
+145	item:attachments-namebadge-01	not on the source route (Medium-first)	0	2	1
+146	item:facialhairs-mustacheseventies-black	not on the source route (Medium-first)	0	2	1
+147	item:hairs-curtainfade-coolbrown	not on the source route (Medium-first)	0	2	1
+148	item:meta-botgloves-cotton	not on the source route (Medium-first)	0	2	1
+149	SK_Casual_ChainBelt_L	refused: UV0 differs (proof 3/3')	0	1	1
+150	SK_Casual_ComfyBoots_L	refused: UV0 differs (proof 3/3')	0	1	1
+151	SK_Casual_FrontTieCropTopSleeves_L	skipped: live Medium reweighted	0	1	1
+152	SK_Casual_HeadPhonesAntennaPart_L	refused: read not current	0	1	1
+153	SK_Casual_HeadscarfStraps_L	refused: UV0 differs (proof 3/3')	0	1	1
+154	SK_Casual_WinterScarf_L	skipped: live Medium reweighted	0	1	1
+155	SK_Christmas_ChristmasAntlers_L	refused: UV0 differs (proof 3/3')	0	1	1
+156	SK_Christmas_ElfDress_L	refused: material slots differ	0	1	1
+157	SK_Christmas_ElfMantle_L	refused: UV0 differs (proof 3/3')	0	1	1
+158	SK_Christmas_ElfTop_L	refused: UV0 differs (proof 3/3')	0	1	1
+159	SK_Cowboy_Bandolier_L	refused: UV0 differs (proof 3/3')	0	1	1
+160	SK_Cowboy_CoatCape_L	refused: UV0 differs (proof 3/3')	0	1	1
+161	SK_Cowboy_JeansJacketNeon_L	refused: skin joints differ	0	1	1
+162	SK_Cowboy_JeansJacket_L	skipped: medium changed in the game	0	1	1
+163	SK_Cowboy_JeansNeon_L	refused: UV0 differs (proof 3/3')	0	1	1
+164	SK_Cowboy_LowBoots_L	skipped: medium changed in the game	0	1	1
+165	SK_Cowboy_SpurBootsNeon_L	refused: UV0 differs (proof 3/3')	0	1	1
+166	SK_Cute_TailRounded_L	refused: material slots differ	0	1	1
+167	SK_Cute_TanukiCostumeFur_L	refused: material slots differ	0	1	1
+168	SK_Cute_TanukiFurPlanes_L	refused: skin joints differ	0	1	1
+169	SK_FancyDress_WeddingDressGown_L	refused: UV0 differs (proof 3/3')	0	1	1
+170	SK_FromTencent_MilitaryMonkVest_L	skipped: medium changed in the game	0	1	1
+171	SK_FromTencent_MonkPants_L	refused: other proof	0	1	1
+172	SK_FromTencent_OperaClothingJacket_L	skipped: medium changed in the game	0	1	1
+173	SK_FromTencent_OperaClothingPant_L	refused: other proof	0	1	1
+174	SK_GeishaHairAccessories_01_A_L	refused: other proof	0	1	1
+175	SK_Halloween_Tights_L	refused: skin joints differ	0	1	1
+176	SK_Halloween_VampireCapelet_L	refused: skin joints differ	0	1	1
+177	SK_Halloween_VampireFur_L	refused: other proof	0	1	1
+178	SK_Historic_EasternEmperorCape_L	skipped: live Medium reweighted	0	1	1
+179	SK_Historic_EasternEmperorGauntletUltimate_L	refused: skin joints differ	0	1	1
+180	SK_Historic_EasternEmperorPlume_L	refused: UV0 differs (proof 3/3')	0	1	1
+181	SK_Historic_EasternEmperorUpperBodyUltimate_L	skipped: live Medium reweighted	0	1	1
+182	SK_Historic_NeckCape_L	skipped: live Medium reweighted	0	1	1
+183	SK_Hologram_AlfaActaPantsHologram_L	skipped: medium changed in the game	0	1	1
+184	SK_Hologram_BackHologram01_L	skipped: medium changed in the game	0	1	1
+185	SK_Hologram_HoltowGlovesHologramS8_L	refused: material slots differ	0	1	1
+186	SK_Hologram_VaiiyaVestHologram_L	skipped: medium changed in the game	0	1	1
+187	SK_Medieval_DragonSlayerSkirt_L	skipped: medium changed in the game	0	1	1
+188	SK_Medieval_ElfPrincessLegCoversUltimate_L	refused: other proof	0	1	1
+189	SK_Medieval_ElfPrincessMask_L	skipped: medium changed in the game	0	1	1
+190	SK_Medieval_JesterTornNeckCape_L	skipped: live Medium reweighted	0	1	1
+191	SK_Medieval_KnightArmCloths_L	skipped: live Medium reweighted	0	1	1
+192	SK_Medieval_NecromancerParts_L	refused: UV0 differs (proof 3/3')	0	1	1
+193	SK_Medieval_PeasantHipBelt_L	refused: skin joints differ	0	1	1
+194	SK_Medieval_PeasantShoulderBag_L	refused: other proof	0	1	1
+195	SK_Medieval_PeasantSkirt_L	refused: skin joints differ	0	1	1
+196	SK_Medieval_SkeletonWarriorChainmailSleeves_L	refused: other proof	0	1	1
+197	SK_Medieval_SkeletonWarriorHelmetChainmail_L	skipped: live Medium reweighted	0	1	1
+198	SK_Medieval_SkeletonWarriorParts_L	refused: UV0 differs (proof 3/3')	0	1	1
+199	SK_Medieval_TacticalKnightBelt_L	refused: UV0 differs (proof 3/3')	0	1	1
+200	SK_Medieval_TacticalKnightTop_L	refused: UV0 differs (proof 3/3')	0	1	1
+201	SK_Medieval_WizardParts_L	skipped: medium changed in the game	0	1	1
+202	SK_Mexico_AncientArmDetails_L	skipped: medium changed in the game	0	1	1
+203	SK_Mexico_TraditionalPoncho_L	skipped: medium changed in the game	0	1	1
+204	SK_Military_AssaultPantsNoKneepad_L	refused: UV0 differs (proof 3/3')	0	1	1
+205	SK_Military_BulletBandolier_L	refused: UV0 differs (proof 3/3')	0	1	1
+206	SK_Military_CardboardCombatVest_L	skipped: medium changed in the game	0	1	1
+207	SK_Military_LanyardBracelet_L	skipped: medium changed in the game	0	1	1
+208	SK_Military_MilitaryMechanicJacketNoTshirt_L	refused: other proof	0	1	1
+209	SK_Military_OpenShirtWithDogTag_L	skipped: medium changed in the game	0	1	1
+210	SK_Military_OperatorHarnessParts_L	refused: other proof	0	1	1
+211	SK_Military_RiotMedievalPants_L	refused: other proof	0	1	1
+212	SK_Military_SniperBootsGlitch_L	skipped: medium not in the active index	0	1	1
+213	SK_Military_WaistPouches_L	refused: skin joints differ	0	1	1
+214	SK_Monsters_BigFootCostumeFeetFur_L	refused: UV0 differs (proof 3/3')	0	1	1
+215	SK_Monsters_BigFootCostumeFur_L	refused: UV0 differs (proof 3/3')	0	1	1
+216	SK_Monsters_EasternDemonBeard_L	skipped: medium changed in the game	0	1	1
+217	SK_Monsters_EasternDemonMask_L	skipped: live Medium reweighted	0	1	1
+218	SK_Pirate_CaptainCape_L	skipped: live Medium reweighted	0	1	1
+219	SK_Pirate_CaptainHat_L	skipped: medium changed in the game	0	1	1
+220	SK_Pirate_PirateBandolier_L	skipped: medium changed in the game	0	1	1
+221	SK_Pirate_PirateCape_L	refused: skin joints differ	0	1	1
+222	SK_Pirate_SeaBandolier_L	skipped: medium changed in the game	0	1	1
+223	SK_Robots_SynthHelmetAntenna_L	refused: other proof	0	1	1
+224	SK_Samurai_ClothTop_L	refused: skin joints differ	0	1	1
+225	SK_Samurai_SwatVestSamuraiGlitch_L	skipped: medium not in the active index	0	1	1
+226	SK_Samurai_SwatVestSamurai_L	refused: UV0 differs (proof 3/3')	0	1	1
+227	SK_SciFiHelmet_L	refused: other proof	0	1	1
+228	SK_SciFi_CyberBoots_L	refused: skin joints differ	0	1	1
+229	SK_SciFi_CyberCape_L	refused: skin joints differ	0	1	1
+230	SK_SciFi_FoxTail_L	refused: skin joints differ	0	1	1
+231	SK_SciFi_SciFiKnightHeadwearHead_L	refused: UV0 differs (proof 3/3')	0	1	1
+232	SK_SciFi_TigerRobotBomberJacketStraps_L	skipped: live Medium reweighted	0	1	1
+233	SK_SciFi_UrbanTechSleeves_L	refused: UV0 differs (proof 3/3')	0	1	1
+234	SK_SciFi_UrbanTechVest_L	skipped: live Medium reweighted	0	1	1
+235	SK_Socks_Crew_L	skipped: medium changed in the game	0	1	1
+236	SK_Socks_KneeHigh_L	skipped: medium changed in the game	0	1	1
+237	SK_Space_SpaceBracerScreen_L	refused: skin joints differ	0	1	1
+238	SK_Space_SpacePilotHipRadioUltimate_L	refused: skin joints differ	0	1	1
+239	SK_Space_SpacePilotJacketUltimate_L	refused: UV0 differs (proof 3/3')	0	1	1
+240	SK_Space_SpacePilotJacket_L	refused: UV0 differs (proof 3/3')	0	1	1
+241	SK_Space_SpacePilotPantsBelt_L	refused: skin joints differ	0	1	1
+242	SK_Streetwear_BandanaCap_L	skipped: medium changed in the game	0	1	1
+243	SK_Streetwear_CombinedStockings_L	refused: UV0 differs (proof 3/3')	0	1	1
+244	SK_Streetwear_CropTopHoodie_L	skipped: live Medium reweighted	0	1	1
+245	SK_Streetwear_CroppedTshirtOversize_L	skipped: medium changed in the game	0	1	1
+246	SK_Streetwear_CrystalHeadband_L	skipped: medium changed in the game	0	1	1
+247	SK_Streetwear_FaceGlitch_L	skipped: medium not in the active index	0	1	1
+248	SK_Streetwear_PopBraceletSet_L	skipped: medium changed in the game	0	1	1
+249	SK_Streetwear_PufferVestGlitch_L	skipped: medium not in the active index	0	1	1
+250	SK_Streetwear_RingWrapBracelet_L	skipped: medium changed in the game	0	1	1
+251	SK_Streetwear_SneakersUntiedGlitch_L	skipped: medium not in the active index	0	1	1
+252	SK_Streetwear_StockingsSocks_L	refused: UV0 differs (proof 3/3')	0	1	1
+253	SK_Streetwear_TechCropTopArmPouch_L	refused: skin joints differ	0	1	1
+254	SK_Streetwear_TechCropTopNoBags_L	refused: skin joints differ	0	1	1
+255	SK_Streetwear_TechCropTop_L	refused: skin joints differ	0	1	1
+256	SK_Streetwear_TechJoggersGlitchCNS_L	skipped: medium not in the active index	0	1	1
+257	SK_Streetwear_TechJoggersGlitch_L	skipped: medium not in the active index	0	1	1
+258	SK_Traditional_CloudBagMirrored_L	skipped: medium changed in the game	0	1	1
+259	SK_Traditional_CloudBag_L	refused: UV0 differs (proof 3/3')	0	1	1
+260	SK_Traditional_GeishaGothSkirtBack_L	refused: skin joints differ	0	1	1
+261	SK_Traditional_LunarCape_L	skipped: medium changed in the game	0	1	1
+262	SK_Traditional_RabbitMask_L	refused: skin joints differ	0	1	1
+263	SK_WorkUniforms_Apron_L	skipped: live Medium reweighted	0	1	1
+264	SK_WorkUniforms_CatEars_L	refused: UV0 differs (proof 3/3')	0	1	1
+265	SK_WorkUniforms_CuteDressTop_L	skipped: live Medium reweighted	0	1	1
+266	item:asiansword-01	not on the source route (Medium-first)	0	1	1
+267	item:assets-cutetechhelmet	not on the source route (Medium-first)	0	1	1
+268	item:attachment-coweggcharm	not on the source route (Medium-first)	0	1	1
+269	item:attachment-geofence-01-arctic	not on the source route (Medium-first)	0	1	1
+270	item:attachment-geofence-01-ntmr-01	not on the source route (Medium-first)	0	1	1
+271	item:attachment-mask-gasmask-03-alfaacta	not on the source route (Medium-first)	0	1	1
+272	item:attachment-mask-paintball-01-plastic-esportkz	not on the source route (Medium-first)	0	1	1
+273	item:attachment-militarymedal-pink	not on the source route (Medium-first)	0	1	1
+274	item:attachment-pressuregauge-01	not on the source route (Medium-first)	0	1	1
+275	item:attachment-roundsunglasses-metallic-arenase-b682	not on the source route (Medium-first)	0	1	1
+276	item:attachments-arrowmedieval-01	not on the source route (Medium-first)	0	1	1
+277	item:attachments-banana-lowerback-apesquad	not on the source route (Medium-first)	0	1	1
+278	item:attachments-baseballbat-matte-orf	not on the source route (Medium-first)	0	1	1
+279	item:attachments-clover-01	not on the source route (Medium-first)	0	1	1
+280	item:attachments-crystalballhead	not on the source route (Medium-first)	0	1	1
+281	item:attachments-detectivebadge-01	not on the source route (Medium-first)	0	1	1
+282	item:attachments-drinkingcup	not on the source route (Medium-first)	0	1	1
+283	item:attachments-football-01	not on the source route (Medium-first)	0	1	1
+284	item:attachments-lute-01-back	not on the source route (Medium-first)	0	1	1
+285	item:attachments-mannequinhead	not on the source route (Medium-first)	0	1	1
+286	item:attachments-militaryglasses-volpe	not on the source route (Medium-first)	0	1	1
+287	item:attachments-pizzaplushie-01	not on the source route (Medium-first)	0	1	1
+288	item:attachments-scifihelmet-alt-envy	not on the source route (Medium-first)	0	1	1
+289	item:attachments-spacetiara-01	not on the source route (Medium-first)	0	1	1
+290	item:attachments-weddingbouquet-01	not on the source route (Medium-first)	0	1	1
+291	item:attachments-wizardstaff-01	not on the source route (Medium-first)	0	1	1
+292	item:bodycosmetics-bodypaint-wraith-02	not on the source route (Medium-first)	0	1	1
+293	item:bodycosmetics-eyes-emissiveblue-03	not on the source route (Medium-first)	0	1	1
+294	item:bodycosmetics-eyes-emissivegreen-04	not on the source route (Medium-first)	0	1	1
+295	item:bodycosmetics-makeup-casual-01	not on the source route (Medium-first)	0	1	1
+296	item:bodycosmetics-makeup-glitterglam-05	not on the source route (Medium-first)	0	1	1
+297	item:casual-shirtrolledupsleeves-cotton-black	not on the source route (Medium-first)	0	1	1
+298	item:cowboy-casualpants-denim-black	not on the source route (Medium-first)	0	1	1
+299	item:cowboy-flathat-base-black	not on the source route (Medium-first)	0	1	1
+300	item:cowboy-huntingknife-leather-bandit	not on the source route (Medium-first)	0	1	1
+301	item:cowboy-huntingknife-nylon-fnesport	not on the source route (Medium-first)	0	1	1
+302	item:cowboy-huntingknife-nylon-green	not on the source route (Medium-first)	0	1	1
+303	item:cowboy-spurboots-leather-blackwhite	not on the source route (Medium-first)	0	1	1
+304	item:cute-headphones-plastic-black	not on the source route (Medium-first)	0	1	1
+305	item:cutetechhelmetnoears-fnatic	not on the source route (Medium-first)	0	1	1
+306	item:deepsea-deepseasuit-canvas	not on the source route (Medium-first)	0	1	1
+307	item:fromtencent-asianspirithelmet-rubber	not on the source route (Medium-first)	0	1	1
+308	item:fromtencent-asianspirithelmet-rubber-whiteblue	not on the source route (Medium-first)	0	1	1
+309	item:hairs-dreadsponytail-saltpepper	not on the source route (Medium-first)	0	1	1
+310	item:hairs-highponytail-02-saltpepper	not on the source route (Medium-first)	0	1	1
+311	item:hairs-longbraid-saltpepper	not on the source route (Medium-first)	0	1	1
+312	item:hairs-longcurly-02-saltpepper	not on the source route (Medium-first)	0	1	1
+313	item:hairs-longwavy-saltpepper	not on the source route (Medium-first)	0	1	1
+314	item:hairs-shortwavy-blonde	not on the source route (Medium-first)	0	1	1
+315	item:hairs-shortwavy-goldenblonde	not on the source route (Medium-first)	0	1	1
+316	item:hairs-updostylized	not on the source route (Medium-first)	0	1	1
+317	item:halloween-lowheels-leather-white	not on the source route (Medium-first)	0	1	1
+318	item:halloween-vampiredress-cotton-white	not on the source route (Medium-first)	0	1	1
+319	item:historic-censer	not on the source route (Medium-first)	0	1	1
+320	item:historic-sandals-leather	not on the source route (Medium-first)	0	1	1
+321	item:historic-sandals-metal	not on the source route (Medium-first)	0	1	1
+322	item:historic-togaupper-cotton	not on the source route (Medium-first)	0	1	1
+323	item:medieval-dragonslayershield-bone	not on the source route (Medium-first)	0	1	1
+324	item:medieval-jestergloves-satin-bright	not on the source route (Medium-first)	0	1	1
+325	item:medieval-knightsword-02-steel	not on the source route (Medium-first)	0	1	1
+326	item:medieval-peasantshoulderbag-leather	not on the source route (Medium-first)	0	1	1
+327	item:medieval-scifiknightsword-metal-blackorange	not on the source route (Medium-first)	0	1	1
+328	item:medieval-techknightlower-plastic	not on the source route (Medium-first)	0	1	1
+329	item:meta-botlegs	not on the source route (Medium-first)	0	1	1
+330	item:meta-botlegs-blackivada	not on the source route (Medium-first)	0	1	1
+331	item:meta-botlegs-whitevaiiya	not on the source route (Medium-first)	0	1	1
+332	item:meta-botlegs-wood	not on the source route (Medium-first)	0	1	1
+333	item:meta-botshoes	not on the source route (Medium-first)	0	1	1
+334	item:meta-botshoes-wood	not on the source route (Medium-first)	0	1	1
+335	item:meta-bottorso	not on the source route (Medium-first)	0	1	1
+336	item:meta-bottorso-blackivada	not on the source route (Medium-first)	0	1	1
+337	item:meta-bottorso-whitevaiiya	not on the source route (Medium-first)	0	1	1
+338	item:meta-bottorso-wood	not on the source route (Medium-first)	0	1	1
+339	item:mexico-ancientrings-metal	not on the source route (Medium-first)	0	1	1
+340	item:mexico-ancientrings-metal-wizard	not on the source route (Medium-first)	0	1	1
+341	item:military-acepilotgloves-leather-sponsorospuze	not on the source route (Medium-first)	0	1	1
+342	item:military-assaulthelmet-metal	not on the source route (Medium-first)	0	1	1
+343	item:military-bombsuitvest-nylon-sponsoralfaacta	not on the source route (Medium-first)	0	1	1
+344	item:military-claviclegun-steel-sponsoralfaacta	not on the source route (Medium-first)	0	1	1
+345	item:military-hardcase-plastic	not on the source route (Medium-first)	0	1	1
+346	item:military-hardcase-plastic-sponsoralfaacta	not on the source route (Medium-first)	0	1	1
+347	item:military-marinepants-canvas-sponsoralfaacta	not on the source route (Medium-first)	0	1	1
+348	item:military-riotmedievalshield-plastic-black	not on the source route (Medium-first)	0	1	1
+349	item:military-riotmedievalsword-metal-black	not on the source route (Medium-first)	0	1	1
+350	item:military-scythemask-plastic	not on the source route (Medium-first)	0	1	1
+351	item:military-scythepants-windbreaker	not on the source route (Medium-first)	0	1	1
+352	item:military-scytheupper-windbreaker	not on the source route (Medium-first)	0	1	1
+353	item:military-sniperboots-leather-sponsoralfaacta	not on the source route (Medium-first)	0	1	1
+354	item:military-sniperboots-leather-sponsorospuzeblack	not on the source route (Medium-first)	0	1	1
+355	item:military-tacticalhelmet-base-sponsoralfaacta	not on the source route (Medium-first)	0	1	1
+356	item:military-tacticaltrousers-cotton-grayred	not on the source route (Medium-first)	0	1	1
+357	item:monsters-bigfootcostumehead-base	not on the source route (Medium-first)	0	1	1
+358	item:monsters-easterndemonbrooch-metal-brass	not on the source route (Medium-first)	0	1	1
+359	item:monsters-ogrehead-base	not on the source route (Medium-first)	0	1	1
+360	item:municipal-boots-leatherrough-bow	Light offset rule	0	1	1
+361	item:ospuze-toddlerbandolier-leather	not on the source route (Medium-first)	0	1	1
+362	item:prop-skateboard-lumbar-90sskateboarder	not on the source route (Medium-first)	0	1	1
+363	item:robots-halo	not on the source route (Medium-first)	0	1	1
+364	item:robots-halo-white	not on the source route (Medium-first)	0	1	1
+365	item:robots-hoodiekeyboard-cotton-blackcns	not on the source route (Medium-first)	0	1	1
+366	item:robots-lavalamphelmet-metal	not on the source route (Medium-first)	0	1	1
+367	item:robots-retrorobotheadultimate-plastic	not on the source route (Medium-first)	0	1	1
+368	item:robots-retrorobottorsoultimate-plastic	not on the source route (Medium-first)	0	1	1
+369	item:robots-roboticskeleton-plastic-ivada	not on the source route (Medium-first)	0	1	1
+370	item:robots-roboticskeleton-plastic-vaiiya	not on the source route (Medium-first)	0	1	1
+371	item:robots-urbanoperativehelmet-metal-tsm	not on the source route (Medium-first)	0	1	1
+372	item:samurai-facemaskhorns-metal-cnsglitch	not on the source route (Medium-first)	0	1	1
+373	item:scifi-camocombatvest-nylon-black	not on the source route (Medium-first)	0	1	1
+374	item:scifi-hackerhelmet-metal	not on the source route (Medium-first)	0	1	1
+375	item:scifi-scifiknightheadwear-plastic	not on the source route (Medium-first)	0	1	1
+376	item:scifi-singlekatana-metal-blackgold	not on the source route (Medium-first)	0	1	1
+377	item:scifi-singlekatana-metal-bluesilver	not on the source route (Medium-first)	0	1	1
+378	item:scifi-singlekatana-metal-teamsecret	not on the source route (Medium-first)	0	1	1
+379	item:scifi-techbomberjacket-nylon-dragon	not on the source route (Medium-first)	0	1	1
+380	item:scifi-tigerrobothead-metal	not on the source route (Medium-first)	0	1	1
+381	item:space-astropilothelmet-orange	not on the source route (Medium-first)	0	1	1
+382	item:space-astropilothelmet-space	not on the source route (Medium-first)	0	1	1
+383	item:space-spacehelmet-metal	not on the source route (Medium-first)	0	1	1
+384	item:space-spacepilotradio-plastic	not on the source route (Medium-first)	0	1	1
+385	item:space-spacepilotradio-plastic-black	not on the source route (Medium-first)	0	1	1
+386	item:sport-cleats-cashballvolpe-ltm	not on the source route (Medium-first)	0	1	1
+387	item:sport-glasses-metal-goldbrown	not on the source route (Medium-first)	0	1	1
+388	item:streetwear-baseballcap-cotton-sponsorospuze-c01d	not on the source route (Medium-first)	0	1	1
+389	item:streetwear-heistpants-polyester-sponsorospu-627b	not on the source route (Medium-first)	0	1	1
+390	item:streetwear-heisttorso-cotton-sponsorospuzeblack	not on the source route (Medium-first)	0	1	1
+391	item:streetwear-oversizedbomberjacket-nylon-cnss7sp	not on the source route (Medium-first)	0	1	1
+392	item:streetwear-oversizedbomberjacket-satin-oran-3de3	not on the source route (Medium-first)	0	1	1
+393	item:streetwear-singleglove-leather-black	not on the source route (Medium-first)	0	1	1
+394	item:streetwear-skimask-black	not on the source route (Medium-first)	0	1	1
+395	item:streetwear-skimask-cotton-fivefears	not on the source route (Medium-first)	0	1	1
+396	item:streetwear-skimask-cotton-pulsar	not on the source route (Medium-first)	0	1	1
+397	item:streetwear-sportsjacket-translucentalfaacta	not on the source route (Medium-first)	0	1	1
+398	item:streetwear-tacticalbandolier-windbreaker-fi-2d5a	Light offset rule	0	1	1
+399	item:streetwear-tacticalbandolier-windbreaker-white	Light offset rule	0	1	1
+400	item:streetwear-techgloves-nylon-sponsoralfaacta	not on the source route (Medium-first)	0	1	1
+401	item:streetwear-vaporwaveglasses-plastic-cns	not on the source route (Medium-first)	0	1	1
+402	item:streetwear-vaporwaveglasses-redalfaacta	not on the source route (Medium-first)	0	1	1
+403	item:traditional-urbanwarriorsword-leather-silver	not on the source route (Medium-first)	0	1	1
