@@ -1,0 +1,255 @@
+{
+ "note": "Upper bounds: every planned mesh is assumed to pass its proofs and review.",
+ "inputs": {
+  "active": "4043b71fea35c82829e32501a5d005bba1bf9e4db63226d1544afba5ef8e2366",
+  "morph": "1a56955796a9520d7b4383718f9c18e4396f7fad77287966763cb6bb77c038c3",
+  "surface": "8704ecefe64ade15507d454b328b9ee28a0d17fb9a5238e1a21213fc835f6711",
+  "census": "7190a2530c01e36532c50965570c433abb92f1b1a9ab47e813db42644fa81b2e",
+  "builder": "50832917ce5b8c484395ba40397de85711fd682bc645f999a83a2ca82ea2e773",
+  "freshReads": {
+   "scripts/generated/s12-refresh-tier2-v1/c1-reads-v1/meshes.sha256": "4eda01e07092c1e6e00ca73387f2c3c86782b4ae48c1e3539dd59b287e1d35e9"
+  }
+ },
+ "itemsWithBodyTypeMeshes": 2075,
+ "s12ItemsNow": 1754,
+ "currentItemsNow": 1549,
+ "freshReads": {
+  "applied": [
+   "SK_Casual_LongCoat_M",
+   "SK_FancyDress_ArmGuard_M",
+   "SK_FancyDress_Bolero_M",
+   "SK_FancyDress_UltimateNecklace_M",
+   "SK_Halloween_VampireCapelet_M",
+   "SK_Halloween_VampireDress_M",
+   "SK_Halloween_VampireFur_M",
+   "SK_Halloween_VampireSkirt_M",
+   "SK_Medieval_JesterNeckCape_M",
+   "SK_Medieval_JesterSkirt_M",
+   "SK_Medieval_PeasantSkirtTop_M",
+   "SK_Medieval_PeasantSkirt_M",
+   "SK_Monsters_EasternDemonSkirt_M",
+   "SK_Traditional_GeishaGothDress_M",
+   "SK_Traditional_GeishaGothSkirtBack_M",
+   "SK_Traditional_GeishaGothSkirtFront_M"
+  ],
+  "notLive": [],
+  "s12ItemsBuilderRule": 1750
+ },
+ "staleCountedS12": {
+  "meshes": 97,
+  "byNov17Verdict": {
+   "live Medium reweighted joint indices": 18,
+   "no 17 Nov read": 25,
+   "pass": 32,
+   "medium changed in the game positions": 1,
+   "medium changed in the game indices": 5,
+   "medium changed in the game UVs": 9,
+   "medium changed in the game skin joint names or order": 3,
+   "applied 17 Nov read": 4
+  }
+ },
+ "groups": {
+  "batchC": 60,
+  "stalePackagesOutsideC": 10,
+  "neverRead": 40,
+  "otherRefused": 61,
+  "cluster": 1,
+  "clusterSeeds": [
+   "SK_Streetwear_CroppedTshirtOversize_M"
+  ]
+ },
+ "clusterByGroup": {
+  "held": 1
+ },
+ "waves": [
+  {
+   "wave": "C0",
+   "meshes": 1,
+   "s12ItemsAfter": 1754,
+   "unlocks": 0,
+   "currentItemsAfter": 1549,
+   "needsMaterialRead": 0,
+   "needsMeshRead": 0,
+   "materialInstances": 0,
+   "garmentTextures": 0,
+   "itemsShowing": 0
+  },
+  {
+   "wave": "C1",
+   "meshes": 0,
+   "s12ItemsAfter": 1754,
+   "unlocks": 0,
+   "currentItemsAfter": 1549,
+   "needsMaterialRead": 0,
+   "needsMeshRead": 0,
+   "materialInstances": 0,
+   "garmentTextures": 0,
+   "itemsShowing": 0
+  },
+  {
+   "wave": "C2",
+   "meshes": 25,
+   "s12ItemsAfter": 1855,
+   "unlocks": 101,
+   "currentItemsAfter": 1648,
+   "needsMaterialRead": 25,
+   "needsMeshRead": 1,
+   "materialInstances": 99,
+   "garmentTextures": 252,
+   "itemsShowing": 108
+  },
+  {
+   "wave": "C3",
+   "meshes": 35,
+   "s12ItemsAfter": 1925,
+   "unlocks": 70,
+   "currentItemsAfter": 1718,
+   "needsMaterialRead": 35,
+   "needsMeshRead": 1,
+   "materialInstances": 45,
+   "garmentTextures": 247,
+   "itemsShowing": 43
+  },
+  {
+   "wave": "R",
+   "meshes": 50,
+   "s12ItemsAfter": 2022,
+   "unlocks": 97,
+   "currentItemsAfter": 1813,
+   "needsMaterialRead": 0,
+   "needsMeshRead": 50,
+   "materialInstances": 0,
+   "garmentTextures": 0,
+   "itemsShowing": 60
+  },
+  {
+   "wave": "U",
+   "meshes": 61,
+   "s12ItemsAfter": 2022,
+   "unlocks": 0,
+   "currentItemsAfter": 2022,
+   "needsMaterialRead": 9,
+   "needsMeshRead": 61,
+   "materialInstances": 78,
+   "garmentTextures": 113,
+   "itemsShowing": 200
+  }
+ ],
+ "holds": {
+  "SK_Streetwear_CropTopHoodie_M": "held: the game's own S12 weights are defective",
+  "SK_Streetwear_PopGothShoes_M": "held: the game's own S12 weights are defective",
+  "SK_FancyDress_SuitJacket_M": "held: w161 part-hide mask needs tooling",
+  "SK_Traditional_LunarDressTop_M": "held: legacy mask with no generation record",
+  "SK_Streetwear_CroppedTshirtOversize_M": "held: S12 underarm wedge in the arms-out pose (C1 gap check); its one item goes mixed (option c)"
+ },
+ "mixedItemExceptions": {
+  "streetwear-croppedtshirtoversize-cotton-red": {
+   "mesh": "SK_Streetwear_CroppedTshirtOversize_M",
+   "reason": "the S12 mesh bridges torso and sleeve with a flat stretched wedge in the arms-out pose (both body types); the game's own weights, inverse binds verified against the rig rest (scripts/generated/s12-refresh-tier2-v1/c1-vpj-binds/vpj-binds.json). Holding the item instead would keep ChainNecklace and the PopLanyard armbands live and hold 167 C1 items.",
+   "decided": "coordinator, 26 Nov 2026 (C1 option c)"
+  }
+ },
+ "itemsStillMixed": 53,
+ "topBlockersAfterAllWaves": [
+  [
+   "SK_Streetwear_TightSinglet_M",
+   22
+  ],
+  [
+   "SK_Streetwear_TechHoodie_M",
+   10
+  ],
+  [
+   "SK_FancyDress_SuitJacket_M",
+   7
+  ],
+  [
+   "SK_Casual_ShirtRolledUpSleeves_M",
+   5
+  ],
+  [
+   "SK_Military_SWATVest_M",
+   4
+  ],
+  [
+   "SK_Military_SpecialistHarness_M",
+   3
+  ],
+  [
+   "SK_Cowboy_CrossBandolier_M",
+   3
+  ],
+  [
+   "SK_Sport_LargeWristband_M",
+   3
+  ],
+  [
+   "SK_Streetwear_UncappedOversizedJacket_M",
+   2
+  ],
+  [
+   "SK_Mexico_AncientArmDetails_M",
+   2
+  ],
+  [
+   "SK_Traditional_LunarBoleroShortSleeve_M",
+   2
+  ],
+  [
+   "SK_Traditional_LunarDressTop_M",
+   2
+  ],
+  [
+   "SK_Traditional_LunarDress_M",
+   2
+  ],
+  [
+   "SK_Traditional_LunarLegCover_M",
+   2
+  ],
+  [
+   "SK_Streetwear_CroppedTshirtOversize_M",
+   1
+  ],
+  [
+   "SK_Streetwear_CropTopHoodie_M",
+   1
+  ],
+  [
+   "SK_Streetwear_PopGothShoes_M",
+   1
+  ],
+  [
+   "SK_Military_SWATShirt_M",
+   1
+  ],
+  [
+   "SK_Casual_OneStrapOveralls_M",
+   1
+  ],
+  [
+   "SK_Military_CardboardCombatVest_M",
+   1
+  ],
+  [
+   "SK_Hologram_EngimoJacketHologram_M",
+   1
+  ],
+  [
+   "SK_Space_BountyHunterPants_M",
+   1
+  ],
+  [
+   "SK_Sport_BaseballJersey_M",
+   1
+  ],
+  [
+   "SK_Sport_SingleSleeve_M",
+   1
+  ],
+  [
+   "SK_Historic_AnubisJewelry_M",
+   1
+  ]
+ ]
+}

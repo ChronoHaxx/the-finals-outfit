@@ -1,0 +1,127 @@
+{
+ "s12ItemsNow": 1754,
+ "currentItemsNow": 1549,
+ "freshReads": {
+  "applied": [
+   "SK_Casual_LongCoat_M",
+   "SK_FancyDress_ArmGuard_M",
+   "SK_FancyDress_Bolero_M",
+   "SK_FancyDress_UltimateNecklace_M",
+   "SK_Halloween_VampireCapelet_M",
+   "SK_Halloween_VampireDress_M",
+   "SK_Halloween_VampireFur_M",
+   "SK_Halloween_VampireSkirt_M",
+   "SK_Medieval_JesterNeckCape_M",
+   "SK_Medieval_JesterSkirt_M",
+   "SK_Medieval_PeasantSkirtTop_M",
+   "SK_Medieval_PeasantSkirt_M",
+   "SK_Monsters_EasternDemonSkirt_M",
+   "SK_Traditional_GeishaGothDress_M",
+   "SK_Traditional_GeishaGothSkirtBack_M",
+   "SK_Traditional_GeishaGothSkirtFront_M"
+  ],
+  "notLive": [],
+  "s12ItemsBuilderRule": 1750
+ },
+ "staleCountedS12": {
+  "meshes": 97,
+  "byNov17Verdict": {
+   "live Medium reweighted joint indices": 18,
+   "no 17 Nov read": 25,
+   "pass": 32,
+   "medium changed in the game positions": 1,
+   "medium changed in the game indices": 5,
+   "medium changed in the game UVs": 9,
+   "medium changed in the game skin joint names or order": 3,
+   "applied 17 Nov read": 4
+  }
+ },
+ "groups": {
+  "batchC": 60,
+  "stalePackagesOutsideC": 10,
+  "neverRead": 40,
+  "otherRefused": 61,
+  "cluster": 1,
+  "clusterSeeds": [
+   "SK_Streetwear_CroppedTshirtOversize_M"
+  ]
+ },
+ "clusterByGroup": {
+  "held": 1
+ },
+ "waves": [
+  {
+   "wave": "C0",
+   "meshes": 1,
+   "s12ItemsAfter": 1754,
+   "unlocks": 0,
+   "currentItemsAfter": 1549,
+   "needsMaterialRead": 0,
+   "needsMeshRead": 0,
+   "materialInstances": 0,
+   "garmentTextures": 0,
+   "itemsShowing": 0
+  },
+  {
+   "wave": "C1",
+   "meshes": 0,
+   "s12ItemsAfter": 1754,
+   "unlocks": 0,
+   "currentItemsAfter": 1549,
+   "needsMaterialRead": 0,
+   "needsMeshRead": 0,
+   "materialInstances": 0,
+   "garmentTextures": 0,
+   "itemsShowing": 0
+  },
+  {
+   "wave": "C2",
+   "meshes": 25,
+   "s12ItemsAfter": 1855,
+   "unlocks": 101,
+   "currentItemsAfter": 1648,
+   "needsMaterialRead": 25,
+   "needsMeshRead": 1,
+   "materialInstances": 99,
+   "garmentTextures": 252,
+   "itemsShowing": 108
+  },
+  {
+   "wave": "C3",
+   "meshes": 35,
+   "s12ItemsAfter": 1925,
+   "unlocks": 70,
+   "currentItemsAfter": 1718,
+   "needsMaterialRead": 35,
+   "needsMeshRead": 1,
+   "materialInstances": 45,
+   "garmentTextures": 247,
+   "itemsShowing": 43
+  },
+  {
+   "wave": "R",
+   "meshes": 50,
+   "s12ItemsAfter": 2022,
+   "unlocks": 97,
+   "currentItemsAfter": 1813,
+   "needsMaterialRead": 0,
+   "needsMeshRead": 50,
+   "materialInstances": 0,
+   "garmentTextures": 0,
+   "itemsShowing": 60
+  },
+  {
+   "wave": "U",
+   "meshes": 61,
+   "s12ItemsAfter": 2022,
+   "unlocks": 0,
+   "currentItemsAfter": 2022,
+   "needsMaterialRead": 9,
+   "needsMeshRead": 61,
+   "materialInstances": 78,
+   "garmentTextures": 113,
+   "itemsShowing": 200
+  }
+ ],
+ "itemsStillMixed": 53
+}

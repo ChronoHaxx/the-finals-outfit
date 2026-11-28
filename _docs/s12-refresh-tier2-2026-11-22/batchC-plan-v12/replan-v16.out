@@ -1,0 +1,1034 @@
+active 4043b71fea35c828, skin pairs f15a73a2a5dfc2f6
+meshes 2239 missing 0
+SK_ActionHero_SentinelBoots_M              morph-only   
+SK_ActionHero_SentinelGloves_M             morph-only   
+SK_ActionHero_SentinelPants_M              morph-only   
+SK_ActionHero_SentinelTop_M                morph-only   
+SK_AmmoBackpack_M                          morph-only   
+SK_Attachments_BycocketHat_M               morph-only   
+SK_Attachments_EagleHead_M                 morph-only   
+SK_Attachments_EagleHeadFeathers_M         morph-only   
+SK_Attachments_KnifeBandolier_M            morph-only   medium_female 3.18cm
+SK_Attachments_KnifeBandolierItems_M       morph-only   medium_female 3.991cm
+SK_Ballerina_BallerinaShoes_M              morph-only   
+SK_Ballerina_BallerinaTights_M             morph-only   
+SK_Ballerina_BallerinaTop_M                morph-only   
+SK_Ballerina_TutuSkirt_M                   morph-only   
+SK_Beard_UnderMask_M                       morph-only   
+SK_BeardAnchorHalf_M                       refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] vs ['JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] 
+SK_BeardFull_M                             refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_BeardSanta_M                            morph-only   
+SK_BlankFace                               morph-only   
+SK_BobMessy_M                              morph-only   
+SK_Body_M                                  morph-only   medium_female 3.651cm, push_lower_torso 0.791cm
+SK_BubbleBraids_M                          morph-only   
+SK_Casual_BandagedTankTop_M                morph-only   
+SK_Casual_Bangles_M                        morph-only   
+SK_Casual_BasicShorts_M                    morph-only   
+SK_Casual_BasicTshirt_M                    morph-only   
+SK_Casual_BikerVest_02_M                   morph-only   
+SK_Casual_BikerVest_M                      morph-only   
+SK_Casual_BikerVestDetailsPunk_M           morph-only   
+SK_Casual_BomberJacket_M                   morph-only   
+SK_Casual_ChainBelt_M                      morph-only   
+SK_Casual_ChristmasLights_M                morph-only   
+SK_Casual_ComfyBoots_M                     morph-only   
+SK_Casual_CowboyBoots_M                    morph-only   
+SK_Casual_CozySweater_M                    morph-only   
+SK_Casual_CropTopCorset_M                  refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_male 1.854cm, medium_female 4.32cm, bandolier_squeeze 0.722cm
+SK_Casual_CropTopUndershirt_M              morph-only   
+SK_Casual_DragonHoodie_M                   morph-only   
+SK_Casual_FrontTieCropTop_M                morph-only   
+SK_Casual_FrontTieCropTopSleeves_M         refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Casual_FrontTieCropTopStraps_M          morph-only   
+SK_Casual_HalterTop_M                      morph-only   
+SK_Casual_HalterTopUnderShirt_M            morph-only   
+SK_Casual_HawaiiShirt_M                    morph-only   
+SK_Casual_Headscarf_M                      morph-only   
+SK_Casual_HeadscarfStraps_M                morph-only   
+SK_Casual_HikingBoots_M                    morph-only   
+SK_Casual_HikingHat_M                      morph-only   
+SK_Casual_HikingHatAccessories_M           morph-only   
+SK_Casual_HippieNecklace_M                 morph-only   
+SK_Casual_HippieNecklaceChainCylinders_M   morph-only   
+SK_Casual_HippieNecklaceChainLong_M        morph-only   
+SK_Casual_HippieNecklaceChainRing_M        morph-only   
+SK_Casual_Hoodie_M                         refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ bandolier_squeeze 5.224cm, medium_female 4.959cm, medium_male 4.284cm
+SK_Casual_HoodieZipup_M                    morph-only   
+SK_Casual_LargePants_M                     morph-only   
+SK_Casual_LongCoat_M                       morph-only   
+SK_Casual_LongHoodie_M                     refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] medium_male 0.001cm, medium_female 3.046cm
+SK_Casual_LongSleevedShirt_M               morph-only   
+SK_Casual_LooseJeans_M                     morph-only   
+SK_Casual_LowWedgeAnkle_M                  morph-only   
+SK_Casual_LowWedgeHeels_M                  morph-only   
+SK_Casual_NecklaceWithRing_M               morph-only   
+SK_Casual_OneStrapOveralls_M               morph-only   medium_male 0.608cm, medium_female 3.123cm
+SK_Casual_OpenArmSweater_M                 morph-only   
+SK_Casual_OversizedCargoPants_M            morph-only   
+SK_Casual_OversizedSweater_M               morph-only   
+SK_Casual_OversizeTrackJacket_M            morph-only   
+SK_Casual_PunkCropTshirt_M                 morph-only   
+SK_Casual_PunkTshirt_M                     morph-only   
+SK_Casual_PunkWristband_M                  morph-only   
+SK_Casual_PunkWristbandSpikes_M            morph-only   
+SK_Casual_RainBootArmor_M                  morph-only   medium_female 0.016cm
+SK_Casual_RubberGloves_M                   morph-only   
+SK_Casual_SandalsWithSocks_M               morph-only   
+SK_Casual_ShirtRolledUpSleeves_M           morph-only   medium_male 0.295cm, medium_female 3.357cm
+SK_Casual_ShortDress_M                     morph-only   
+SK_Casual_ShortDressSkirt_M                morph-only   
+SK_Casual_Shorts_M                         morph-only   
+SK_Casual_ShortSkirt_M                     morph-only   
+SK_Casual_ShortSkirt_NC_M                  morph-only   
+SK_Casual_SleeveDetailsPunk_M              morph-only   
+SK_Casual_SlimTankTop_M                    morph-only   
+SK_Casual_StrappedBoots_M                  morph-only   
+SK_Casual_StrappedBootsStraps_M            morph-only   
+SK_Casual_Sweater_M                        morph-only   
+SK_Casual_SweatPants_M                     morph-only   
+SK_Casual_TallSneakers_M                   refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0']; TEXCOORD_0 differs 
+SK_Casual_ThighHighDetailed_M              morph-only   
+SK_Casual_TightJeans_M                     morph-only   
+SK_Casual_Tights_M                         morph-only   
+SK_Casual_TightTurtleneck_M                morph-only   medium_female 3.5cm
+SK_Casual_Tshirt_M                         morph-only   
+SK_Casual_TubeTop_M                        morph-only   
+SK_Casual_TurtleNeck_M                     morph-only   
+SK_Casual_WaterproofBoots_M                refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_male 1.486cm, medium_female 2.449cm
+SK_Casual_WaterproofGloves_M               refused     NORMAL differs; TANGENT differs; TEXCOORD_0 differs 
+SK_Casual_WideTankTop_M                    morph-only   
+SK_Casual_WinterScarf_M                    refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Christmas_ElfBoots_M                    morph-only   
+SK_Christmas_ElfDress_M                    morph-only   
+SK_Christmas_ElfMantle_M                   morph-only   
+SK_Christmas_ElfTop_M                      morph-only   
+SK_CoilySlick_M                            morph-only   
+SK_Cowboy_Bandolier_M                      morph-only   
+SK_Cowboy_BandolierCowboy_M                morph-only   
+SK_Cowboy_BasicChaps_M                     morph-only   
+SK_Cowboy_Belt_M                           morph-only   
+SK_Cowboy_Boots_M                          morph-only   
+SK_Cowboy_CasualJacket_M                   morph-only   
+SK_Cowboy_CasualPants_M                    refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; TEXCOORD_0 differs 
+SK_Cowboy_Coat_M                           refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Cowboy_CrossBandolier_M                 morph-only   medium_female 3.251cm, medium_male 1.237cm
+SK_Cowboy_DrifterBoots_M                   morph-only   
+SK_Cowboy_DrifterGloves_M                  morph-only   
+SK_Cowboy_DrifterMedallions_M              morph-only   
+SK_Cowboy_DrifterPants_M                   morph-only   
+SK_Cowboy_DrifterUpper_M                   morph-only   
+SK_Cowboy_DusterCoat_M                     refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0']; JOINTS_0 differs; WEIGHTS_0 differs 
+SK_Cowboy_Eyepatch_M                       morph-only   
+SK_Cowboy_HandCloth_M                      morph-only   
+SK_Cowboy_Jeans_M                          morph-only   
+SK_Cowboy_JeansJacket_M                    refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; skin joint names differ medium_male 2.4cm, medium_female 3.155cm
+SK_Cowboy_JeansJacketNeon_M                morph-only   
+SK_Cowboy_JeansNeon_M                      morph-only   
+SK_Cowboy_LowBoots_M                       refused     NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; primitive 0 indices differ medium_male 0.218cm, medium_female 0.316cm
+SK_Cowboy_MouthScarf_M                     morph-only   
+SK_Cowboy_Pants_M                          morph-only   
+SK_Cowboy_Poncho_M                         refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Cowboy_SpurBoots_M                      morph-only   
+SK_Cowboy_SpurBootsNeon_M                  morph-only   
+SK_Cowboy_WranglerBandolier_M              morph-only   
+SK_Cowboy_WranglerBracelet_M               morph-only   
+SK_CowMascotHead_M                         morph-only   
+SK_CrossPromo_NRFaceMask_M                 morph-only   
+SK_CrossPromo_NRGloves_M                   morph-only   
+SK_CrossPromo_NRHarness_M                  morph-only   
+SK_CrossPromo_NRSuit_M                     morph-only   
+SK_CrossPromo_NRSuitBelts_M                morph-only   
+SK_Cute_AnimeArcherSkirt_M                 morph-only   
+SK_Cute_AnimeArcherSkirtDecor_M            morph-only   
+SK_Cute_AnimeArcherThights_M               morph-only   
+SK_Cute_AnimeArcherTop_M                   morph-only   
+SK_Cute_BareShoulderSweater_M              morph-only   
+SK_Cute_BunnyGloves_M                      morph-only   
+SK_Cute_CatBag_M                           morph-only   
+SK_Cute_CatMouseBandolier_M                morph-only   
+SK_Cute_CuteHeadphones_M                   morph-only   
+SK_Cute_FrogCostume_M                      morph-only   
+SK_Cute_FrogShoes_M                        morph-only   
+SK_Cute_ORFBag_M                           morph-only   
+SK_Cute_PandaBandolier_M                   morph-only   
+SK_Cute_TailBow_M                          morph-only   
+SK_DivingHelmet_01_A_M                     refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] vs ['JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0']; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] vs ['JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] 
+SK_FancyDress_Boots_M                      morph-only   
+SK_FancyDress_BroochBoots_M                morph-only   
+SK_FancyDress_DressShoes_M                 refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_female 0.378cm, medium_male 0.337cm
+SK_FancyDress_GlovePearls_M                morph-only   
+SK_FancyDress_Gloves_M                     morph-only   
+SK_FancyDress_GloveTop_M                   morph-only   
+SK_FancyDress_GothicDressTop_M             morph-only   
+SK_FancyDress_Harness_M                    refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_FancyDress_LawyerSuitJacket_M           morph-only   
+SK_FancyDress_MilitaryDress_M              morph-only   
+SK_FancyDress_MilitaryDressSkirt_M         morph-only   
+SK_FancyDress_Necklace_M                   morph-only   
+SK_FancyDress_Revolver_M                   morph-only   
+SK_FancyDress_Rings_M                      morph-only   
+SK_FancyDress_SuitJacket_M                 refused     morph names differ: -[] +['shrink_under_vest']; JOINTS_0 differs; WEIGHTS_0 differs 
+SK_FancyDress_SuitPants_M                  morph-only   
+SK_FancyDress_TacticalDress_M              morph-only   
+SK_FancyDress_UltimateBroochBoots_M        morph-only   
+SK_FancyDress_WeddingDressGown_M           morph-only   
+SK_FancyDress_WeddingNecklace_M            morph-only   
+SK_FromTencent_AsianSpiritBelt_M           morph-only   
+SK_FromTencent_AsianSpiritBoots_M          morph-only   
+SK_FromTencent_AsianSpiritGloves_M         refused     inverse bind matrices differ (max 1.72e-05) medium_male 0.298cm, medium_female 0.257cm
+SK_FromTencent_AsianSpiritJacket_M         refused     inverse bind matrices differ (max 7.22e-02) medium_female 3.189cm
+SK_FromTencent_AsianSpiritPants_M          morph-only   
+SK_FromTencent_AsianSpiritWraps01_M        refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; primitive 0 vertex count differs (50710 live vs 50452 rebuilt) 
+SK_FromTencent_MilitaryMonkVest_M          refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; primitive 0 vertex count differs (27856 live vs 52891 rebuilt) 
+SK_FromTencent_MonkJacket_M                morph-only   medium_female 3.246cm
+SK_FromTencent_MonkPants_M                 morph-only   
+SK_FromTencent_MonkShoes_M                 morph-only   
+SK_FromTencent_OperaClothingBoot_M         morph-only   
+SK_FromTencent_OperaClothingJacket_M       refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; primitive 0 vertex count differs (46839 live vs 46833 rebuilt) 
+SK_FromTencent_OperaClothingPant_M         morph-only   
+SK_GasMaskWrap_M                           morph-only   
+SK_GeishaHairAccessories_01_A_M            morph-only   
+SK_Goth_M                                  morph-only   
+SK_Goth_TipFade_M                          morph-only   
+SK_Gothic_BikerJacket_M                    morph-only   
+SK_Gothic_BikerJacketChain_M               morph-only   
+SK_Gothic_BikerJacketRivets_M              morph-only   
+SK_Gothic_Boots_M                          morph-only   
+SK_Gothic_Boots_NoSpikes_M                 morph-only   
+SK_Gothic_ChainmailSideSkirt_M             morph-only   
+SK_Gothic_CowboyBoots_M                    morph-only   
+SK_Gothic_CowboyBootsDeco_M                morph-only   
+SK_Gothic_LooseJacket_M                    morph-only   
+SK_Gothic_Pants_M                          morph-only   
+SK_Gothic_PantsPunkAccessories_M           morph-only   
+SK_Gothic_PantsPunkAccessoriesUltimate_M   morph-only   
+SK_Gothic_Skirt_M                          morph-only   
+SK_Gothic_SkirtNoSocks_M                   morph-only   
+SK_Gothic_SkullNecklaces_M                 morph-only   
+SK_Halloween_BellSleeves_M                 morph-only   
+SK_Halloween_Boots_M                       morph-only   
+SK_Halloween_DragonSlayerHat_M             morph-only   
+SK_Halloween_HighHeelsTights_M             morph-only   
+SK_Halloween_LowHeels_M                    morph-only   
+SK_Halloween_LowHeelsFlowers_M             morph-only   
+SK_Halloween_LowHeelsTights_M              morph-only   
+SK_Halloween_OpenTop_M                     morph-only   
+SK_Halloween_ScarecrowMask_M               morph-only   
+SK_Halloween_Socks_M                       morph-only   
+SK_Halloween_ThighBelts_M                  morph-only   
+SK_Halloween_Tights_M                      morph-only   
+SK_Halloween_VampireBoots_M                morph-only   
+SK_Halloween_WitchDressTop_M               morph-only   
+SK_Head_Face_01_Base                       morph-only   
+SK_Head_Face_02_Base                       morph-only   
+SK_Head_Face_03_Base                       morph-only   
+SK_Head_Face_04_Base                       morph-only   
+SK_Head_Face_05_Base                       morph-only   
+SK_Head_Face_06_Base                       morph-only   
+SK_Head_Face_07_Base                       morph-only   
+SK_Head_Face_08_Base                       morph-only   
+SK_Head_Face_09_Base                       morph-only   
+SK_Head_Face_10_Base                       morph-only   
+SK_Head_Face_12_Base                       morph-only   
+SK_Head_Face_13_Base                       morph-only   
+SK_Head_Face_14_Base                       refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 2 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 3 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 4 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 5 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 6 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 7 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_Head_Face_15_Base                       refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 2 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 3 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 4 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 5 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 6 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 7 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_Head_Face_16_Base                       morph-only   
+SK_Head_Face_17_Base                       morph-only   
+SK_Head_Face_18_Base                       refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 2 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 3 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 4 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 5 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 6 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 7 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_Head_Face_19_Base                       morph-only   
+SK_Head_Face_20_Base                       morph-only   
+SK_Head_Face_21_Base                       morph-only   
+SK_Head_Face_22_Base                       morph-only   
+SK_Head_Face_23_Base                       morph-only   
+SK_Head_Face_24_Base                       morph-only   
+SK_Head_Face_26_Base                       morph-only   
+SK_Head_Face_27_Base                       morph-only   
+SK_Head_Face_28_Base                       morph-only   
+SK_Head_Face_30_Base                       refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 2 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 3 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 4 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 5 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 6 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_Head_Face_31_Base                       morph-only   
+SK_Head_Face_32_Base                       morph-only   
+SK_Head_Face_Cyborg_01                     morph-only   
+SK_Head_Statue_01                          morph-only   
+SK_Head_Statue_02                          morph-only   
+SK_HelmetNeck_M                            morph-only   
+SK_Historic_AnubisCollar_M                 morph-only   
+SK_Historic_AnubisJewelry_M                refused     COLOR_0 differs medium_female 0.6cm
+SK_Historic_AnubisMask_M                   refused     morph names differ: -[] +['shrink_under_collar']; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; primitive 0 indices differ 
+SK_Historic_AnubisMaskRegular_M            morph-only   
+SK_Historic_EasternEmperorBelt_M           morph-only   
+SK_Historic_EasternEmperorCape_M           refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Historic_EasternEmperorGauntlet_M       morph-only   
+SK_Historic_EasternEmperorGauntletUltimate_M morph-only   
+SK_Historic_EasternEmperorLoinArmor_M      morph-only   
+SK_Historic_EasternEmperorPants_M          morph-only   
+SK_Historic_EasternEmperorShoes_M          morph-only   
+SK_Historic_EasternEmperorUpperBody_M      morph-only   
+SK_Historic_EasternEmperorUpperBodyUltimate_M refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; JOINTS_0 differs; WEIGHTS_0 differs; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; primitive 2 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_Historic_EmpressArmor_M                 morph-only   
+SK_Historic_EmpressCrown_M                 morph-only   
+SK_Historic_EmpressDress_M                 morph-only   
+SK_Historic_EmpressFaceMask_M              morph-only   
+SK_Historic_EmpressShoes_M                 morph-only   
+SK_Historic_EmpressShoulderPads_M          morph-only   
+SK_Historic_EmpressWristguard_M            morph-only   
+SK_Historic_MonkBoots_M                    morph-only   
+SK_Historic_MonkTop_M                      morph-only   medium_female 3.221cm, medium_male 1.371cm
+SK_Historic_NeckCape_M                     refused     WEIGHTS_0 differs medium_male 1.234cm, medium_female 3.367cm
+SK_Historic_SimpleBracelet_M               morph-only   
+SK_Historic_SimpleRings_M                  morph-only   
+SK_Historic_TogaLower_M                    morph-only   
+SK_Historic_TogaUpper_M                    morph-only   
+SK_Historic_VikingBoots_M                  morph-only   
+SK_Historic_VikingCloak_M                  refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Historic_VikingEyepatch_M               morph-only   
+SK_Historic_VikingHood_M                   morph-only   
+SK_Historic_VikingLoincloth_M              morph-only   
+SK_Historic_VikingPants_M                  morph-only   
+SK_Historic_VikingShoulderFur_M            morph-only   
+SK_Historic_VikingTrinkets_M               morph-only   
+SK_Historic_VikingTunic_M                  morph-only   
+SK_Hologram_AlfaActaPantsRHologram_M       morph-only   medium_female 1.145cm
+SK_Hologram_AlfaActaTorsoHologram_M        morph-only   medium_female 0.465cm, medium_male 0.0cm
+SK_Hologram_BackHologram01_M               refused     JOINTS_0 differs; skin joint names differ medium_female 0.974cm
+SK_Hologram_CombatVestSamuraiHologram_M    morph-only   
+SK_Hologram_DissunJacketHologram_M         morph-only   
+SK_Hologram_EngimoFacewearHologram_M       morph-only   
+SK_Hologram_EngimoJacketHologram02_M       morph-only   
+SK_Hologram_EngimoJacketHologram_M         refused     COLOR_0 differs; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ; skin joint names differ medium_female 4.547cm, medium_male 3.339cm
+SK_Hologram_EngimoPantsHologram02_M        morph-only   
+SK_Hologram_EngimoPantsHologram_M          morph-only   
+SK_Hologram_GlovesHologram01_M             morph-only   
+SK_Hologram_HoltowGlovesHologramS8_M       morph-only   
+SK_Hologram_HoltowJacketHologram_M         refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; primitive 0 vertex count differs (319 live vs 375 rebuilt); skin joint names differ 
+SK_Hologram_HoltowJacketHologramS8_M       morph-only   
+SK_Hologram_HoltowPantsHologram_M          morph-only   
+SK_Hologram_HoltowPantsHologramS8_M        morph-only   
+SK_Hologram_HoltowShoesHologramS8_M        morph-only   
+SK_Hologram_IseultHatHologram_M            morph-only   
+SK_Hologram_IseultMaskHologram_M           morph-only   medium_female 0.15cm, medium_male 0.248cm
+SK_Hologram_IseultPantsHologram_M          refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; skin joint names differ medium_female 4.122cm, medium_male 2.042cm
+SK_Hologram_IseultPufferJacketHologram_M   morph-only   
+SK_Hologram_IseultSkiPantsHologram_M       morph-only   
+SK_Hologram_KneeHologram01_M               morph-only   
+SK_Hologram_LeftSleeveHologram03_M         morph-only   medium_female 0.467cm
+SK_Hologram_TrackSuitPantsHologram_M       morph-only   
+SK_Hologram_TrentilaGlovesHologram_M       morph-only   
+SK_Hologram_TrentilaJacketHologram_M       morph-only   
+SK_Hologram_TrentilaPantsHologram_M        morph-only   
+SK_Hologram_TrentilaShoesHologram_M        morph-only   
+SK_Hologram_VaiiyaPantsHologram_M          morph-only   
+SK_Hologram_VaiiyaVestHologram_M           refused     morph names differ: -[] +['Key_1']; COLOR_0 differs; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ; primitive 0 vertex count differs (96 live vs 35 rebuilt); skin joint names differ 
+SK_LongCurly_M                             refused     morph names differ: -[] +['hat_covers_upper_front_hair', 'heavy_female', 'heavy_female_muscular', 'heavy_male', 'heavy_male_muscular', 'light_female', 'light_male']; COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; primitive 0 vertex count differs (20401 live vs 75254 rebuilt); inverse bind matrices differ (max 1.20e-01) 
+SK_LongCurlySide_M                         morph-only   
+SK_LongWavy_M                              morph-only   
+SK_Medieval_DemonBracers_M                 morph-only   
+SK_Medieval_DemonCorset_M                  morph-only   
+SK_Medieval_DemonFishnet_M                 morph-only   
+SK_Medieval_DemonPants_M                   morph-only   
+SK_Medieval_DemonShoulderpads_M            morph-only   
+SK_Medieval_DemonTail_M                    morph-only   
+SK_Medieval_DragonSlayerBoots_M            morph-only   
+SK_Medieval_DragonSlayerSkirt_M            refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_female 5.239cm, medium_male 2.243cm
+SK_Medieval_DragonSlayerTorso_M            morph-only   
+SK_Medieval_ElegantKnightBelts_M           morph-only   
+SK_Medieval_ElegantKnightGloves_M          morph-only   
+SK_Medieval_ElegantKnightHood_M            morph-only   
+SK_Medieval_ElegantKnightShoes_M           morph-only   
+SK_Medieval_ElegantKnightSpikes_M          morph-only   
+SK_Medieval_ElegantKnightTop_M             morph-only   
+SK_Medieval_ElegantKnightWrap_M            morph-only   
+SK_Medieval_ElfPrincessBoots_M             morph-only   
+SK_Medieval_ElfPrincessLegCovers_M         morph-only   
+SK_Medieval_ElfPrincessLegCoversUltimate_M morph-only   
+SK_Medieval_ElfPrincessMask_M              refused     COLOR_0 differs; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; primitive 0 indices differ; primitive 0 vertex count differs (4603 live vs 4531 rebuilt) 
+SK_Medieval_ElfPrincessMaskUltimate_M      morph-only   
+SK_Medieval_ElfPrincessRings_M             morph-only   
+SK_Medieval_ElfPrincessShorts_M            morph-only   
+SK_Medieval_ElfPrincessTorsoUltimate_M     morph-only   
+SK_Medieval_ElfPrincessTunic_M             morph-only   
+SK_Medieval_ElfPrincessWristCovers_M       morph-only   
+SK_Medieval_ElfPrincessWristCoversUltimate_M morph-only   
+SK_Medieval_ElfQuiver_M                    morph-only   
+SK_Medieval_ElfSkirtBelt_M                 morph-only   
+SK_Medieval_FloatingSkullNeck_M            morph-only   
+SK_Medieval_GladiatorKnightHelmet_M        morph-only   
+SK_Medieval_GunHolster_M                   morph-only   medium_female 1.176cm, medium_male 1.463cm
+SK_Medieval_JesterGloves_M                 morph-only   
+SK_Medieval_JesterHat_M                    refused     primitive count differs 
+SK_Medieval_JesterJacket_M                 morph-only   
+SK_Medieval_JesterNeckCape_M               morph-only   
+SK_Medieval_JesterPants_M                  morph-only   
+SK_Medieval_JesterShoes_M                  morph-only   
+SK_Medieval_JesterSkirt_M                  morph-only   
+SK_Medieval_JesterTornNeckCape_M           refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Medieval_KingFur_M                      morph-only   
+SK_Medieval_KnightArmCloths_M              refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0']; JOINTS_0 differs; WEIGHTS_0 differs 
+SK_Medieval_KnightArmsPlain_M              morph-only   
+SK_Medieval_KnightCape_M                   morph-only   
+SK_Medieval_KnightGloves_M                 morph-only   
+SK_Medieval_KnightGlovesSpikesL_M          morph-only   
+SK_Medieval_KnightLeftPauldronUltimate_M   morph-only   
+SK_Medieval_KnightNeckCloth_M              morph-only   
+SK_Medieval_KnightPants_M                  morph-only   
+SK_Medieval_KnightShoes_M                  morph-only   
+SK_Medieval_KnightshoesArmor_M             morph-only   
+SK_Medieval_KnightSkirt_M                  morph-only   
+SK_Medieval_KnightTop_M                    morph-only   
+SK_Medieval_KnightTopLeftPauldron_M        morph-only   
+SK_Medieval_KnightTopPlain_M               refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ bandolier_squeeze 5.141cm, first_person 2.341cm, medium_female 4.9cm, medium_male 4.499cm
+SK_Medieval_KnightWaistBelt_M              morph-only   
+SK_Medieval_NecromancerParts_M             morph-only   
+SK_Medieval_PeasantBlouse_M                morph-only   
+SK_Medieval_PeasantHipBelt_M               morph-only   
+SK_Medieval_PeasantShoulderBag_M           morph-only   
+SK_Medieval_PirateKnightHelmet_M           morph-only   
+SK_Medieval_RoyalGloves_M                  morph-only   
+SK_Medieval_RoyalHood_M                    morph-only   
+SK_Medieval_RoyalSkirt_M                   morph-only   
+SK_Medieval_RoyalTop_M                     morph-only   
+SK_Medieval_SkeletonWarriorBracers_M       morph-only   
+SK_Medieval_SkeletonWarriorChainmailSkirt_M morph-only   
+SK_Medieval_SkeletonWarriorChainmailSleeves_M morph-only   
+SK_Medieval_SkeletonWarriorParts_M         morph-only   
+SK_Medieval_SkeletonWarriorPauldron_M      morph-only   
+SK_Medieval_SkeletonWarriorTorso_M         morph-only   
+SK_Medieval_TacticalKnightBelt_M           morph-only   
+SK_Medieval_TacticalKnightBracers_M        morph-only   
+SK_Medieval_TacticalKnightShoulderpads_M   morph-only   
+SK_Medieval_TacticalKnightTop_M            morph-only   
+SK_Medieval_TechKnightTorso_M              morph-only   
+SK_Medieval_WizardBoots_M                  morph-only   
+SK_Medieval_WizardPants_M                  morph-only   medium_female 1.339cm, shrink_pants_under_skirt 1.277cm
+SK_Medieval_WizardParts_M                  refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; primitive 0 vertex count differs (6918 live vs 7209 rebuilt) 
+SK_Medieval_WizardSkirt_M                  morph-only   
+SK_Medieval_WizardTunic_M                  morph-only   medium_female 3.199cm, medium_male 1.206cm
+SK_Mexico_AncientArmDetails_M              refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_male 1.333cm, medium_female 0.78cm
+SK_Mexico_AncientBracelet_M                morph-only   
+SK_Mexico_AncientNecklace_M                morph-only   medium_male 0.399cm, medium_female 3.291cm
+SK_Mexico_AncientTrouserCharm_M            morph-only   
+SK_Mexico_MariachiJacket_M                 morph-only   
+SK_Mexico_MariachiPants_M                  morph-only   
+SK_Mexico_MariachiPantsButtons_M           morph-only   
+SK_Mexico_MariachiShoes_M                  morph-only   medium_female 0.056cm, medium_male 0.055cm
+SK_Mexico_RancheroFringes_M                morph-only   
+SK_Mexico_RancheroHolster_M                morph-only   
+SK_Mexico_RancheroJacket_M                 morph-only   
+SK_Military_AcePilotBoots_M                morph-only   medium_male 0.291cm, medium_female 0.588cm
+SK_Military_AcePilotGloves_M               morph-only   
+SK_Military_AcePilotPants_M                morph-only   
+SK_Military_AcePilotTop_M                  morph-only   
+SK_Military_AcePilotTopOneShoulderPad_M    morph-only   
+SK_Military_AssaultGloves_M                morph-only   
+SK_Military_AssaultPants_M                 morph-only   
+SK_Military_AssaultPantsNoKneepad_M        morph-only   
+SK_Military_AssaultVest_M                  morph-only   
+SK_Military_BackpackHarness_M              morph-only   medium_female 3.302cm, medium_male 1.2cm
+SK_Military_BaseUndershirt_M               morph-only   
+SK_Military_Beret_M                        morph-only   
+SK_Military_BombSuitVest_M                 morph-only   
+SK_Military_BulletBandolier_M              morph-only   
+SK_Military_CardboardCombatVest_M          refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; WEIGHTS_0 differs; WEIGHTS_1 differs; skin joint names differ medium_female 3.298cm, medium_male 0.588cm
+SK_Military_CardboardHelmet_M              morph-only   
+SK_Military_CardboardPants_M               morph-only   
+SK_Military_CombatBoots_M                  morph-only   
+SK_Military_CombatBootsNoTape_M            morph-only   
+SK_Military_CombatGloves_M                 morph-only   
+SK_Military_CombatPants_M                  refused     primitive count differs 
+SK_Military_CombatVest_M                   refused     JOINTS_0 differs; JOINTS_1 differs; skin joint names differ medium_male 1.409cm, medium_female 3.605cm
+SK_Military_CombatVestSamurai_M            morph-only   
+SK_Military_CombatVestWithBackpack_M       morph-only   
+SK_Military_DedeHeadphones_M               morph-only   
+SK_Military_DedeTights_M                   morph-only   
+SK_Military_DedeVest_M                     morph-only   
+SK_Military_DogTagChain_M                  morph-only   
+SK_Military_DoubleBelt_M                   morph-only   
+SK_Military_DoubleBeltParts_M              morph-only   
+SK_Military_DoubleHolsterPants_M           morph-only   
+SK_Military_LanyardBracelet_M              morph-only   
+SK_Military_LightJacket_M                  morph-only   
+SK_Military_MarineBoots_M                  morph-only   
+SK_Military_MarineGloves_M                 morph-only   
+SK_Military_MarinePants_M                  refused     JOINTS_0 differs; JOINTS_1 differs; TANGENT differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs medium_female 1.484cm, medium_male 0.277cm
+SK_Military_MarineVest_M                   morph-only   
+SK_Military_MarineVestNoPouches_M          morph-only   
+SK_Military_MilitaryMechanicBoots_M        morph-only   
+SK_Military_MilitaryMechanicJacket_M       morph-only   
+SK_Military_MilitaryMechanicJacketNoTshirt_M morph-only   
+SK_Military_MilitaryMechanicPants_M        morph-only   
+SK_Military_MilitaryMechanicPantsPouches_M morph-only   
+SK_Military_OpenShirtWithDogTag_M          refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ bandolier_squeeze 1.342cm, medium_female 5.272cm, medium_male 3.725cm
+SK_Military_OperatorHarness_M              morph-only   
+SK_Military_OperatorHarnessParts_M         morph-only   
+SK_Military_PantsWithHolsterPouch_M        morph-only   
+SK_Military_PantsWithPockets_M             morph-only   
+SK_Military_RiotMedievalJacket_M           morph-only   
+SK_Military_RiotMedievalLowerJacket_M      morph-only   
+SK_Military_RiotMedievalPants_M            morph-only   
+SK_Military_RiotMedievalShoes_M            morph-only   
+SK_Military_RiotMedievalStrap_M            morph-only   
+SK_Military_SciFiBoots_M                   morph-only   
+SK_Military_SciFiGloves_M                  morph-only   
+SK_Military_SciFiTacticalPants_M           morph-only   
+SK_Military_SciFiTacticalPantsStraps_M     morph-only   
+SK_Military_ScytheBoots_M                  morph-only   
+SK_Military_ScytheGloves_M                 morph-only   
+SK_Military_SniperBoots_M                  morph-only   
+SK_Military_SniperPants_M                  morph-only   
+SK_Military_SniperTop_M                    morph-only   
+SK_Military_SpecialistHarness_M            morph-only   medium_male 0.179cm, medium_female 3.321cm
+SK_Military_SWATShirt_M                    morph-only   medium_female 3.478cm, medium_male 1.338cm
+SK_Military_SWATVest_M                     refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_female 5.542cm, medium_male 5.023cm
+SK_Military_TacticalBoots_M                morph-only   
+SK_Military_TacticalBootsPouch_M           morph-only   
+SK_Military_TacticalGlasses_M              morph-only   
+SK_Military_TacticalGloves_M               morph-only   
+SK_Military_TacticalHarness_M              morph-only   
+SK_Military_TacticalHeadCloth_M            morph-only   
+SK_Military_TacticalHeadClothChainmail_M   morph-only   
+SK_Military_TacticalHeadphones_M           morph-only   
+SK_Military_TacticalHelmet_M               morph-only   
+SK_Military_TacticalHelmetBase_M           morph-only   
+SK_Military_TacticalSocks_M                morph-only   
+SK_Military_TacticalTrousers_M             morph-only   
+SK_Military_TacticalTrousersNoPouch_M      morph-only   
+SK_Military_TacticalVest_M                 morph-only   
+SK_Military_TacticalVestMagBandolier_M     morph-only   
+SK_Military_TacticalVestWithMags_M         morph-only   medium_female 3.56cm, medium_male 1.332cm
+SK_Military_TigerWarriorArmour_M           refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Military_TigerWarriorVest_M             morph-only   
+SK_Military_UrbanAssaultPants_M            morph-only   
+SK_Military_WaistPouches_M                 morph-only   
+SK_Monsters_BigFootCostumeFeet_M           morph-only   
+SK_Monsters_BigFootCostumeFeetFur_M        morph-only   
+SK_Monsters_BigFootCostumeFur_M            morph-only   
+SK_Monsters_BigFootCostumeHands_M          morph-only   
+SK_Monsters_EasternDemonBelt_M             morph-only   
+SK_Monsters_EasternDemonGauntlet_M         morph-only   
+SK_Monsters_EasternDemonHooves_M           morph-only   
+SK_Monsters_EasternDemonPants_M            morph-only   
+SK_Monsters_EasternDemonSkirt_M            morph-only   
+SK_Monsters_EasternDemonTorso_M            morph-only   
+SK_Monsters_Kaiju_M                        morph-only   
+SK_Monsters_KaijuBody_M                    morph-only   
+SK_Monsters_KaijuFeet_M                    morph-only   
+SK_Monsters_SwampulaFeet_M                 morph-only   
+SK_Monsters_SwampulaGloves_M               morph-only   
+SK_Monsters_SwampulaLegs_M                 morph-only   
+SK_Monsters_SwampulaTorso_M                morph-only   
+SK_Monsters_SwampulaTorsoBackTubes_M       morph-only   
+SK_MulletShort_M                           refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_MulletWavy_M                            refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_Municipal_Boots_M                       morph-only   
+SK_Municipal_Gloves_M                      morph-only   
+SK_Municipal_Pants_M                       morph-only   
+SK_Municipal_RescueHarness_M               refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_male 2.211cm, medium_female 1.542cm
+SK_Municipal_Torso_M                       morph-only   medium_male 0.558cm, medium_female 3.576cm
+SK_MustacheFluffy_M                        morph-only   
+SK_MustacheHandlebar_M                     morph-only   
+SK_MustacheHorseshoe_M                     morph-only   
+SK_NeckCloth_M                             morph-only   
+SK_Ninja_ShinobiCowl_M                     morph-only   
+SK_Ninja_ShinobiJacket_M                   morph-only   
+SK_Ninja_ShinobiPants_M                    morph-only   
+SK_Ninja_ShinobiRope_M                     refused     TANGENT differs; TEXCOORD_0 differs medium_male 0.002cm, medium_female 3.142cm
+SK_Ninja_ShinobiRopeUpperBack_M            morph-only   
+SK_Ninja_ShinobiShoes_M                    morph-only   
+SK_Pants_M                                 morph-only   
+SK_Performer_BellBottomPants_M             morph-only   
+SK_Performer_DiscoShirt_M                  morph-only   
+SK_Performer_PlainBellBottomPants_M        morph-only   
+SK_Performer_PlainDiscoShirt_M             morph-only   
+SK_Performer_TuxedoAnkleBoots_M            morph-only   
+SK_Pirate_Bandana_M                        morph-only   
+SK_Pirate_CaptainBoots_M                   refused     TEXCOORD_0 differs; TEXCOORD_1 differs medium_male 0.613cm, medium_female 0.929cm
+SK_Pirate_CaptainCape_M                    refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0']; JOINTS_0 differs; WEIGHTS_0 differs 
+SK_Pirate_CaptainHat_M                     refused     TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs medium_male 0.2cm, medium_female 0.159cm
+SK_Pirate_CaptainJacket_M                  refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; primitive 0 indices differ; skin joint names differ medium_male 0.767cm, medium_female 3.503cm
+SK_Pirate_CaptainPants_M                   refused     TANGENT differs; TEXCOORD_1 differs medium_male 0.003cm, medium_female 1.292cm
+SK_Pirate_PirateBandolier_M                refused     TANGENT differs; TEXCOORD_1 differs medium_female 3.205cm, medium_male 0.977cm
+SK_Pirate_PirateBoots_M                    morph-only   
+SK_Pirate_PirateGloves_M                   morph-only   
+SK_Pirate_PirateRings_M                    morph-only   
+SK_Pirate_PoetShirtWithVest_M              refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ first_person 2.066cm, medium_female 4.242cm, medium_male 2.471cm
+SK_Pirate_ScallywagPants_M                 morph-only   
+SK_Pirate_SeaBandolier_M                   morph-only   
+SK_PonytailLow_M                           morph-only   
+SK_Racing_BikerLoosePants_M                morph-only   
+SK_Racing_BikerShirt_M                     morph-only   
+SK_Racing_Gloves_M                         morph-only   
+SK_Racing_Helmet_M                         morph-only   
+SK_Racing_Shoes_M                          morph-only   
+SK_Retro_CordBracelet_M                    morph-only   
+SK_RoboticOrbNeck_M                        morph-only   
+SK_Robots_Boots_M                          morph-only   
+SK_Robots_ConicalHatSciFi_M                morph-only   
+SK_Robots_CordBelt_M                       morph-only   
+SK_Robots_DiscoBotGloves_M                 morph-only   
+SK_Robots_DiscoJacket_M                    morph-only   medium_female 3.395cm, medium_male 0.2cm
+SK_Robots_DiscoKeychain_M                  refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_female 1.905cm, medium_male 2.348cm
+SK_Robots_DiscoNecklace_M                  refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_female 0.999cm, medium_male 1.519cm
+SK_Robots_DiscoPants_M                     morph-only   medium_female 1.259cm
+SK_Robots_DiscoShoes_M                     morph-only   
+SK_Robots_HoodieKeyboard_M                 morph-only   
+SK_Robots_JapaneseRobotHelmet_M            morph-only   
+SK_Robots_RetroRobotHead_M                 morph-only   
+SK_Robots_RetroRobotTorso_M                morph-only   
+SK_Robots_RobotHands_M                     morph-only   
+SK_Robots_RobotVest_M                      morph-only   
+SK_Robots_RobotWarriorTop_M                morph-only   
+SK_Robots_RobotWristCovers_M               morph-only   
+SK_Robots_SportyRobotHead_M                morph-only   
+SK_Robots_SportyRobotLegs_M                morph-only   
+SK_Robots_SportyRobotTorso_M               morph-only   
+SK_Robots_SynthGloves_M                    morph-only   
+SK_Robots_SynthHelmet_M                    morph-only   
+SK_Robots_SynthHelmetScreen_M              morph-only   
+SK_Robots_UrbanOperativeHelmet_M           morph-only   
+SK_Samurai_ClothTop_M                      morph-only   
+SK_Samurai_ClothTopNoBandage_M             morph-only   
+SK_Samurai_GetaShoes_M                     refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_male 0.007cm, medium_female 0.24cm
+SK_Samurai_Gloves_M                        morph-only   
+SK_Samurai_LoosePants_M                    morph-only   
+SK_Samurai_Pants02_M                       morph-only   
+SK_Samurai_Shoes_M                         morph-only   
+SK_Samurai_UpperBody02_M                   morph-only   
+SK_Samurai_WornCape_M                      morph-only   
+SK_SciFi_ArcadeFighterBomberJacket_M       morph-only   
+SK_SciFi_ArcadeFighterBomberJacketStraps_M morph-only   
+SK_SciFi_ArcadeFighterJeans_M              morph-only   
+SK_SciFi_ArcadeFighterRobotGloves_M        morph-only   
+SK_SciFi_ArcadeFighterShoes_M              morph-only   
+SK_SciFi_ArcadeFighterTankTop_M            morph-only   
+SK_SciFi_ArmBandages_M                     morph-only   medium_female 0.608cm
+SK_SciFi_Boots_M                           morph-only   
+SK_SciFi_CamoCombatVest_M                  morph-only   
+SK_SciFi_CamoCombatVestArms_M              morph-only   
+SK_SciFi_CamoCombatVestPouches_M           morph-only   
+SK_SciFi_ChunkyBoots_M                     morph-only   
+SK_SciFi_ChunkyBootsPouches_M              morph-only   
+SK_SciFi_CyberBoots_M                      morph-only   
+SK_SciFi_EnforcerTorso_M                   morph-only   
+SK_SciFi_FoxTail_M                         morph-only   
+SK_SciFi_Gloves_M                          morph-only   
+SK_SciFi_HackerGloves_M                    refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_male 0.655cm, medium_female 0.507cm, shrink_gloves_under_jacket 3.885cm
+SK_SciFi_Jacket_M                          morph-only   
+SK_SciFi_Kneepads_M                        morph-only   
+SK_SciFi_KneepadsV2_M                      morph-only   medium_female 0.391cm, medium_male 0.38cm
+SK_SciFi_MuscleSuitUpper_M                 morph-only   
+SK_SciFi_MuscleSuitUpperNoSleeves_M        morph-only   
+SK_SciFi_PaddedTechPants_M                 morph-only   
+SK_SciFi_Pants_M                           morph-only   medium_female 1.502cm, medium_male 0.0cm
+SK_SciFi_PantsToolBag_M                    refused     POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs medium_female 0.88cm, medium_male 0.358cm
+SK_SciFi_PantswithStraps_M                 morph-only   
+SK_SciFi_PhantomMask_M                     morph-only   
+SK_SciFi_PhantomMaskTranslucent_M          morph-only   
+SK_SciFi_SciFiKnightCape_M                 morph-only   
+SK_SciFi_SciFiKnightHeadwearHead_M         morph-only   
+SK_SciFi_SciFiKnightTop_M                  morph-only   
+SK_SciFi_SciFiKnightTopArmor_M             morph-only   
+SK_SciFi_SmallCamoCape_M                   morph-only   
+SK_SciFi_TacticalArcheryGloves_M           morph-only   
+SK_SciFi_TacticalGlovesUltimate_M          morph-only   
+SK_SciFi_TechBomberJacket_M                refused     POSITION differs; TANGENT differs; TEXCOORD_1 differs; primitive 0 indices differ medium_female 3.654cm, medium_male 0.292cm
+SK_SciFi_TechBomberJacketBadges_M          morph-only   medium_female 2.638cm
+SK_SciFi_TechConsole_M                     morph-only   
+SK_SciFi_TigerRobotBomberJacket_M          morph-only   
+SK_SciFi_TigerRobotBomberJacketStraps_M    refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_SciFi_TigerRobotFeet_M                  morph-only   
+SK_SciFi_TigerRobotHands_M                 morph-only   
+SK_SciFi_TigerRobotLegs_M                  morph-only   
+SK_SciFi_TigerRobotLegsAnkle_M             morph-only   
+SK_SciFi_TigerRobotLegsBag_M               morph-only   
+SK_SciFi_TigerRobotLegsCanister_M          morph-only   
+SK_SciFi_UrbanTechSleeves_M                morph-only   
+SK_SciFi_UrbanTechVest_M                   refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_SciFiHelmet_M                           morph-only   
+SK_Shirt_M                                 morph-only   
+SK_Socks_Crew_M                            refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0']; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_male 0.196cm, medium_female 0.292cm
+SK_Socks_KneeHigh_M                        refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0']; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_male 0.321cm, medium_female 0.557cm
+SK_Socks_Quarter_M                         morph-only   
+SK_Socks_ThighHigh_M                       refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; TEXCOORD_0 differs medium_female 0.538cm
+SK_Space_AlienBoots_M                      morph-only   
+SK_Space_AlienHead_M                       morph-only   
+SK_Space_AstronautBoots_M                  morph-only   
+SK_Space_AstronautGloves_M                 morph-only   
+SK_Space_AstronautHelmet_M                 morph-only   
+SK_Space_AstronautSuit_M                   refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 1 indices differ first_person 7.36cm, medium_female 2.887cm, medium_male 3.36cm, shrink_pants_in_lowboots 8.495cm, shrink_pants_in_tallboots 8.685cm, shrink_pants_in_wideboots 1.058cm
+SK_Space_AstroPilotArmRadio_M              morph-only   
+SK_Space_AstroPilotArms_M                  morph-only   
+SK_Space_AstroPilotCape1_M                 morph-only   
+SK_Space_AstroPilotCape2_M                 morph-only   
+SK_Space_AstroPilotChestScreen_M           morph-only   
+SK_Space_AstroPilotGloves_M                morph-only   
+SK_Space_AstroPilotGun_M                   morph-only   
+SK_Space_AstroPilotPants_M                 morph-only   
+SK_Space_AstroPilotRadioScreen_M           morph-only   
+SK_Space_AstroPilotShoes_M                 morph-only   
+SK_Space_AstroPilotUpper_M                 morph-only   
+SK_Space_BountyHunterHelmetNeck_M          morph-only   
+SK_Space_BountyHunterPants_M               refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_female 1.99cm, medium_male 1.832cm
+SK_Space_BountyHunterShoulderpad_M         morph-only   
+SK_Space_BountyHunterTop_M                 morph-only   
+SK_Space_EngineerCableBandolier_M          morph-only   
+SK_Space_EngineerCap_M                     morph-only   
+SK_Space_PaddedLeggings_M                  morph-only   
+SK_Space_PioneerPants_M                    morph-only   
+SK_Space_PioneerShoes_M                    refused     COLOR_0 differs; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; primitive 0 indices differ; primitive 0 vertex count differs (2017 live vs 2016 rebuilt) 
+SK_Space_PioneerTechConsole_M              morph-only   
+SK_Space_PioneerUpper_M                    morph-only   
+SK_Space_PlanetBracelet_M                  morph-only   
+SK_Space_RaiderTechHelmet_M                morph-only   
+SK_Space_SpaceBelt_M                       morph-only   
+SK_Space_SpaceBeltUltimate_M               morph-only   
+SK_Space_SpaceBoots_M                      morph-only   
+SK_Space_SpaceBracers_M                    morph-only   
+SK_Space_SpaceBracerScreen_M               morph-only   
+SK_Space_SpaceBracersUltimate_M            morph-only   
+SK_Space_SpaceBrain_M                      refused     TANGENT differs; TEXCOORD_0 differs medium_male 0.249cm, medium_female 0.257cm
+SK_Space_SpaceCape_M                       refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs 
+SK_Space_SpaceCapeUltimate_M               morph-only   
+SK_Space_SpaceCombatBoots_M                morph-only   
+SK_Space_SpaceCombatGloves_M               morph-only   
+SK_Space_SpaceCombatPants_M                morph-only   medium_female 1.263cm, medium_male 0.165cm
+SK_Space_SpaceCombatPouches_M              refused     TEXCOORD_1 differs medium_male 0.055cm, medium_female 0.893cm
+SK_Space_SpaceCombatTorso_M                refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_female 4.464cm, medium_male 3.728cm
+SK_Space_SpaceGloves_M                     morph-only   
+SK_Space_SpaceGorget_M                     morph-only   
+SK_Space_SpaceHeroineBoots_M               morph-only   
+SK_Space_SpaceHeroineBracers_M             morph-only   
+SK_Space_SpaceHeroineCape_M                morph-only   
+SK_Space_SpaceHeroineGauntlet_M            morph-only   
+SK_Space_SpaceHeroineGunHolster_M          morph-only   
+SK_Space_SpaceHeroineLeggings_M            morph-only   
+SK_Space_SpaceHeroineShorts_M              morph-only   
+SK_Space_SpaceHeroineTop_M                 morph-only   
+SK_Space_SpacePilotGloves_M                refused     TEXCOORD_1 differs medium_male 0.254cm, medium_female 0.257cm
+SK_Space_SpacePilotHipRadioUltimate_M      morph-only   
+SK_Space_SpacePilotPants_M                 morph-only   
+SK_Space_SpacePilotPantsBelt_M             morph-only   
+SK_Space_SpaceSoldierBandolier_M           morph-only   
+SK_Space_SpaceSoldierJacket_M              morph-only   
+SK_Space_SpaceSoldierPants_M               morph-only   
+SK_Space_SpaceSuitPants_M                  refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ medium_male 2.774cm, medium_female 2.967cm
+SK_Space_SpaceSuitPantsUltimate_M          refused     JOINTS_0 differs; JOINTS_1 differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; skin joint names differ medium_male 0.307cm, medium_female 1.254cm
+SK_Space_SpaceSuitTop_M                    morph-only   
+SK_Space_SpaceSuitTopUltimate_M            morph-only   
+SK_Space_SpaceSuitTopUltimateChestScreen_M morph-only   
+SK_Space_SpaceTopVest_M                    refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ bandolier_squeeze 4.601cm, medium_female 5.593cm, medium_male 4.13cm
+SK_Space_SpaceTopVestArmor_M               morph-only   
+SK_Sport_ArcheryGlove_M                    morph-only   
+SK_Sport_ArcheryJersey_M                   morph-only   
+SK_Sport_ArmBands_M                        morph-only   medium_male 0.0cm, medium_female 0.906cm
+SK_Sport_BaseballJersey_M                  morph-only   medium_male 0.234cm, medium_female 3.021cm
+SK_Sport_BaseballPants_M                   morph-only   
+SK_Sport_BoxingShorts_M                    morph-only   
+SK_Sport_ChestGuard_M                      morph-only   
+SK_Sport_Cleats_M                          refused     morph names differ: -['medium_female', 'medium_male'] +[] 
+SK_Sport_ClimbingBandolier_M               morph-only   
+SK_Sport_ClimbingShoes_M                   morph-only   
+SK_Sport_CowMascotPants_M                  morph-only   
+SK_Sport_CowMascotShoes_M                  morph-only   
+SK_Sport_CowMascotSleeves_M                morph-only   
+SK_Sport_ElbowPads_M                       morph-only   medium_female 0.549cm
+SK_Sport_ElbowPadsInsideJacket_M           morph-only   
+SK_Sport_FencerGlove_M                     refused     morph names differ: -[] +['shrink_gloves_under_jacket']; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ 
+SK_Sport_FencerJacket_M                    morph-only   
+SK_Sport_FencerMask_M                      morph-only   
+SK_Sport_FencerMaskLED_M                   morph-only   
+SK_Sport_FencerPants_M                     morph-only   
+SK_Sport_FencerShoes_M                     morph-only   
+SK_Sport_FootballGloves_M                  morph-only   
+SK_Sport_FootballHelmet_M                  morph-only   
+SK_Sport_FootballHoodie_M                  morph-only   
+SK_Sport_FootballHoodiePlain_M             morph-only   
+SK_Sport_FootballJersey_M                  morph-only   
+SK_Sport_FootballPaddedShorts_M            morph-only   
+SK_Sport_HandWraps_M                       morph-only   
+SK_Sport_Helmet_M                          morph-only   
+SK_Sport_HoodedRobe_M                      morph-only   
+SK_Sport_LargeWristband_M                  morph-only   medium_female 0.569cm
+SK_Sport_LuchadorBoots_M                   morph-only   
+SK_Sport_LuchadorFaceMask_M                morph-only   
+SK_Sport_LuchadorPants_M                   morph-only   
+SK_Sport_LuchadorPantsForSkirt_M           morph-only   
+SK_Sport_PaddedPants_M                     morph-only   
+SK_Sport_PaddedShirt_M                     morph-only   
+SK_Sport_RollerDerbyHandGuards_M           morph-only   
+SK_Sport_RollerDerbyPants_M                morph-only   
+SK_Sport_RollerDerbyTanktop_M              morph-only   
+SK_Sport_ShoulderPads_M                    morph-only   medium_female 0.915cm, medium_male 0.748cm
+SK_Sport_SingleSleeve_M                    morph-only   medium_male 0.0cm, medium_female 0.672cm
+SK_Sport_TacticalHipBag_M                  morph-only   medium_male 0.001cm, medium_female 1.084cm
+SK_Sport_UmpireBrokenHelmet_M              morph-only   
+SK_Sport_UmpireMask_M                      morph-only   
+SK_Sport_WrestlingBandolier_M              morph-only   
+SK_StarterSet_Shorts_M                     morph-only   
+SK_StarterSet_ShortsNoTights_M             morph-only   
+SK_StarterSet_TShirt_M                     morph-only   
+SK_Steampunk_PantsWithSkirt_M              morph-only   
+SK_Steampunk_Skirt_M                       morph-only   
+SK_Steampunk_SkirtBelt_M                   morph-only   
+SK_Steampunk_Tunic_M                       morph-only   medium_female 3.294cm
+SK_Steampunk_VestWithHood_M                refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; primitive 0 indices differ bandolier_squeeze 0.132cm, medium_female 3.18cm, medium_male 1.143cm
+SK_Steampunk_WaistBelts_M                  morph-only   medium_female 1.299cm, medium_male 0.0cm
+SK_Streetwear_ArmSleeves_M                 morph-only   
+SK_Streetwear_AviatorJacket_M              morph-only   
+SK_Streetwear_AviatorJacketShellMaterial_M morph-only   medium_male 0.0cm, medium_female 3.414cm
+SK_Streetwear_AviatorJacketSleeveUp_M      morph-only   
+SK_Streetwear_Balaclava_M                  morph-only   
+SK_Streetwear_BandanaCap_M                 refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0']; TEXCOORD_0 differs medium_male 0.313cm, medium_female 0.2cm
+SK_Streetwear_BaseTankTop_M                morph-only   
+SK_Streetwear_BikerJacket_M                refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; JOINTS_0 differs; JOINTS_1 differs; TEXCOORD_0 differs; WEIGHTS_0 differs; WEIGHTS_1 differs medium_female 3.683cm, medium_male 0.0cm
+SK_Streetwear_BikerJacketHoodie_M          refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; JOINTS_0 differs; JOINTS_1 differs; TEXCOORD_0 differs; WEIGHTS_0 differs; WEIGHTS_1 differs medium_female 3.789cm, medium_male 0.0cm
+SK_Streetwear_BoilerSuitGloves_M           morph-only   
+SK_Streetwear_BoilerSuitPants_M            morph-only   
+SK_Streetwear_BoilerSuitTorso_M            morph-only   
+SK_Streetwear_BraidedBraceletSet_M         morph-only   
+SK_Streetwear_CargoPants_M                 morph-only   
+SK_Streetwear_ChainNecklace_M              morph-only   
+SK_Streetwear_ChainPants_M                 morph-only   
+SK_Streetwear_ChromeJacket_M               refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'WEIGHTS_0', 'WEIGHTS_1'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; NORMAL differs; TANGENT differs; TEXCOORD_0 differs; primitive 0 indices differ; skin joint names differ medium_male 0.004cm, medium_female 3.315cm
+SK_Streetwear_ChromeJacketFabric_M         morph-only   
+SK_Streetwear_ClosedRainJacket_M           morph-only   
+SK_Streetwear_CombinedStockings_M          morph-only   
+SK_Streetwear_CommandoJacket_M             morph-only   
+SK_Streetwear_CommandoVest_M               morph-only   
+SK_Streetwear_ConsoleBackpack_M            morph-only   
+SK_Streetwear_CropHoodie_M                 morph-only   
+SK_Streetwear_CroppedTshirtOversize_M      refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; skin joint names differ medium_male 1.283cm, medium_female 3.124cm
+SK_Streetwear_CropTopHoodie_M              refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs medium_female 3.184cm, medium_male 1.384cm
+SK_Streetwear_Crown_M                      morph-only   
+SK_Streetwear_CrystalHeadband_M            refused     TEXCOORD_0 differs; TEXCOORD_1 differs medium_male 0.252cm, medium_female 0.23cm
+SK_Streetwear_CuteJacket_M                 morph-only   
+SK_Streetwear_DadJeans_M                   morph-only   
+SK_Streetwear_Dogtag_M                     morph-only   
+SK_Streetwear_DragonJacket_M               morph-only   
+SK_Streetwear_DrivingGlove_M               morph-only   
+SK_Streetwear_FaceMask_M                   morph-only   
+SK_Streetwear_FaceMaskFull_M               morph-only   
+SK_Streetwear_FingerGloves_M               morph-only   
+SK_Streetwear_FingerlessShortGloves_M      morph-only   
+SK_Streetwear_FrontPouchBandolier_M        morph-only   
+SK_Streetwear_GothLeggings_M               morph-only   
+SK_Streetwear_GothLeggingsLace_M           morph-only   
+SK_Streetwear_HalfFingerGloves_M           morph-only   
+SK_Streetwear_Headband_M                   morph-only   
+SK_Streetwear_HeartNecklace_M              morph-only   
+SK_Streetwear_HeistBag_M                   refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; JOINTS_0 differs; WEIGHTS_0 differs; skin joint names differ medium_male 1.229cm, medium_female 2.533cm
+SK_Streetwear_HeistHelmet_M                morph-only   
+SK_Streetwear_HeistPants_M                 morph-only   
+SK_Streetwear_HeistTorso_M                 refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; skin joint names differ medium_male 1.189cm, medium_female 3.234cm
+SK_Streetwear_HeistVest_M                  refused     JOINTS_0 differs; JOINTS_1 differs; skin joint names differ medium_male 1.683cm, medium_female 3.608cm
+SK_Streetwear_HipBag_M                     morph-only   
+SK_Streetwear_Hood_M                       morph-only   medium_female 1.697cm, medium_male 0.772cm
+SK_Streetwear_Hoodie_M                     morph-only   
+SK_Streetwear_Jacket_M                     morph-only   
+SK_Streetwear_JacketShort_M                morph-only   
+SK_Streetwear_JeansShorts_M                morph-only   
+SK_Streetwear_KandiBracelet_M              morph-only   
+SK_Streetwear_KneeSocks_M                  morph-only   
+SK_Streetwear_LargeSneakers_M              morph-only   
+SK_Streetwear_LedMask_M                    morph-only   
+SK_Streetwear_LowShoes_M                   morph-only   
+SK_Streetwear_MessengerBag_M               refused     COLOR_0 differs; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ; primitive 0 vertex count differs (7147 live vs 6607 rebuilt); skin joint names differ 
+SK_Streetwear_MultipocketSling_M           morph-only   
+SK_Streetwear_OpenJacket_M                 morph-only   
+SK_Streetwear_OversizedBomberJacket_M      morph-only   
+SK_Streetwear_OversizedCargoPantsBelt_M    morph-only   
+SK_Streetwear_Pants_M                      morph-only   
+SK_Streetwear_PinBadge_M                   morph-only   
+SK_Streetwear_PleatedSkirt_M               morph-only   
+SK_Streetwear_PopBraceletSet_M             refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; JOINTS_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs medium_female 0.251cm, medium_male 0.219cm
+SK_Streetwear_PopGothShoes_M               refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_female 2.173cm, medium_male 1.336cm
+SK_Streetwear_PopLanyardArmbandLeft_M      morph-only   
+SK_Streetwear_PopLanyardArmbandRight_M     morph-only   
+SK_Streetwear_PopMic_M                     morph-only   
+SK_Streetwear_PufferVest_M                 refused     JOINTS_0 differs; JOINTS_1 differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs medium_female 3.25cm, medium_male 1.346cm
+SK_Streetwear_PuffyPants_M                 morph-only   
+SK_Streetwear_PunkBoots_M                  morph-only   
+SK_Streetwear_PunkBootsSafetyPins_M        morph-only   
+SK_Streetwear_PushedUpPants_M              morph-only   
+SK_Streetwear_RingWrapBracelet_M           refused     NORMAL differs; TANGENT differs; TEXCOORD_0 differs medium_female 0.278cm, medium_male 0.285cm
+SK_Streetwear_ShoePhone_M                  morph-only   
+SK_Streetwear_Shoes_M                      morph-only   
+SK_Streetwear_ShortDressSleeves_M          morph-only   
+SK_Streetwear_ShoulderBag_M                morph-only   
+SK_Streetwear_SingleGlove_M                morph-only   
+SK_Streetwear_SingleSleeveTop_M            morph-only   
+SK_Streetwear_SkeletalFingers_M            morph-only   
+SK_Streetwear_SkiMask_M                    refused     COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; primitive 0 vertex count differs (2230 live vs 2053 rebuilt) 
+SK_Streetwear_SkirtHipChain_M              morph-only   
+SK_Streetwear_SkirtShorts_M                morph-only   
+SK_Streetwear_SleeveChainmail_M            morph-only   
+SK_Streetwear_SlingBag_M                   morph-only   
+SK_Streetwear_SmartWatch_M                 refused     JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; WEIGHTS_0 differs; primitive 0 indices differ medium_male 0.795cm, medium_female 0.736cm
+SK_Streetwear_SneakersUntied_M             morph-only   medium_male 0.317cm, medium_female 0.868cm
+SK_Streetwear_SneakersUntiedShader_M       morph-only   
+SK_Streetwear_SportsJacket_M               morph-only   
+SK_Streetwear_StockingsSocks_M             morph-only   
+SK_Streetwear_TacticalBandolier_M          morph-only   
+SK_Streetwear_TacticalBandolierBase_M      morph-only   
+SK_Streetwear_TacticalVestPolo_M           morph-only   
+SK_Streetwear_TallBoots_M                  morph-only   
+SK_Streetwear_TankTop_M                    morph-only   
+SK_Streetwear_TechBoots_M                  morph-only   
+SK_Streetwear_TechCropTop_M                morph-only   
+SK_Streetwear_TechCropTopArmPouch_M        morph-only   
+SK_Streetwear_TechCropTopNoBags_M          morph-only   
+SK_Streetwear_TechGloves_M                 morph-only   
+SK_Streetwear_TechHoodie_M                 morph-only   medium_female 3.571cm, medium_male 0.576cm
+SK_Streetwear_TechJoggersPouch_M           morph-only   
+SK_Streetwear_TechPants_M                  morph-only   
+SK_Streetwear_TechShinobiJacket_M          morph-only   
+SK_Streetwear_TechShinobiVest_M            morph-only   
+SK_Streetwear_TechTrousers_M               morph-only   
+SK_Streetwear_Tights_M                     morph-only   
+SK_Streetwear_TightSinglet_M               morph-only   medium_female 3.623cm
+SK_Streetwear_TightSingletSportEvent_M     morph-only   
+SK_Streetwear_TightTechPants_M             morph-only   
+SK_Streetwear_TrackSuitPants_M             morph-only   
+SK_Streetwear_TwistedBraceletSet_M         morph-only   
+SK_Streetwear_UncappedOversizedJacket_M    morph-only   medium_female 3.325cm, medium_male 0.0cm
+SK_Streetwear_UncappedPleatedSkirt_M       morph-only   
+SK_Streetwear_UrbanFaceMask_M              morph-only   medium_male 0.157cm, medium_female 0.121cm
+SK_Streetwear_UtilityBelt_M                morph-only   
+SK_Streetwear_VarsityJacket_M              morph-only   
+SK_Streetwear_Walkman_M                    morph-only   
+SK_Streetwear_WideWristband_M              morph-only   
+SK_Streetwear_Wristband_M                  morph-only   
+SK_Traditional_CloudBag_M                  morph-only   
+SK_Traditional_CloudBagMirrored_M          refused     NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; primitive 0 indices differ medium_female 3.122cm, medium_male 3.348cm
+SK_Traditional_GeishaGothBoots_M           morph-only   
+SK_Traditional_GeishaGothGloves_M          morph-only   
+SK_Traditional_LunarBoleroShortSleeve_M    refused     JOINTS_0 differs; JOINTS_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs medium_female 2.108cm, medium_male 0.815cm
+SK_Traditional_LunarBoots_M                morph-only   
+SK_Traditional_LunarBracelet_M             refused     COLOR_0 differs; JOINTS_0 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; primitive 0 indices differ; primitive 0 vertex count differs (716 live vs 717 rebuilt) 
+SK_Traditional_LunarCape_M                 refused     JOINTS_0 differs; WEIGHTS_0 differs; skin joint names differ medium_female 1.349cm, medium_male 0.857cm
+SK_Traditional_LunarDress_M                refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 1 indices differ medium_female 3.292cm, medium_male 2.546cm
+SK_Traditional_LunarDressTop_M             refused     morph names differ: -[] +['cloth_weights']; JOINTS_0 differs; WEIGHTS_0 differs 
+SK_Traditional_LunarLegCover_M             refused     JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ; skin joint names differ medium_female 3.765cm, medium_male 2.866cm
+SK_Traditional_RabbitMask_M                morph-only   
+SK_Traditional_UrbanWarriorBelt_M          morph-only   
+SK_Traditional_UrbanWarriorHoodie_M        morph-only   
+SK_Traditional_UrbanWarriorPants_M         morph-only   
+SK_Traditional_UrbanWarriorSkirtLong_M     morph-only   
+SK_Traditional_UrbanWarriorSkirtShortPocket_M morph-only   
+SK_Traditional_UrbanWarriorSkirtShortStraps_M morph-only   
+SK_Traditional_UrbanWarriorUpperBody_M     morph-only   
+SK_Winter_BigBoots_M                       morph-only   
+SK_Winter_CroppedPufferJacket_M            morph-only   
+SK_Winter_FingerlessGloves_M               morph-only   
+SK_Winter_FingerlessGlovesFishnet_M        morph-only   
+SK_Winter_HoodWrap_M                       morph-only   
+SK_Winter_MouthScarf_M                     morph-only   
+SK_Winter_PenguinHat_M                     morph-only   
+SK_Winter_PomPom_M                         morph-only   
+SK_Winter_PomPomBeanie_M                   morph-only   
+SK_Winter_SkiPants_M                       morph-only   
+SK_WorkUniforms_Apron_M                    refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; JOINTS_0 differs; WEIGHTS_0 differs; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_WorkUniforms_CatEars_M                  morph-only   
+SK_WorkUniforms_CatEarsMaid_M              morph-only   
+SK_WorkUniforms_CuteDressSkirt_M           morph-only   
+SK_WorkUniforms_CuteDressTop_M             refused     primitive 0 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1']; JOINTS_0 differs; WEIGHTS_0 differs; primitive 1 attribute sets differ: ['COLOR_0', 'JOINTS_0', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0'] vs ['COLOR_0', 'JOINTS_0', 'JOINTS_1', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1', 'WEIGHTS_0', 'WEIGHTS_1'] 
+SK_WorkUniforms_CuteGloves_M               morph-only   
+SK_WorkUniforms_MaidHeadBand_M             morph-only   
+SK_WorkUniforms_ShirtRolledUpSleeves_M     refused     morph names differ: -[] +['shrink_under_vest']; COLOR_0 differs; JOINTS_0 differs; JOINTS_1 differs; NORMAL differs; POSITION differs; TANGENT differs; TEXCOORD_0 differs; TEXCOORD_1 differs; WEIGHTS_0 differs; WEIGHTS_1 differs; primitive 0 indices differ 
+SK_WorkUniforms_ShoulderHolster_M          morph-only   
+SK_WorkUniforms_Tie_M                      refused     NORMAL differs; TANGENT differs medium_male 0.141cm, medium_female 3.143cm
+{"judged": 120, "influences+weights": 7, "morph set": 1, "morph set+weights": 2, "normals": 1, "re-encoded": 7, "surface differs": 86, "weights": 16, "out": ".claude\\worktrees\\angry-darwin-c51aab\\scripts\\generated\\s12-refresh-tier2-v1\\skin-by-name-proof-v16.json"}
+SK_BeardAnchorHalf_M                             permuted+attribute sets differ: ['COLOR_0']
+SK_BeardFull_M                                   permuted+attribute sets differ: ['COLOR_0']
+SK_Casual_CropTopCorset_M                        reworked: UVs changed, geometry moved
+SK_Casual_Hoodie_M                               reworked: UVs changed, geometry within 1 mm
+SK_Casual_LongHoodie_M                           reworked: UV sets differ, geometry within 1 mm
+SK_Casual_TallSneakers_M                         reworked: UV sets differ, geometry within 1 mm
+SK_Casual_WaterproofBoots_M                      reworked: UVs changed, geometry moved
+SK_Casual_WaterproofGloves_M                     reworked: same UVs, geometry within 1 mm
+SK_Cowboy_CasualPants_M                          reworked: UV sets differ, geometry within 1 mm
+SK_Cowboy_JeansJacket_M                          reworked: UVs changed, geometry within 1 mm
+SK_Cowboy_LowBoots_M                             reworked: UVs changed, geometry within 1 mm
+SK_DivingHelmet_01_A_M                           permuted+attribute sets differ: ['COLOR_0']
+SK_FancyDress_DressShoes_M                       reworked: UVs changed, geometry moved
+SK_FromTencent_AsianSpiritWraps01_M              reworked: UVs changed, geometry moved
+SK_FromTencent_MilitaryMonkVest_M                reworked: UVs changed, geometry moved
+SK_FromTencent_OperaClothingJacket_M             reworked: UVs changed, geometry moved
+SK_Head_Face_14_Base                             permuted+attribute sets differ: ['COLOR_0']
+SK_Head_Face_15_Base                             permuted+attribute sets differ: ['COLOR_0']
+SK_Head_Face_18_Base                             permuted+attribute sets differ: ['COLOR_0']
+SK_Head_Face_30_Base                             permuted+attribute sets differ: ['COLOR_0']
+SK_Historic_AnubisJewelry_M                      permuted+vertex colour
+SK_Historic_AnubisMask_M                         reworked: same UVs, geometry within 1 mm
+SK_Hologram_EngimoJacketHologram_M               permuted
+SK_Hologram_HoltowJacketHologram_M               reworked: geometry moved too far to judge UVs
+SK_Hologram_IseultPantsHologram_M                permuted
+SK_Hologram_VaiiyaVestHologram_M                 reworked: UVs changed, geometry moved
+SK_LongCurly_M                                   reworked: UVs changed, geometry moved
+SK_Medieval_DragonSlayerSkirt_M                  permuted
+SK_Medieval_ElfPrincessMask_M                    reworked: UVs changed, geometry within 1 mm
+SK_Medieval_JesterHat_M                          reworked: geometry moved too far to judge UVs
+SK_Medieval_KnightTopPlain_M                     reworked: UVs changed, geometry moved
+SK_Medieval_WizardParts_M                        reworked: UVs changed, geometry within 1 mm
+SK_Mexico_AncientArmDetails_M                    permuted
+SK_Military_CardboardCombatVest_M                reworked: UVs changed, geometry moved
+SK_Military_CombatPants_M                        permuted+material slots
+SK_Military_MarinePants_M                        reworked: UVs changed, geometry within 1 mm
+SK_Military_OpenShirtWithDogTag_M                reworked: UVs changed, geometry moved
+SK_Military_SWATVest_M                           permuted
+SK_MulletShort_M                                 permuted+attribute sets differ: ['COLOR_0']
+SK_MulletWavy_M                                  permuted+attribute sets differ: ['COLOR_0']
+SK_Municipal_RescueHarness_M                     permuted
+SK_Ninja_ShinobiRope_M                           reworked: UVs changed, geometry within 1 mm
+SK_Pirate_CaptainBoots_M                         reworked: UVs changed, geometry within 1 mm
+SK_Pirate_CaptainHat_M                           reworked: UVs changed, geometry within 1 mm
+SK_Pirate_CaptainJacket_M                        reworked: UVs changed, geometry within 1 mm
+SK_Pirate_CaptainPants_M                         reworked: UVs changed, geometry within 1 mm
+SK_Pirate_PirateBandolier_M                      reworked: UVs changed, geometry within 1 mm
+SK_Pirate_PoetShirtWithVest_M                    permuted
+SK_Robots_DiscoKeychain_M                        reworked: UVs changed, geometry within 1 mm
+SK_Robots_DiscoNecklace_M                        reworked: UVs changed, geometry moved
+SK_Samurai_GetaShoes_M                           reworked: UVs changed, geometry within 1 mm
+SK_SciFi_HackerGloves_M                          reworked: UVs changed, geometry moved
+SK_SciFi_PantsToolBag_M                          reworked: UVs changed, geometry moved
+SK_SciFi_TechBomberJacket_M                      reworked: UVs changed, geometry within 1 mm
+SK_Socks_Crew_M                                  reworked: UV sets differ, geometry moved
+SK_Socks_KneeHigh_M                              reworked: UV sets differ, geometry moved
+SK_Socks_ThighHigh_M                             reworked: UV sets differ, geometry within 1 mm
+SK_Space_AstronautSuit_M                         reworked: UVs changed, geometry moved
+SK_Space_BountyHunterPants_M                     permuted+vertex colour
+SK_Space_PioneerShoes_M                          reworked: UVs changed, geometry moved
+SK_Space_SpaceBrain_M                            reworked: UVs changed, geometry within 1 mm
+SK_Space_SpaceCombatPouches_M                    reworked: UV1+ changed, geometry within 1 mm
+SK_Space_SpaceCombatTorso_M                      reworked: UVs changed, geometry within 1 mm
+SK_Space_SpacePilotGloves_M                      reworked: UV1+ changed, geometry within 1 mm
+SK_Space_SpaceSuitPantsUltimate_M                reworked: UVs changed, geometry within 1 mm
+SK_Space_SpaceSuitPants_M                        reworked: UVs changed, geometry moved
+SK_Space_SpaceTopVest_M                          reworked: UVs changed, geometry moved
+SK_Sport_FencerGlove_M                           reworked: UVs changed, geometry moved
+SK_Steampunk_VestWithHood_M                      reworked: UVs changed, geometry moved
+SK_Streetwear_BandanaCap_M                       reworked: UV sets differ, geometry within 1 mm
+SK_Streetwear_BikerJacketHoodie_M                reworked: UV sets differ, geometry within 1 mm
+SK_Streetwear_BikerJacket_M                      reworked: UV sets differ, geometry within 1 mm
+SK_Streetwear_ChromeJacket_M                     reworked: UV sets differ, geometry within 1 mm
+SK_Streetwear_CrystalHeadband_M                  reworked: UV1+ changed, geometry within 1 mm
+SK_Streetwear_MessengerBag_M                     reworked: UVs changed, geometry within 1 mm
+SK_Streetwear_PopBraceletSet_M                   reworked: UV1+ changed, geometry within 1 mm
+SK_Streetwear_PopGothShoes_M                     permuted+weights
+SK_Streetwear_PufferVest_M                       reworked: UVs changed, geometry within 1 mm
+SK_Streetwear_RingWrapBracelet_M                 reworked: UVs changed, geometry within 1 mm
+SK_Streetwear_SkiMask_M                          reworked: same UVs, geometry within 1 mm
+SK_Streetwear_SmartWatch_M                       reworked: UVs changed, geometry moved
+SK_Traditional_CloudBagMirrored_M                permuted
+SK_Traditional_LunarBracelet_M                   reworked: UVs changed, geometry moved
+SK_Traditional_LunarDress_M                      permuted+weights
+SK_Traditional_LunarLegCover_M                   reworked: UVs changed, geometry moved
+SK_WorkUniforms_ShirtRolledUpSleeves_M           reworked: UVs changed, geometry moved
+{"judged": 86, "permuted": 8, "permuted+attribute sets differ: ['COLOR_0']": 9, "permuted+material slots": 1, "permuted+vertex colour": 2, "permuted+weights": 2, "reworked: UV sets differ": 10, "reworked: UV1+ changed": 4, "reworked: UVs changed": 45, "reworked: geometry moved too far to judge UVs": 2, "reworked: same UVs": 3, "out": ".claude\\worktrees\\angry-darwin-c51aab\\scripts\\generated\\s12-refresh-tier2-v1\\surface-match-proof-v16.json"}
+only: 12 of 17 still refused
+reviewed: 1 of 14 still refused
+rework: 0 of 5 still refused
+holds: 5 from .claude/worktrees/angry-darwin-c51aab/_docs/s12-refresh-tier2-2026-11-22/holds.txt
+irtOversize_M", "SK_Streetwear_PopGothShoes_M", "SK_Traditional_LunarDressTop_M"], "out": ".claude\\worktrees\\angry-darwin-c51aab\\scripts\\generated\\s12-refresh-tier2-v1\\index-v16\\assets.json"}
+{"meshes": 6, "garments": 5, "bodyMasks": 0, "maskOnly": 0, "out": ".claude\\worktrees\\angry-darwin-c51aab\\scripts\\generated\\s12-refresh-tier2-v1\\merge-patch-v16.json"}
+patch e2c71ede38b6bae6
