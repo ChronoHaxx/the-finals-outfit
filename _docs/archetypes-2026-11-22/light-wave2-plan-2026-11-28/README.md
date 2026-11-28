@@ -118,8 +118,8 @@ Top rows:
   `SK_Space_SpaceCombatTorso_L`, `SK_Streetwear_MessengerBag_L` and `SK_Casual_HeadPhonesAntennaPart_L` (no proof row).
 - **2 Medium siblings were never staged:** `SK_Sport_Glasses_L` and `SK_Streetwear_SportsJacketHologramStrip_L`. The
   planner's request list is 6 packages (`$M/light-wave2-plan/requests/b01.json`).
-- **The light-fixwave b10 read** (approved 25 Nov) is still owed too. It covers the 25 rows behind fix-wave Mediums and
-  the 15 served from the S12 refresh.
+- **The light-fixwave b10 read is done.** It is in `light-bulk-v2/run.json`: 135 packages, nothing missing. Its rows
+  still wait on the fix-wave plan's rules (proof 1″, per-wave weight processing), not on a read.
 - **The reads run on the root runner,** the main-folder session's E: jobs, in a slot agreed with that session and the PC
   steward.
 
@@ -131,7 +131,7 @@ From [wave2-rank.tsv](wave2-rank.tsv), counted by the presets each group alone h
 | --- | ---: | ---: | --- |
 | Not on the source route on Medium either | 166 | 18 | Medium work: the item joins the source route first (the Meta bots, the LED helmet, `attachments-coin-01`, …) |
 | Later routes | 93 | 27 | Reshaped or otherwise different class meshes. Across all 150 refused Light rows, the vertex count differs on 30, the class has extra non-body joints on 13, positions or normals differ on 23, there is no UV0 bijection on 12, and the material slots differ on about 10. They need the reshaped route and new rules, row by row. |
-| Fix-wave Mediums | 39 | 11 | The light-fixwave plan: the b10 read, proof 1″, per-wave weight processing |
+| Fix-wave Mediums | 39 | 11 | The light-fixwave plan: proof 1″ and per-wave weight processing (its b10 read is done) |
 
 ## Reproduce
 
