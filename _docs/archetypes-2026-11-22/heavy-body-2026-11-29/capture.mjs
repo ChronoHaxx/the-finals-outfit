@@ -10,6 +10,7 @@
 //            front and back, the kick front.
 // What to look at: the head scale and its sockets (hair, headwear, facewear, eyewear), the hair, and the body masks.
 // Usage: node capture.mjs <out dir> <outfits.json> <picks.json> [--only outfits|items]
+//        (rerun with the same out dir to resume after a kill)
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
@@ -33,6 +34,14 @@ await page.goto(`${BASE}/?reconstructed=1&archetypes=on&anim=0`, { waitUntil: "d
 await page.waitForFunction(() => window.__rigIdle === true, undefined, { timeout: 300000 });
 const start = await page.evaluate(async () => (await import("/src/store/useBuildStore.ts")).startingOutfit());
 fs.mkdirSync(OUT, { recursive: true });
+// Resumable: a shot is done once its PNG and its report row are both on disk. Each is written to a .tmp file and
+// renamed, so a killed run leaves no half-written file. A rerun with the same out dir skips the done shots.
+const REPORT = path.join(OUT, "report.json");
+const writeAtomic = (file, data) => { fs.writeFileSync(file + ".tmp", data); fs.renameSync(file + ".tmp", file); };
+const report = (fs.existsSync(REPORT) ? JSON.parse(fs.readFileSync(REPORT, "utf8")) : [])
+  .filter(r => fs.existsSync(path.join(OUT, r.file)));
+const done = new Set(report.map(r => r.file));
+if (done.size) console.log("resuming:", done.size, "shots already done");
 
 const jobs = [];
 if (only !== "items")
@@ -42,8 +51,9 @@ if (only !== "outfits")
   for (const p of picks) for (const [pose, cam] of [["idle", "full"], ["idle", "back"], ["kick", "full"]])
     jobs.push({ group: "items", id: p.id, slots: { ...start, [p.slot]: p.id }, pose, cam });
 
-const report = [];
 for (const job of jobs) for (const archetype of ["heavy", "medium"]) {
+  const file = `${job.group}.${job.id}.${job.pose}.${job.cam}.${archetype}.png`;
+  if (done.has(file)) continue;
   errors = [];
   await page.goto(url(job.slots, archetype, CAM[job.cam], POSES[job.pose]), { waitUntil: "domcontentloaded", timeout: 180000 });
   await page.waitForFunction(() => window.__rigIdle === true, undefined, { timeout: 300000 });
@@ -60,14 +70,13 @@ for (const job of jobs) for (const archetype of ["heavy", "medium"]) {
     window.dispatchEvent(new Event("resize"));
   });
   await page.waitForTimeout(2500);
-  const file = `${job.group}.${job.id}.${job.pose}.${job.cam}.${archetype}.png`;
-  await page.locator("canvas").first().screenshot({ path: path.join(OUT, file) });
+  writeAtomic(path.join(OUT, file), await page.locator("canvas").first().screenshot());
   const missing = notice ? (notice.match(/yet: ([^.]*)\./)?.[1] ?? "").split(", ").filter(Boolean) : [];
   const row = { ...job, slots: undefined, archetype, heavyMeshesLoaded: heavyMeshes, notOnClass: missing,
     errors: [...new Set(errors)], file };
   report.push(row);
+  writeAtomic(REPORT, JSON.stringify(report, null, 1) + "\n");
   console.log(job.group, job.id, job.pose, job.cam, archetype, "_H loaded", heavyMeshes, "notOnClass",
     missing.join(" | ") || "-", "errors", row.errors.length);
 }
-fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1) + "\n");
 await browser.close();

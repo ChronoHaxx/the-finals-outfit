@@ -8,7 +8,7 @@
 //   tutu   SK_Ballerina_TutuSkirt_L (three colours); full, back and hip views, idle and the kick.
 // DemonFishnet_L and SwatVestSamurai_L join the index too, but their items need other Light meshes first (G2, G3), so
 // nothing can show them yet.
-// Usage: node capture.mjs <out dir> [--only socks|tutu]
+// Usage: node capture.mjs <out dir> [--only socks|tutu]   (rerun with the same out dir to resume after a kill)
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
@@ -47,11 +47,20 @@ await page.goto(`${BASE}/?reconstructed=1&archetypes=on&anim=0`, { waitUntil: "d
 await page.waitForFunction(() => window.__rigIdle === true, undefined, { timeout: 300000 });
 const start = await page.evaluate(async () => (await import("/src/store/useBuildStore.ts")).startingOutfit());
 fs.mkdirSync(OUT, { recursive: true });
-const report = [];
+// Resumable: a shot is done once its PNG and its report row are both on disk. Each is written to a .tmp file and
+// renamed, so a killed run leaves no half-written file. A rerun with the same out dir skips the done shots.
+const REPORT = path.join(OUT, "report.json");
+const writeAtomic = (file, data) => { fs.writeFileSync(file + ".tmp", data); fs.renameSync(file + ".tmp", file); };
+const report = (fs.existsSync(REPORT) ? JSON.parse(fs.readFileSync(REPORT, "utf8")) : [])
+  .filter(r => fs.existsSync(path.join(OUT, r.file)));
+const done = new Set(report.map(r => r.file));
+if (done.size) console.log("resuming:", done.size, "shots already done");
 for (const [group, slot, items, full, cams, poses, extra] of ROWS) {
   if (only && only !== group) continue;
   for (const item of items) for (const pose of (full.includes(item) ? poses : ["idle"])) for (const archetype of ["light", "medium"])
     for (const cam of (full.includes(item) ? cams : cams.slice(0, 1))) {
+      const file = `${group}.${item}.${pose}.${cam}.${archetype}.png`;
+      if (done.has(file)) continue;
       errors = [];
       const slots = { ...start, ...extra, [slot]: item };
       await page.goto(url(slots, archetype, CAM[cam], POSES[pose]), { waitUntil: "domcontentloaded", timeout: 180000 });
@@ -69,15 +78,14 @@ for (const [group, slot, items, full, cams, poses, extra] of ROWS) {
         window.dispatchEvent(new Event("resize"));
       });
       await page.waitForTimeout(2500);
-      const file = `${group}.${item}.${pose}.${cam}.${archetype}.png`;
-      await page.locator("canvas").first().screenshot({ path: path.join(OUT, file) });
+      writeAtomic(path.join(OUT, file), await page.locator("canvas").first().screenshot());
       const missing = notice ? (notice.match(/yet: ([^.]*)\./)?.[1] ?? "").split(", ").filter(Boolean) : [];
       const row = { group, item, pose, cam, archetype, meshes: [...new Set(meshes)], notOnClass: missing,
         errors: [...new Set(errors)], file };
       report.push(row);
+      writeAtomic(REPORT, JSON.stringify(report, null, 1) + "\n");
       console.log(item, pose, cam, archetype, "meshes", row.meshes.join(",") || "-", "notOnClass", missing.join(" | ") || "-",
         "errors", row.errors.length);
     }
 }
-fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1) + "\n");
 await browser.close();
