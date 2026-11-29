@@ -4,6 +4,7 @@ Approximates the app's Light gate (src/rig/OutfitPass.ts classUnavailableItems):
 on the source route (supported-items.json) and every Light part's mesh is in the active index, or when it is a decal
 or a face cosmetic. Faces are counted apart (their class check is the head skin pair, not modelled here).
 Usage: python -I light_wave_rank.py <models> <builder report.json> <worn.json> <items.json> <out dir> [--assume MESH,...]
+       [--class light|heavy] [--index <an assets.json to count against, e.g. a dry run's>]
 <worn.json> is worn.ts's output: the pieces each preset puts on over the starting outfit (one per slot).
 """
 import json, sys
@@ -11,10 +12,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 models, report_p, presets_p, items_p, out = map(Path, sys.argv[1:6])
-assume = set(sys.argv[7].split(",")) if len(sys.argv) > 7 and sys.argv[6] == "--assume" else set()
-LT = "Customization.Archetype.Light"
+opts = dict(zip(sys.argv[6::2], sys.argv[7::2]))  # --assume MESH,...  --class light|heavy  --index <assets.json>
+assume = set(opts["--assume"].split(",")) if "--assume" in opts else set()
+LT = {"light": "Customization.Archetype.Light", "heavy": "Customization.Archetype.Heavy"}[opts.get("--class", "light")]
 MD = models / "reconstructed-assemblies-v1"
-assets = json.loads((MD / "assets.json").read_text(encoding="utf-8"))
+assets = json.loads(Path(opts.get("--index", MD / "assets.json")).read_text(encoding="utf-8"))
 indexed = set(assets["meshes"]) | {m for m in assume}
 supported = set(json.loads((MD / "supported-items.json").read_text(encoding="utf-8"))["items"])
 face_cos = set(json.loads((MD / "face-cosmetics.json").read_text(encoding="utf-8")).get("items", {}))
