@@ -4,9 +4,10 @@
 Captures of the passing rows go on a steward slot after release v20's staging and the tiger captures. Then one page for
 the user, grouped by family. The 14 vertex-order rows wait for a new rule; that rule isn't started.
 
-**Status:**
-- A dry run and the capture preparation only. Nothing is kitted or applied.
-- **Listing a row stays the user's yes for it.**
+**Status (29 Nov, 20:30 UTC):**
+- Captured and reviewed: all 15 picks clean on Light (below). Nothing is kitted or applied.
+- The user page is up: "G2 Light Rows", grouped by family, asking `G2: A`, `G2: B` or `G2: A without` some families.
+- **Listing a row stays the user's yes for it.** A kit is built only after that answer, on the then-active index.
 
 ## The probe (on active `0f0456c9`, `$M/g2-ownweights-probe`)
 
@@ -47,3 +48,50 @@ Up to two items per mesh that are whole on Light once the 11 are in, judged as `
   `archetypes-g2.started` / `.done`. It stops vite, the overlay and Edge itself.
 - **Resuming:** a rerun with the same out dir resumes.
 - **What to look at:** skin through; gaps at the neck, wrists, waist and ankles; the reweighted areas in the kick.
+
+## The slot order that ran (29 Nov)
+
+The steward's order: the tiger captures, then the G1 apply (main-folder session), then G2, then the Heavy apply.
+[chain_g2_v2.sh](chain_g2_v2.sh) waited for `s12-tiger.done`, then for the G1 apply to end, then ran
+[run-slot.mjs](run-slot.mjs) `MODE=g2`.
+
+| UTC | Event |
+| --- | --- |
+| 16:10:14 | `s12-tiger.done` |
+| 16:11:32 | active `197731c2`, untouched for 3 minutes: the chain took the G1 apply as ended |
+| 16:13:25 | `g1-apply.done` (written by the main-folder session) |
+| 16:13:35 | `archetypes-g2.started`, after the runner's 2-minute quiet guard |
+| 16:26:39 | `archetypes-g2.done`: `ok`, 90 shots, no ports left open |
+| 19:52:09 | the Heavy apply's index swap (after `archetypes-g2.done`, as ordered) |
+
+**Isolation, for the record:**
+- The overlay serves only `g2-preview/assets.json` and the 11 new meshes. Every other file comes live from `public/`.
+- The G1 apply added 4 new GLBs and overwrote nothing. Its 6 sock-mask keys are index-only, and they're for shoes no
+  G2 outfit wears. So the shots don't depend on when G1 landed.
+- The chain also took the 3-quiet-minutes path two minutes before `g1-apply.done`, and the runner's own guard covered
+  the gap. Even so, a chain should wait for the job's own `.done` when that job writes one.
+
+## The review (by looking)
+
+- **Sheets:** [g2_sheets.py](g2_sheets.py). One row per pick: idle front, idle back and the kick, each Light then Medium.
+- **Zoom:** the neck, waist and ankles of six Light shots at full resolution: the T-shirt, the track suit top, the
+  bounty hunter top, the festive sweater in the kick, the tech boots in the kick and the tech pants in the kick.
+- **Result: all 15 picks are clean.** No skin through, no gaps at the neck, wrists, waist or ankles, and nothing tears
+  in the kick. Each piece sits on Light as it sits on Medium, at the 85% scale.
+- **[capture-report.json](capture-report.json):** 90 rows, no "not on this body type yet" notice, no console errors.
+
+## Coverage on the index active now (`d429acb3`)
+
+The index after G1, Heavy and the tiger materials patch:
+
+| Count | Without G2 | With the 11 |
+| --- | ---: | ---: |
+| Whole Light presets (`light_wave_rank.py`) | 63 | **67** |
+| Items newly wearable on Light ([g2_newly_whole.py](g2_newly_whole.py)) | | **39** |
+
+- **The new whole presets:** Vacuum Grunt (bandolier); Jingle Static and Winter Channel (sweater); Captain Saucerian
+  (boiler suit top).
+- **Items per mesh:** listed in [newly-whole-d429acb3.txt](newly-whole-d429acb3.txt). The T-shirt brings 20 of them.
+- **No wearers yet:** the vampire capelet and the space pilot hip radio. Their items need other Light meshes.
+- **Git Bash trap:** pass `MSYS_NO_PATHCONV=1` when a mesh list starts with `/Game/…`. Without it, MSYS rewrote the
+  first path as a file path, and the sweater counted 0.
