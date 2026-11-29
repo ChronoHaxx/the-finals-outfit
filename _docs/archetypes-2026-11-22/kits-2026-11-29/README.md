@@ -57,7 +57,9 @@ row, Iseult, which is now applied.
 class bodies floating or sinking at idle, is the app's, fixed in #138
 ([first-clip-scale-2026-11-29](../first-clip-scale-2026-11-29/README.md) once merged).
 
-**The kit goes to the main-folder session after the A apply.** It's built on the then-active index and checked with
+**Held** (the coordinator, 29 Nov) until release v20 has finished staging. That is after the Tue 1 Dec 21:00 UTC reset,
+and until then the active index must carry only `light`. The coordinator says when it's clear. **Then the kit goes to
+the main-folder session.** It's built on the then-active index and checked with
 `compare-apply-delta` against `$M/heavy-kit-dryrun`. Heavy stays preview-only (`PUBLIC_ARCHETYPES` is Light and Medium).
 
 ## The G1 page
