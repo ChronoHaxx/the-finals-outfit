@@ -16,7 +16,7 @@ $M/light-bulk-v2/inputs/nov17-proof-v1.json --publish-dir reconstructed-archetyp
 - **The row:** `SK_Hologram_IseultPantsHologram_L`, with `--classes light`. The reason for the flag is in
   [builder-classes-2026-11-29](../builder-classes-2026-11-29/README.md).
 - **Reviewed:** on active `1eb45412`, giving `0f0456c9…` / `f4d26ebd…`.
-- **Applied:** by the main-folder session. The active index has read `0f0456c9…` since 14:24 UTC (the file's swap time).
+- **Applied:** by the main-folder session. The active index read `0f0456c9…` when the A patch was built, and again at 14:28 UTC.
 
 ## 2. The A patch: kit sent, not yet applied
 
