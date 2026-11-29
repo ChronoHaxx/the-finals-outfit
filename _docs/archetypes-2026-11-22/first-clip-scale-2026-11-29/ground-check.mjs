@@ -46,6 +46,17 @@ try {
     console.log(archetype, cam, JSON.stringify(heights));
   }
 } finally {
-  fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1) + "\n");
   await browser.close();
 }
+// The verdict: with every bone translation at the class scale, the pelvis at idle stands at the class scale of Medium's
+// height. Before the fix the first idle kept the Medium height (ratio ~1.0 on Light). Exit 2 when either class is off by
+// more than 0.02, or the pelvis is missing.
+const pelvis = a => report.find(r => r.archetype === a && r.cam === "full")?.heights?.pelvis;
+const verdict = {};
+for (const [archetype, scale] of [["light", 0.85], ["heavy", 1.15]]) {
+  const ratio = pelvis(archetype) / pelvis("medium");
+  verdict[archetype] = { scale, ratio: +ratio.toFixed(4), pass: Number.isFinite(ratio) && Math.abs(ratio - scale) <= 0.02 };
+}
+fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ verdict, shots: report }, null, 1) + "\n");
+console.log("verdict", JSON.stringify(verdict));
+process.exit(Object.values(verdict).every(v => v.pass) ? 0 : 2);

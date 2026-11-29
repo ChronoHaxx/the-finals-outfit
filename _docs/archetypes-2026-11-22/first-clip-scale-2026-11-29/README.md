@@ -5,7 +5,7 @@
 **Status:**
 - Fixed in this PR (#138).
 - Unit tests in place.
-- The real-app check waits for a short PC-steward slot.
+- **Checked in the real app** (29 Nov, 13:47–13:56 UTC): Light, Medium and Heavy stand on the floor.
 - **Light is public, so the fix needs a release, and a public deploy needs the user's own yes.**
 
 ## The bug
@@ -78,9 +78,24 @@ feet hang above the contact shadow. A Heavy body (preview only) sinks about as f
 - **The tutu matches** in idle, at the hips and in the kick.
 - **Apart from scale, the float is the only difference.**
 
+## The real-app check (13:47–13:56 UTC, on the steward's go)
+
+**How it ran:** `MODE=groundcheck` [run-slot.mjs](run-slot.mjs) on this branch, with the same quiet guard, markers and
+self-stop. It ran [ground-check.mjs](ground-check.mjs): starting outfit, idle at 6 s, the world heights of the bones
+from the dev harness.
+
+| | pelvis (m) | ball l / r (m) | pelvis ÷ Medium |
+| --- | ---: | ---: | ---: |
+| Light | 0.8183 | 0.0131 / 0.0140 | **0.8499** (class 0.85) |
+| Medium | 0.9628 | 0.0154 / 0.0165 | 1 |
+| Heavy | 1.1072 | 0.0177 / 0.0190 | **1.1500** (class 1.15) |
+
+- **The gate passes:** each ratio is within 0.02 of the class scale. Before the fix, Light's ratio was ~1.0.
+- **The balls of the feet sit 1–2 cm up in every class,** at the class scale of Medium's, so the soles touch the floor.
+- **The images agree:** all three stand on their contact shadows (`$M/captures-2026-11-29/ground/`).
+- **The 56 G1 shots were re-taken on the fixed build** (`$M/captures-2026-11-29/g1-fixed/`) for the user's A/B page.
+- `.done`: ok. Nothing was left running.
+
 ## Next
 
-1. **On the steward's "go":** `MODE=groundcheck` runs [ground-check.mjs](ground-check.mjs) on this branch. It takes
-   Light, Medium and Heavy: a full view, a low feet view and the pelvis, foot and ball bone heights. Then it re-captures
-   the 56 G1 shots on the fixed build for the user's A/B page.
-2. **A release once this merges**, on the user's yes.
+1. **A release once this merges**, on the user's yes.

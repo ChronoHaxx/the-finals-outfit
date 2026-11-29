@@ -77,6 +77,8 @@ async function main() {
     const ground = run("ground", ["node", [`${DOCS}/first-clip-scale-2026-11-29/ground-check.mjs`, `${OUT}/ground`,
       `${DOCS}/heavy-body-2026-11-29/outfits.json`]]);
     status.ground = { exit: await ground.exit };
+    // The steward's rule: a failed ground check skips the G1 re-shoot.
+    if (status.ground.exit !== 0) throw Object.assign(new Error("the ground check failed; G1 re-shoot skipped"), { status });
     // Then the G1 shots again on the fixed build (resumable), for the user's A/B page.
     const g1fixed = run("g1-fixed", ["node", [`${DOCS}/light-class-uv-sets-2026-11-28/capture.mjs`, `${OUT}/g1-fixed`]]);
     status.g1fixed = { exit: await g1fixed.exit, shots: rows(`${OUT}/g1-fixed`) };
