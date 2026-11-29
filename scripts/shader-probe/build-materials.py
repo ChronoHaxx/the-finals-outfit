@@ -109,6 +109,34 @@ def evaluate_preshader(data, parameters):
     return [math.nan]*len(stack[0]) if engine else stack[0]
 
 
+# Team colour alias (w169 follow-up, 29 Nov 2026, "fix tiger"). The game fills TeamColor at runtime; the export holds
+# the authored value, which TigerPrint_BaseLook sets to (0,0,0), so UseTeamColor's lerp(x, 2*x*TeamColor, 1) bakes the
+# pattern black. The icons show the instances' FriendlyTeamColor(Override). For these leaf instances only, a resolved
+# UseTeamColor != 0 makes TeamColor read FriendlyTeamColorOverride, or else FriendlyTeamColor (each leaf-wins). Every
+# other team-colour material (the Cashball holds included) keeps the authored TeamColor.
+TEAM_COLOUR_ALIAS = frozenset({'MI_StarterSet_Pants_Tiger_TeamLTM', 'MI_Streetwear_Hoodie_Tiger_TeamLTM'})
+
+
+def team_colour_alias(uniforms, chain):
+    """(source parameter, value) TeamColor takes for an allowlisted leaf instance, or None."""
+    if chain[-1]['Name'] not in TEAM_COLOUR_ALIAS:
+        return None
+    values={p['ParameterInfo']['Name']:p['Value'] for p in uniforms['UniformNumericParameters']}
+    if 'TeamColor' not in values:
+        raise ValueError(f"{chain[-1]['Name']}: the shader has no TeamColor parameter to alias")
+    authored=set()
+    for material in chain:  # root first, leaf last: the leaf wins
+        for group in ('ScalarParameterValues','VectorParameterValues'):
+            for entry in material['Properties'].get(group,[]):
+                values[entry['ParameterInfo']['Name']]=entry['ParameterValue']; authored.add(entry['ParameterInfo']['Name'])
+    if not values.get('UseTeamColor'):
+        return None
+    for source in ('FriendlyTeamColorOverride','FriendlyTeamColor'):
+        if source in authored:
+            return source, values[source]
+    raise ValueError(f"{chain[-1]['Name']}: UseTeamColor is set but no material in the chain authors FriendlyTeamColor(Override)")
+
+
 def material_constants(uniforms, chain):
     overrides={}
     for material in chain:
@@ -118,6 +146,9 @@ def material_constants(uniforms, chain):
                 if info['Index']!=-1 or 'GlobalParameter' not in info['Association']:
                     raise ValueError('Only global parameters are supported')
                 overrides[info['Name']]=entry['ParameterValue']
+    alias=team_colour_alias(uniforms,chain)
+    if alias:
+        overrides['TeamColor']=alias[1]
     values,parameter_report=[],{}
     for parameter in uniforms['UniformNumericParameters']:
         name=parameter['ParameterInfo']['Name']; value=overrides.get(name,parameter['Value'])
@@ -236,6 +267,11 @@ def build(exports, textures, output, requests=None, keep_going=False):
                   'scope':'Static face/hair material inputs; engine effects, temporal rendering and Unreal lighting excluded' if kind else 'Static skin surface channels; native opacity, pixel depth offset, engine effects and subsurface lighting excluded' if skin else NAIL_SCOPE if chain[0]['Name']=='M_CharacterNails_Base' else ATTACHMENT_SCOPE if attachment else 'Static opaque clothing surface; engine effects and Unreal lighting excluded',**report}
         overlays = [m['Package'] + '.' + m['Name'] for m in chain if m.get('_parameterOverride')]
         if overlays: manifest['parameterOverrides'] = overlays
+        alias = team_colour_alias(uniforms, chain)
+        if alias:
+            value = alias[1]
+            manifest['teamColourAlias'] = {'parameter': 'TeamColor', 'source': alias[0],
+                                           'value': [value[k] for k in 'RGBA'] if isinstance(value, dict) else value}
         if policy: manifest.update(policy)
         # 8Layers clothing can be authored TwoSided per instance (e.g. an open cape sheet); without the
         # field the runtime keeps the GLB's single-sided material and culls those back faces.
