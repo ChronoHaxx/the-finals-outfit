@@ -1,0 +1,105 @@
+[
+ {
+  "id": "starting-outfit",
+  "name": "Starting outfit",
+  "season": null,
+  "slots": {
+   "face": "head-face-01-base",
+   "upperBody": "casual-basictshirt-cotton-black",
+   "lowerBody": "casual-loosejeans-denim-darkblue",
+   "feet": "casual-tallsneakers-canvas"
+  },
+  "coverage": null
+ },
+ {
+  "id": "arcadefighter",
+  "name": "ARCH ARCADIAN",
+  "season": 12,
+  "slots": {
+   "face": "head-face-01-base",
+   "headwear": "scifi-arcadefighterheadphones-metal",
+   "facewear": "scifi-arcadefightervisor-metal",
+   "upperBody": "scifi-arcadefighterbomberjacket-nylon",
+   "lowerBody": "scifi-arcadefighterjeans-denim",
+   "hands": "scifi-arcadefighterrobotgloves-metal",
+   "feet": "scifi-arcadefightershoes-leather",
+   "hair": "hairs-sideshavedmedium-black"
+  },
+  "coverage": {
+   "worn": 7,
+   "wearable": 7
+  }
+ },
+ {
+  "id": "medievalbot",
+  "name": "Bull's Eye Barrel",
+  "season": 10,
+  "slots": {
+   "face": "meta-bothead-wood",
+   "upperBody": "meta-bottorso-wood",
+   "lowerBody": "meta-botlegs-wood",
+   "feet": "meta-botshoes-wood",
+   "headwear": "attachments-bucketwooden-01",
+   "upperBack": "attachments-arrowmedieval-01"
+  },
+  "coverage": {
+   "worn": 6,
+   "wearable": 6
+  }
+ },
+ {
+  "id": "alliancefencer",
+  "name": "ALLIANCE Outfit",
+  "season": 8,
+  "slots": {
+   "face": "head-face-01-base",
+   "facewear": "sport-fencermask-led-alliance",
+   "upperBody": "sport-fencerjacket-cotton-alliance",
+   "lowerBody": "streetwear-tighttechpants-polyester-alliance",
+   "hands": "racing-gloves-nylon-alliance",
+   "feet": "casual-tallsneakers-alliance",
+   "upperBack": "military-claviclegun-steel-alliance"
+  },
+  "coverage": {
+   "worn": 6,
+   "wearable": 6
+  }
+ },
+ {
+  "id": "cupid",
+  "name": "Arena Amorator",
+  "season": 5,
+  "slots": {
+   "face": "head-face-01-base",
+   "hair": "hairs-bobstraight-white",
+   "eyewear": "attachments-retroroundglasses-metallic-vale-9917",
+   "upperBody": "sport-fencerjacket-satin-valentines",
+   "lowerBody": "winter-skipants-nylon-valentines",
+   "feet": "military-combatboots-nylon-valentines",
+   "hands": "sport-archeryglove-nylon-valentines",
+   "upperBack": "ballerina-wings-valentines"
+  },
+  "coverage": {
+   "worn": 8,
+   "wearable": 8
+  }
+ },
+ {
+  "id": "ftue-01-arenaready",
+  "name": "Arena Ready",
+  "season": 1,
+  "slots": {
+   "face": "head-face-01-base",
+   "upperBody": "streetwear-tanktop-synthetic-blackwhite",
+   "lowerBody": "streetwear-pleatedskirt-base-blackfinals",
+   "upperBack": "streetwear-multipocketsling-nylon-blackwhite",
+   "headwear": "streetwear-beanie-cotton-blackwhite",
+   "wrist": "streetwear-wristband-nylon-enorino",
+   "feet": "starterset-sneakers-leather-blackyellow"
+  },
+  "coverage": {
+   "worn": 6,
+   "wearable": 6
+  }
+ }
+]

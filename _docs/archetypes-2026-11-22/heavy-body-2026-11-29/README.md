@@ -80,3 +80,33 @@ python -I scripts/archetypes/run-light-bulk.py batch --run $M/light-bulk-v2 --pl
    index.
 4. **Then `SK_Casual_BasicTshirt_H`** through the reshaped route (it needs the applied Heavy body), and a look at
    `SK_Casual_TallSneakers_H`.
+
+## Step 1 done (29 Nov): delta, census, refusals
+
+Approved by the coordinator, 29 Nov: step 1 as light work; then ONE steward slot for the G1 and Heavy review captures;
+then one Heavy kit to 602 (bulk E: copies, on a steward slot); then T-shirt_H.
+
+- **Delta** (`compare-apply-delta.py`, reviewed active `1eb45412` → `af01d969`): ok. meshesAdded 710, nothing altered
+  or removed.
+- **Source census of the 709 Heavy rows:** light-bulk-v2 647, light-bulk-v3 3, season11-staging-20261018 59. All 59 18 Oct
+  rows carry a 17 Nov proof row with identical package bytes.
+- **Accounting:** all 1,081 Heavy class meshes the definitions name are listed exactly once.
+  - **709 added.**
+  - **156 refused**, by reason as tabled above.
+  - **216 skipped:** Medium not in the index 88, Medium changed in the game 88, live Medium reweighted 27, already
+    indexed 9, swap conflict 2, sibling not staged 2.
+
+## The capture build and scripts (for the one slot)
+
+- **The combined preview** (`$M/g1-heavy-preview`, read-only, on `1eb45412`): the Light patch flags plus
+  `--class-uv-sets` for the 4 G1 rows and their `_H` siblings.
+  - The result: Heavy +713 (the 709 plus the 4 G1 `_H`), Light +5 (Iseult and the 4 G1 rows).
+  - Pins: `assets.json` `0348a940…`, `publish-list.tsv` `280d5a26…`.
+  - **One overlay serves both capture runs.**
+- **The G1 run:** [capture.mjs](../light-class-uv-sets-2026-11-28/capture.mjs), 56 shots.
+- **The Heavy run:** [capture.mjs](capture.mjs), 180 shots, Heavy against Medium.
+  - [outfits.json](outfits.json), from the unflag-bar `outfits.ts`: the starting outfit and the 5 bar presets, idle and
+    the kick, front and back.
+  - [picks.json](picks.json): 22 items whole on Heavy, two per slot, body-masked ones first, over the starting outfit.
+    Idle front and back, the kick front.
+- **Together:** 236 shots, about 35–40 minutes, with vite, the overlay and one headless Edge at a time.
