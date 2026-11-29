@@ -253,7 +253,8 @@ export class RigAnimator {
   private readonly clipFiles: ClipFileCache;
   private mixer: THREE.AnimationMixer | null = null;
   private root: THREE.Object3D | null = null;
-  private clips = new Map<string, Promise<THREE.AnimationClip>>(); // by clip id: its name is the id the state reports
+  // By clip id and the class translation scale it was built for ("id@scale"); its name is the id the state reports.
+  private clips = new Map<string, Promise<THREE.AnimationClip>>();
   private propClocks = new Map<string, (time: number) => number>(); // by clip id, for clips with a prop clock
   private frameTimes = new Map<string, number>(); // by clip id: seconds per frame, from its file
   private idleAction: THREE.AnimationAction | null = null;
@@ -265,7 +266,7 @@ export class RigAnimator {
   private stopping = false;
   private request = 0; // latest play/stop wins when clip downloads overlap
   private disposed = false;
-  private translationScale = 1; // the bound body's class skeleton scale (buildClip)
+  private translationScale = 1; // the bound body's class skeleton scale (bind; prepareTake builds for it)
   private listeners = new Set<() => void>();
   private poseListeners = new Set<() => void>(); // the held frame moved (seek, scrub, step): no state change
   // The emote in front was paused, scrubbed or stepped by the viewer: it stays on its last frame instead of returning
@@ -541,7 +542,7 @@ export class RigAnimator {
     const known = ids.filter(id => this.info(id)), unknown = ids.filter(id => !this.info(id));
     await Promise.all([this.bindFace().catch(() => undefined), ...known.map(async id => {
       const info = this.info(id)!;
-      this.takeClips.set(id, await this.clip(id));
+      this.takeClips.set(id, await this.clip(id, this.translationScale));
       await Promise.all([this.face.prepareClip(info.source).catch(() => undefined),
         info.loop ? undefined : this.props.prepare(info.source).catch(() => undefined)]);
     })]);
@@ -726,8 +727,12 @@ export class RigAnimator {
     this.face.restore(); // the same rest for bones the record has; a head that arrived mid-play may not be in it yet
   }
 
-  private clip(id: string): Promise<THREE.AnimationClip> {
-    let pending = this.clips.get(id);
+  // `scale`: the class translation scale of the body the clip will play on, read from that body by the caller. Never
+  // from the bound body: the first play on a new body builds its clip before bind() (29 Nov 2026: every Light page
+  // load played its idle at the Medium pelvis height, the body floating ~15 cm, Heavy sunk as far).
+  private clip(id: string, scale: number): Promise<THREE.AnimationClip> {
+    const key = `${id}@${scale}`;
+    let pending = this.clips.get(key);
     if (!pending) {
       const info = this.info(id);
       if (!info) return Promise.reject(new Error(`Unknown clip ${id}`));
@@ -747,10 +752,10 @@ export class RigAnimator {
         const clock = propClock(json);
         if (clock) this.propClocks.set(id, clock);
         if (json.frameTime > 0) this.frameTimes.set(id, json.frameTime);
-        return buildClip(json, id, this.translationScale);
+        return buildClip(json, id, scale);
       });
-      pending.catch(() => this.clips.delete(id));
-      this.clips.set(id, pending);
+      pending.catch(() => this.clips.delete(key));
+      this.clips.set(key, pending);
     }
     return pending;
   }
@@ -760,9 +765,12 @@ export class RigAnimator {
     if (this.mixer && this.root === root) return this.mixer;
     this.reset();
     this.root = root;
-    // A body of another class (rig/Archetype.ts) needs its clips rebuilt with that class's translation scale.
+    // A body of another class (rig/Archetype.ts) plays clips built with that class's translation scale; the others go.
     const scale = archetypeTranslationScale(root);
-    if (scale !== this.translationScale) { this.translationScale = scale; this.clips.clear(); }
+    if (scale !== this.translationScale) {
+      this.translationScale = scale;
+      for (const key of [...this.clips.keys()]) if (!key.endsWith(`@${scale}`)) this.clips.delete(key);
+    }
     // Prop attach bones first: the mixer resolves each track's target node by name once, when an action binds.
     this.props.attach(root);
     this.mixer = new THREE.AnimationMixer(root);
@@ -833,7 +841,7 @@ export class RigAnimator {
     let clip: THREE.AnimationClip;
     try {
       // An emote waits for its props and sounds too (a failed one stays hidden or silent): they must not come in late.
-      [clip] = await Promise.all([this.clip(id), info.loop ? undefined : this.props.prepare(info.source).catch(() => undefined),
+      [clip] = await Promise.all([this.clip(id, archetypeTranslationScale(root)), info.loop ? undefined : this.props.prepare(info.source).catch(() => undefined),
         info.loop ? undefined : this.sounds.prepare(info.source).catch(() => undefined), face]);
     } catch (error) {
       if (request === this.request) this.publish({ loading: null, error: `Couldn’t load ${info.label}` });
@@ -888,7 +896,7 @@ export class RigAnimator {
   async playUnder(root: THREE.Object3D, id: string): Promise<boolean> {
     if (!this.info(id)?.loop) throw new Error(`Not an idle: ${id}`);
     const request = this.request;
-    const clip = await this.clip(id);
+    const clip = await this.clip(id, archetypeTranslationScale(root));
     while (this.snapshot.loading !== null) { // the viewer's pick still downloading: look again once it lands or fails
       if (this.disposed) return false;
       await new Promise<void>(resolve => { const off = this.subscribe(() => { off(); resolve(); }); });
