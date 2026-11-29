@@ -1,0 +1,188 @@
+{
+  "shard": "reconstruction-002",
+  "dir": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\release-2026-11-29\\_assets-upload\\v20-release-20261129-reconstruction-002",
+  "checkedAt": "2026-11-29T15:14:30.211Z",
+  "files": 9702,
+  "sizesChecked": 9699,
+  "fresh": 0,
+  "linkedSampled": 25,
+  "gzipRows": 568,
+  "headers": "/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable\n",
+  "rows": [
+    {
+      "path": "models/reconstructed-multipart-batch23-military-combat-vest-samurai-v1/materials/d959114335d582c9.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-sci-fi-cyber-boots-v1/materials/97c60515369375d3.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-emissive-fitted-streetwear-techgloves-v1/materials/mi-streetwear-techgloves-nylon-apesquad.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w39b-emission-attached-b2-v1/materials/ae95f13630886867.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b12-halloween-low-heels-g2-v1-v1/materials/a449d8f4901fd6a1.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-streetwear-dad-jeans-v1/materials/25cc9954716dc7ce.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-item-mask-streetwear-tight-singlet-v6/materials/2dcecaf07131fe59.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-racing-biker-loose-pants-v1/meshes/SK_Racing_BikerLoosePants_M.glb",
+      "kind": "linked",
+      "encoding": "gzip",
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-streetwear-tech-joggers-pouch-v1/materials/mi-streetwear-techjoggerspouch-nylon-geng.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-multipart-batch23-streetwear-skirt-shorts-g2-v1/materials/mi-streetwear-skirtshorts-nylon-blackdissun.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch18-combat-boots-no-tape-v1/materials/de5e0b909d97101a.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch06-marine-boots-v1/materials/mi-military-marineboots-leather-blackwhite.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-multipart-batch23-streetwear-sports-jacket-v1/materials/55113d14ff448b65.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-emissive-fitted-streetwear-sneakersuntied-v1/materials/40db36399095a7d3.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch04-streetwear-shoes-v1/materials/1002dc4be371061b.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch14-boiler-suit-gloves-v1/materials/a76f1b9a7b79c358.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b3-casual-basic-shorts-v1-v1/materials/mi-casual-basicshorts-nylon-climber.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w91-eyes-ext4-b/materials/eye-mi-head-headmaster-base-eyes--mi-bodycosmetics-eyes-whitesingle-01-r.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch09-sentinel-gloves-v1/materials/25cc9954716dc7ce.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-fresh-b6-streetwear-aviator-jacket-shell-material-v1-v1/materials/7e6ea7740adacb12.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b14-streetwear-track-suit-pants-g3-v1-v1/materials/mi-streetwear-tracksuitpants-windbreaker-vaiiyas7sp.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b14-sci-fi-hacker-gloves-v1-v1/meshes/SK_Hologram_TrentilaGlovesHologram_M.glb",
+      "kind": "linked",
+      "encoding": "gzip",
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch24-historic-empress-face-mask-r2-v1/materials/mi-historic-empressfacemask-dark.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-medieval-knight-top-plain-v1/materials/436ffda737434a0c.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b14-racing-gloves-v1-v1/materials/5e73690798b8cb52.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    }
+  ]
+}

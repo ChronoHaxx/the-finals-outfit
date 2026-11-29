@@ -1,0 +1,23 @@
+{
+  "planSha256": "d23d45b866be7c5ad3f43781d9f4647b8ba609e360a32acb6d3fe1a086398acb",
+  "shards": {
+    "reconstruction-000": {
+      "immutable": true,
+      "baseUrl": "https://ec3f22af.the-finals-outfit-assets.pages.dev/",
+      "manifestSha256": "cc25a906a99093b32d30dc6bb3b2b115160f1359b342f0e77ffe1ece6c907cf3",
+      "recordedAt": "2026-11-29T15:42:00.033Z"
+    },
+    "reconstruction-001": {
+      "immutable": true,
+      "baseUrl": "https://41925c06.the-finals-outfit-assets.pages.dev/",
+      "manifestSha256": "0ecca43095ff0d5b798441db0410d362e2c15ed07d45f422c1dbc608fe9ca7ed",
+      "recordedAt": "2026-11-29T15:31:49.527Z"
+    },
+    "reconstruction-002": {
+      "immutable": true,
+      "baseUrl": "https://141bb377.the-finals-outfit-assets.pages.dev/",
+      "manifestSha256": "595c6b811a545836ddfbf0ca3c1a506c6f17b6b6410326dd8e267761ec271b71",
+      "recordedAt": "2026-11-29T15:31:49.527Z"
+    }
+  }
+}

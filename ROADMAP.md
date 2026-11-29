@@ -25,8 +25,8 @@ developer-only tools such as the 3D export. Comments like this one are not shown
 
 # Roadmap
 
-Last reviewed: 2026-11-28
-Reviewed after patch note: 2026-11-28-light-contestants
+Last reviewed: 2026-11-29
+Reviewed after patch note: 2026-11-29-light-and-season-12
 
 The goal is every cosmetic in THE FINALS looking right in the 3D preview, in any outfit. Medium came first and Light is in; Heavy follows.
 

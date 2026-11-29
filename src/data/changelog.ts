@@ -14,6 +14,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-11-29-light-and-season-12",
+    date: "2026-11-29",
+    title: "16 more Light pieces, 60 more Season 12 garments",
+    notes: [
+      "16 more pieces now have their Light version, so fewer are left off a Light contestant: the starter T-shirt and sneakers and the Iseult hologram pants among them.",
+      "60 more garments now use the game's Season 12 versions on Medium, every colour of them.",
+    ],
+    items: ["light-heavy"],
+  },
+  {
     id: "2026-11-28-light-contestants",
     date: "2026-11-28",
     title: "Light contestants",

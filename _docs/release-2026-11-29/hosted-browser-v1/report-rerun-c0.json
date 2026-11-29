@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-29T15:51:09.318Z",
+  "appUrl": "http://127.0.0.1:4341/the-finals-outfit/",
+  "simulatedShards": false,
+  "planSha256": "d23d45b866be7c5ad3f43781d9f4647b8ba609e360a32acb6d3fe1a086398acb",
+  "hosts": {
+    "assetsBase": "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+    "modelsBase": "https://a029b249.the-finals-outfit-assets.pages.dev/",
+    "shards": {
+      "0": "https://ec3f22af.the-finals-outfit-assets.pages.dev/",
+      "1": "https://41925c06.the-finals-outfit-assets.pages.dev/",
+      "2": "https://141bb377.the-finals-outfit-assets.pages.dev/"
+    }
+  },
+  "expectedHosts": [
+    "https://141bb377.the-finals-outfit-assets.pages.dev/",
+    "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+    "https://41925c06.the-finals-outfit-assets.pages.dev/",
+    "https://a029b249.the-finals-outfit-assets.pages.dev/",
+    "https://ec3f22af.the-finals-outfit-assets.pages.dev/"
+  ],
+  "hostsUsed": [
+    "https://141bb377.the-finals-outfit-assets.pages.dev/",
+    "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+    "https://41925c06.the-finals-outfit-assets.pages.dev/",
+    "https://a029b249.the-finals-outfit-assets.pages.dev/",
+    "https://ec3f22af.the-finals-outfit-assets.pages.dev/"
+  ],
+  "allHostsUsed": true,
+  "passed": 2,
+  "failed": 0,
+  "results": [
+    {
+      "name": "default",
+      "url": "http://127.0.0.1:4341/the-finals-outfit/?surface=normal&isolate=1",
+      "source": true,
+      "capture": "E:\\Coding\\the-finals-outfit\\.claude\\worktrees\\loving-napier-b93181\\scripts\\generated\\release-2026-11-29\\hosted-browser-v2-c0\\default.png",
+      "passed": true,
+      "requests": 139,
+      "artwork": 120,
+      "hosts": [
+        "https://141bb377.the-finals-outfit-assets.pages.dev/",
+        "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+        "https://41925c06.the-finals-outfit-assets.pages.dev/",
+        "https://a029b249.the-finals-outfit-assets.pages.dev/",
+        "https://ec3f22af.the-finals-outfit-assets.pages.dev/"
+      ]
+    },
+    {
+      "name": "s12-c0-tee-c0b-tallsneakers",
+      "url": "http://127.0.0.1:4341/the-finals-outfit/?outfit=1.eyJzbG90cyI6eyJmYWNlIjoiaGVhZC1mYWNlLTAxLWJhc2UiLCJoYWlyIjoiaGFpcnMtYWZyb2ZhZGUiLCJ1cHBlckJvZHkiOiJjYXN1YWwtYmFzaWN0c2hpcnQtY290dG9uLWFsZmFhY3RhIiwibG93ZXJCb2R5IjoiY2FzdWFsLWxvb3NlamVhbnMtZGVuaW0tZGFya2JsdWUiLCJmZWV0IjoiY2FzdWFsLXRhbGxzbmVha2Vycy1jYW52YXMifX0&surface=normal&isolate=1",
+      "source": true,
+      "capture": "E:\\Coding\\the-finals-outfit\\.claude\\worktrees\\loving-napier-b93181\\scripts\\generated\\release-2026-11-29\\hosted-browser-v2-c0\\s12-c0-tee-c0b-tallsneakers.png",
+      "passed": true,
+      "requests": 152,
+      "artwork": 133,
+      "hosts": [
+        "https://141bb377.the-finals-outfit-assets.pages.dev/",
+        "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+        "https://41925c06.the-finals-outfit-assets.pages.dev/",
+        "https://a029b249.the-finals-outfit-assets.pages.dev/",
+        "https://ec3f22af.the-finals-outfit-assets.pages.dev/"
+      ]
+    }
+  ]
+}

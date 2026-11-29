@@ -1,0 +1,16 @@
+{
+  "base": "https://ec3f22af.the-finals-outfit-assets.pages.dev/",
+  "status": 200,
+  "manifestSha256": "cc25a906a99093b32d30dc6bb3b2b115160f1359b342f0e77ffe1ece6c907cf3",
+  "expected": "cc25a906a99093b32d30dc6bb3b2b115160f1359b342f0e77ffe1ece6c907cf3",
+  "manifestMatches": true,
+  "cors": "*",
+  "cacheControl": "public, max-age=31536000, immutable",
+  "missingStatus": 404,
+  "manifest": {
+    "version": "v20-release-20261129",
+    "shard": "reconstruction-000",
+    "count": 19997
+  },
+  "ok": true
+}

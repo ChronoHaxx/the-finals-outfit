@@ -1,0 +1,11 @@
+# tests 1188
+# pass 1174
+# fail 8
+not ok 618 - the known ski-blade GLB really reuses one material across mesh nodes
+not ok 1078 - a socketed origin-authored static passes and records the convention
+not ok 1079 - a socketed body-authored static passes too — both conventions are valid
+not ok 1080 - an oversized socketed accessory fails — wrapper scale lost
+not ok 1081 - a skinned socketed mesh is n/a — bind pose spans the skeleton, not the object
+not ok 1082 - a large headwear static passes within its own bound
+not ok 1085 - the base body passes geometry
+not ok 1086 - the base body passes UV

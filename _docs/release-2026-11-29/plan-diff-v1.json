@@ -1,0 +1,250 @@
+{
+  "old": {
+    "path": "E:/Coding/the-finals-outfit/scripts/generated/release-2026-11-27/shard-plan-v1.json",
+    "version": "v19-release-20261127",
+    "uniqueFiles": 49625
+  },
+  "new": {
+    "path": "scripts/generated/release-2026-11-29/shard-plan-v1.json",
+    "version": "v20-release-20261129",
+    "uniqueFiles": 49692
+  },
+  "counts": {
+    "added": 76,
+    "changed": 1,
+    "same": 49615,
+    "removed": 9,
+    "novelContent": 53
+  },
+  "bytes": {
+    "added": 57232228,
+    "changed": 5158547,
+    "novelContent": 57954891
+  },
+  "addedByPrefix": {
+    "models/reconstructed-archetypes-v1": 16,
+    "models/s12-bodytype-refresh-v1": 5,
+    "models/s12-refresh-tier2-v1": 55
+  },
+  "changedByPrefix": {
+    "models/reconstructed-assemblies-v1": 1
+  },
+  "removedByPrefix": {
+    "models/s12-bodytype-refresh-v1": 8,
+    "models/s12-refresh-tier2-v1": 1
+  },
+  "shards": [
+    {
+      "name": "reconstruction-000",
+      "files": 19997,
+      "bytes": 4627491212,
+      "identicalTo": null,
+      "overlap": [
+        {
+          "live": "reconstruction-000",
+          "shared": 19724,
+          "liveFiles": 19997
+        },
+        {
+          "live": "reconstruction-001",
+          "shared": 257,
+          "liveFiles": 19997
+        },
+        {
+          "live": "reconstruction-002",
+          "shared": 1,
+          "liveFiles": 9632
+        }
+      ],
+      "newOrChanged": 17
+    },
+    {
+      "name": "reconstruction-001",
+      "files": 19997,
+      "bytes": 8404170795,
+      "identicalTo": null,
+      "overlap": [
+        {
+          "live": "reconstruction-000",
+          "shared": 265,
+          "liveFiles": 19997
+        },
+        {
+          "live": "reconstruction-001",
+          "shared": 19637,
+          "liveFiles": 19997
+        },
+        {
+          "live": "reconstruction-002",
+          "shared": 35,
+          "liveFiles": 9632
+        }
+      ],
+      "newOrChanged": 60
+    },
+    {
+      "name": "reconstruction-002",
+      "files": 9699,
+      "bytes": 4875645056,
+      "identicalTo": null,
+      "overlap": [
+        {
+          "live": "reconstruction-000",
+          "shared": 9,
+          "liveFiles": 19997
+        },
+        {
+          "live": "reconstruction-001",
+          "shared": 95,
+          "liveFiles": 19997
+        },
+        {
+          "live": "reconstruction-002",
+          "shared": 9596,
+          "liveFiles": 9632
+        }
+      ],
+      "newOrChanged": 0
+    }
+  ],
+  "movedPrefixes": 9,
+  "movedPrefixSample": [
+    {
+      "prefix": "models/reconstructed-w157-sss-b6-v1/",
+      "from": 0,
+      "to": 1
+    },
+    {
+      "prefix": "models/reconstructed-w82-sweep-g1-v4/",
+      "from": 1,
+      "to": 0
+    },
+    {
+      "prefix": "models/s12-refresh-tier2-v1/",
+      "from": 2,
+      "to": 1
+    },
+    {
+      "prefix": "models/reconstructed-w154-small-reds-v1/",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "prefix": "models/reconstructed-w79-s12-roots-r2-v1/",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "prefix": "models/reconstructed-attached-b16-v1/",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "prefix": "models/reconstructed-eye-followup-skeleton-v1/",
+      "from": 0,
+      "to": 2
+    },
+    {
+      "prefix": "models/reconstructed-g100-w55-paint-b1-v1/",
+      "from": 1,
+      "to": 0
+    },
+    {
+      "prefix": "models/reconstructed-w48-dragonflywings-attached-b1-v1/",
+      "from": 2,
+      "to": 1
+    }
+  ],
+  "added": [
+    "models/reconstructed-archetypes-v1/meshes/SK_Casual_BikerVestDetailsPunk_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Casual_LongCoat_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Casual_SleeveDetailsPunk_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Hologram_IseultPantsHologram_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Medieval_DemonPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Medieval_JesterJacket_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Military_CardboardPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Sneakers_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_StarterSet_TShirt_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_PopLanyardArmbandLeft_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_PopLanyardArmbandRight_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_ShortDressSleeves_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_TightTechPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_TrackSuitPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_UncappedPleatedSkirt_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_UtilityBelt_L.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Hologram_AlfaActaPantsRHologram_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Hologram_IseultPantsHologram_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Medieval_GunHolster_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Mexico_MariachiShoes_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_SciFi_KneepadsV2_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_ChainBelt_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_Durag_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_HeadscarfStraps_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_NecklaceWithRing_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_TallSneakers_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Cowboy_CoatCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Cowboy_SeaBandolierRight_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Cute_BunnyCostumeFur_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Cute_TanukiCostumeFur_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Cute_TanukiFurPlanes_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Gothic_ChainmailSideSkirt_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Halloween_DemonMask_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Historic_EasternEmperorBelt_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Historic_EasternEmperorLoinArmor_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Historic_EasternEmperorPlume_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_ElegantKnightBelts_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_ElegantKnightWrap_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_KnightCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_KnightSkirt_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_RoyalSkirt_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_SkeletonWarriorPantsLow_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_SkeletonWarriorPants_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Mexico_VaqueroCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Mexico_VaqueroJacket_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_Cape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_HoodedCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_RiotMedievalLowerJacket_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_RiotMedievalStrap_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_SciFiTacticalPantsStraps_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_SciFiTorso_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_SidePouch_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_TacticalPouches_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Military_TacticalVestSeparated_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Pirate_PirateCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Robots_RobotWarriorLegs_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Robots_SportyRobotLegs_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Samurai_SwatVestSamurai_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberJacketUnderCloth_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberJacket_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberShortsUnderCloth_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberShorts_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_SciFiKnightBottomArmor_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_SciFiKnightBottom_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_SmallCamoCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Space_SpacePilotJacketUltimate_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Space_SpacePilotJacket_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Sport_LuchadorCape_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Sport_LuchadorUpperBody_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Steampunk_Skirt_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_DemonLedMask_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_FaceMaskFull_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_OversizedJacket_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_TechJoggers_M.glb",
+    "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_UrbanFaceMask_M.glb"
+  ],
+  "changed": [
+    "models/reconstructed-assemblies-v1/assets.json"
+  ],
+  "removed": [
+    "models/s12-bodytype-refresh-v1/meshes/SK_Casual_NecklaceWithRing_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Gothic_ChainmailSideSkirt_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Medieval_ElegantKnightWrap_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Medieval_KnightSkirt_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Medieval_RoyalSkirt_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Military_RiotMedievalLowerJacket_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Military_RiotMedievalStrap_M.glb",
+    "models/s12-bodytype-refresh-v1/meshes/SK_Streetwear_FaceMaskFull_M.glb",
+    "models/s12-refresh-tier2-v1/c0b/SK_Casual_TallSneakers_M.glb"
+  ]
+}
