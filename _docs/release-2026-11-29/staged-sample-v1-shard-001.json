@@ -1,0 +1,548 @@
+{
+  "shard": "reconstruction-001",
+  "dir": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\release-2026-11-29\\_assets-upload\\v20-release-20261129-reconstruction-001",
+  "checkedAt": "2026-11-29T15:13:32.324Z",
+  "files": 20000,
+  "sizesChecked": 19997,
+  "fresh": 60,
+  "linkedSampled": 25,
+  "gzipRows": 1017,
+  "headers": "/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable\n",
+  "rows": [
+    {
+      "path": "models/s12-bodytype-refresh-v1/meshes/SK_Hologram_AlfaActaPantsRHologram_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-bodytype-refresh-v1/meshes/SK_Hologram_IseultPantsHologram_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-bodytype-refresh-v1/meshes/SK_Medieval_GunHolster_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-bodytype-refresh-v1/meshes/SK_Mexico_MariachiShoes_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-bodytype-refresh-v1/meshes/SK_SciFi_KneepadsV2_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_ChainBelt_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_Durag_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_HeadscarfStraps_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_NecklaceWithRing_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Casual_TallSneakers_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Cowboy_CoatCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Cowboy_SeaBandolierRight_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Cute_BunnyCostumeFur_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Cute_TanukiCostumeFur_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Cute_TanukiFurPlanes_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Gothic_ChainmailSideSkirt_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Halloween_DemonMask_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Historic_EasternEmperorBelt_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Historic_EasternEmperorLoinArmor_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Historic_EasternEmperorPlume_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_ElegantKnightBelts_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_ElegantKnightWrap_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_KnightCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_KnightSkirt_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_RoyalSkirt_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_SkeletonWarriorPantsLow_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Medieval_SkeletonWarriorPants_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Mexico_VaqueroCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Mexico_VaqueroJacket_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_Cape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_HoodedCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_RiotMedievalLowerJacket_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_RiotMedievalStrap_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_SciFiTacticalPantsStraps_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_SciFiTorso_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_SidePouch_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_TacticalPouches_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Military_TacticalVestSeparated_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Pirate_PirateCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Robots_RobotWarriorLegs_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Robots_SportyRobotLegs_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Samurai_SwatVestSamurai_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberJacketUnderCloth_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberJacket_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberShortsUnderCloth_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_CyberShorts_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_SciFiKnightBottomArmor_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_SciFiKnightBottom_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_SciFi_SmallCamoCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Space_SpacePilotJacketUltimate_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Space_SpacePilotJacket_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Sport_LuchadorCape_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Sport_LuchadorUpperBody_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Steampunk_Skirt_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_DemonLedMask_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_FaceMaskFull_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_OversizedJacket_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_TechJoggers_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/s12-refresh-tier2-v1/ru-reads/SK_Streetwear_UrbanFaceMask_M.glb",
+      "kind": "fresh",
+      "encoding": "gzip",
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-attached-b2-v5/materials/mi-ammobox-arctic.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-hair-attached-b2-v1/materials/mi-head-face-03-base-head-vda8f657782.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch10-double-holster-pants-v1/materials/ead72459d7c08974.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w89-da-b1-v6/materials/b58adc1f24f42bb9.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w38c-upperback-b4-v1/materials/434c610774d00ce9.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w91-cyborg-v3/materials/skin-3533dc50496183b6d926f20f.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-eye-cosmetics-v2/materials/eye-mi-head-face-12-base-eyes--mi-bodycosmetics-eyes-emissivered-01.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-s12-c1-v1/materials/b2ad986dc1a88510.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/cosmetics/streetwear-tight-singlet-sport-event.bodymask.png",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w157-sss-b1-v1/materials/7191073628e0251a.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w115-fur-b3/materials/mi-bigfootcostumefur-haircards-inst.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-coverage-a-v1/9072915aa584da20.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w125-resweep-t3/materials/977436c388a21a83.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w84-led-head-b1-v3/materials/053947a7938812fd.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w76-s12-wave-m-v1/materials/c25c730cddb9303d.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-materials-batch-01/bee65ea3e3709863.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w91-face14-v2/materials/skin-f3e178d912055c3ff7b376d2.coverage.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w152-backfill-v4/materials/30b0ee157390fb53.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w84-led-head-b1-v3/materials/b3ea69b2ad00c617.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-facewear-headwrap-v1/meshes/SM_FoxHat.glb",
+      "kind": "linked",
+      "encoding": "gzip",
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-coverage-a-v1/cf19024c41a1c83f.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w157-sss-d1-v1/materials/mi-samurai-worncape-cotton-chile.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-makeup-lashes-v1/materials/lash-mi-head-face-23-base-eyelashes--mi-bodycosmetics-makeup-bride-01-eyelashes.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w139-parthide-p2b/materials/17eaa67aab1d2035.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w157-sss-b10-v1/materials/d0267921552a273e.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    }
+  ]
+}

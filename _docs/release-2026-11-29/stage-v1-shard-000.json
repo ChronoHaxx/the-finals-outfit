@@ -1,0 +1,38 @@
+{
+  "dryRun": false,
+  "output": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\release-2026-11-29\\_assets-upload\\v20-release-20261129-reconstruction-000",
+  "shard": "reconstruction-000",
+  "files": 20000,
+  "bytes": 4041838544,
+  "rewrittenIndices": [
+    "models/reconstructed-assemblies-v1/assets.json",
+    "models/reconstructed-assemblies-v1/face-cosmetics.json",
+    "models/reconstructed-assemblies-v1/skin-pairs.json",
+    "models/reconstructed-assemblies-v1/supported-items.json"
+  ],
+  "manifestSha256": "cc25a906a99093b32d30dc6bb3b2b115160f1359b342f0e77ffe1ece6c907cf3",
+  "linkedFromPrevious": 19977,
+  "encodedFresh": 20,
+  "fresh": [
+    "models/reconstructed-archetypes-v1/meshes/SK_Casual_BikerVestDetailsPunk_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Casual_LongCoat_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Casual_SleeveDetailsPunk_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Hologram_IseultPantsHologram_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Medieval_DemonPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Medieval_JesterJacket_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Military_CardboardPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Sneakers_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_StarterSet_TShirt_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_PopLanyardArmbandLeft_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_PopLanyardArmbandRight_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_ShortDressSleeves_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_TightTechPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_TrackSuitPants_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_UncappedPleatedSkirt_L.glb",
+    "models/reconstructed-archetypes-v1/meshes/SK_Streetwear_UtilityBelt_L.glb",
+    "models/reconstructed-assemblies-v1/assets.json",
+    "models/reconstructed-assemblies-v1/face-cosmetics.json",
+    "models/reconstructed-assemblies-v1/skin-pairs.json",
+    "models/reconstructed-assemblies-v1/supported-items.json"
+  ]
+}
