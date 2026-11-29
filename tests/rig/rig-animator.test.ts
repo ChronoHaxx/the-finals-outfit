@@ -68,6 +68,38 @@ test("an idle drives the body's bones (not a cosmetic's same-named copy), dequan
   assert.equal(animator.state.moving, true);
 });
 
+// 29 Nov 2026: play() built the first clip before bind() read the body's class scale, so every Light page load played
+// its idle at the Medium pelvis height (the body floated ~15 cm; Heavy sank as far).
+const pelvisWithin = (pelvis: THREE.Bone, scale: number) =>
+  assert.ok(pelvis.position.y > scale * 1.0 - 1e-6 && pelvis.position.y < scale * 1.1 + 1e-6,
+    `pelvis at y ${pelvis.position.y}, not within the clip's ${scale * 1.0}..${scale * 1.1}`);
+
+test("the first clip on a class body moves the pelvis at the class scale", async () => {
+  stubFetch();
+  const { body, pelvis } = rig();
+  body.userData.archetypeSkeletonScale = 0.85;
+  const animator = new RigAnimator(manifest, "clips/");
+  await animator.play(body, "idle");
+  step(animator, 0.5);
+  pelvisWithin(pelvis, 0.85);
+});
+
+test("one animator moving between bodies of different classes builds each first clip at that body's scale", async () => {
+  stubFetch();
+  const medium = rig(), heavy = rig(), light = rig();
+  heavy.body.userData.archetypeSkeletonScale = 1.15;
+  light.body.userData.archetypeSkeletonScale = 0.85;
+  const animator = new RigAnimator(manifest, "clips/");
+  for (const [{ body, pelvis }, scale] of [[medium, 1], [heavy, 1.15], [light, 0.85], [medium, 1]] as const) {
+    await animator.play(body, "idle");
+    step(animator, 0.5);
+    pelvisWithin(pelvis, scale);
+    await animator.play(body, "wave"); // a second clip on the same body: the same scale
+    step(animator, 0.5);
+    pelvisWithin(pelvis, scale);
+  }
+});
+
 test("stopping returns the exact still pose, not the bind pose", async () => {
   stubFetch();
   const { body, pelvis } = rig();
