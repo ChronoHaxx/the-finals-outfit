@@ -66,3 +66,31 @@ class bodies floating or sinking at idle, is the app's, fixed in #138
   class-UV-sets rows, with Light-next-to-Medium shots from the fixed build.
 - **What it says:** the 44 → 55 presets count and the unproven wool-sock UV1 note.
 - **How to answer:** "G1: A" or "G1: B", to the coordinator or on the board.
+
+## G2 probe: which own-weights rows pass the existing rule (dry run only)
+
+**What ran:** the 35 G2 rows from the [wave 2 plan](../light-wave2-plan-2026-11-28/README.md), all listed for
+`--own-weights` with `--classes light`, on active `0f0456c9` (`$M/g2-ownweights-probe`). Nothing is kitted. Listing a
+row stays the user's yes for it.
+
+| Verdict | Rows |
+| --- | ---: |
+| **pass** (same vertex order; weights recorded; Medium masks) | **11** |
+| indices differ (vertex order: needs the own-weights rule under the 3′ mapping, a new rule) | 14 |
+| joints listed on one side only are not body-skeleton bones | 5 |
+| weighted class joints the Medium skin does not list | 3 |
+| a weighted joint is not at the ×0.85 skeleton (`SK_SciFi_FoxTail_L`, 0.40 mm) | 1 |
+| UV set count differs (`SK_SciFi_UrbanTechSleeves_L`: a G1-type row) | 1 |
+
+**The 11 that pass:**
+- `SK_Casual_Sweater_L`, `SK_Casual_Tshirt_L`;
+- `SK_Halloween_VampireCapelet_L`, `SK_Medieval_KnightCape_L`;
+- `SK_Military_WaistPouches_L`, `SK_SciFi_PantswithStraps_L`;
+- `SK_Space_SpacePilotHipRadioUltimate_L`, `SK_Space_SpaceSoldierBandolier_L`;
+- `SK_Streetwear_BoilerSuitTorso_L`, `SK_Streetwear_TechBoots_L`, `SK_Streetwear_TechPants_L`.
+
+**Coverage** (`light_wave_rank.py`, on the A patch's result `b5327514`): whole Light presets go from 51 to **55** with
+the 11 assumed in.
+
+**Next, the same way as G1:** captures of the 11 on a heavy slot, then one page for the user grouped by family. The
+14 vertex-order rows wait for the new rule.
