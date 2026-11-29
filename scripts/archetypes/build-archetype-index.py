@@ -87,6 +87,11 @@ scale moves the bounds centre by exactly that factor). A class the active index 
 re-proven the same way from its staged body, which must be the bytes the index serves beside a Medium body that still
 matches; its `archetypes` record is kept either way, so a later run only ever adds.
 
+With --classes NAME[,NAME] (29 Nov 2026), only those classes are built. Another class is "not in --classes": its meshes
+are skipped with that reason, as for a class whose body is not proven, and its applied record is kept. A kit reviewed
+for one class names it, so that a later read which proves another class's body (the b12 read proved Heavy five minutes
+after the Light Iseult kit's review) cannot widen the kit.
+
 With --proven (scripts/archetypes/prove-nov17.py's proof.json), a sixth proof: the class mesh's package is byte-identical
 in today's game containers (rewritten 17 Nov 2026), since the staged meshes were read before that update.
 
@@ -919,7 +924,12 @@ def main():
     # class_uv_sets_surface; proposed 28 Nov 2026 for the Light wave 2 G1 rows). Never automatic: listing a row is the
     # user's yes for it. They keep the Medium's body masks, as proof 3 and 3' rows do.
     ap.add_argument("--class-uv-sets", action="append", default=[])
+    # --classes NAME[,NAME]: build only these classes (default: every class); see the module docstring.
+    ap.add_argument("--classes")
     args = ap.parse_args()
+    build_classes = set(CLASSES) if args.classes is None else {n.strip() for n in args.classes.split(",") if n.strip()}
+    if not build_classes or build_classes - set(CLASSES):
+        sys.exit(f"--classes takes {', '.join(CLASSES)}, not {args.classes!r}")
     reshaped_names = {n.strip() for arg in args.reshaped for n in arg.split(",") if n.strip()}
     own_weights_names = {n.strip() for arg in args.own_weights for n in arg.split(",") if n.strip()}
     class_uv_sets_names = {n.strip() for arg in args.class_uv_sets for n in arg.split(",") if n.strip()}
@@ -1324,6 +1334,9 @@ def main():
     medium_body_glb = [f for f in staged.get(medium_body.rsplit(".", 1)[-1] + ".glb", [])
                        if staged_sha(f) == assets["meshes"][medium_body]["sha256"]]
     for cls, (tag, scale) in CLASSES.items():
+        if cls not in build_classes:
+            report["classes"][cls] = {"refused": "not in --classes"}
+            continue
         target = swaps[cls].get(medium_body)
         applied = (assets.get("archetypes") or {}).get(cls)
         body_file = None
@@ -1357,8 +1370,10 @@ def main():
 
     # A class without a proven body cannot be built, so none of its meshes join (with neither, the index is unchanged).
     for k in sorted(added):
-        if report["meshes"][k]["class"] not in archetypes:
-            skip(k, report["meshes"][k]["class"], report["meshes"][k]["medium"], "class body not proven")
+        cls = report["meshes"][k]["class"]
+        if cls not in archetypes:
+            skip(k, cls, report["meshes"][k]["medium"],
+                 "class body not proven" if cls in build_classes else "class not in --classes")
     added = {k: v for k, v in added.items() if report["meshes"][k]["class"] in archetypes}
     # A class mesh reached from several Medium meshes counts once: added or refused through any of them wins.
     for k in [k for k in report["skipped"] if k in added or k in report["refused"]]:
@@ -1406,6 +1421,8 @@ def main():
                                       "listed": sorted(class_uv_sets_names),
                                       "notTried": sorted(class_uv_sets_names
                                                          - {k.rsplit(".", 1)[-1] for k in report["classUvSets"]})}
+    if args.classes is not None:
+        report["classesBuilt"] = sorted(build_classes)
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     # source (models-relative) <TAB> where the index expects it <TAB> sha256: the apply copies, then checks the sha256.
     # A reshaped row's own body mask follows its mesh.
