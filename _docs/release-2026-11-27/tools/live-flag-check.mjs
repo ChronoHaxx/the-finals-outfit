@@ -1,4 +1,4 @@
-// (24 Nov 2026 release.) Read-only live check: the deployed bundle names the release hosts, and the Light class stays
+// (27 Nov 2026 release; hosts updated.) Read-only live check: the deployed bundle names the release hosts, and the Light class stays
 // behind its flag (no class picker without ?archetypes=on).   node live-flag-check.mjs SITE_URL OUT.json
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -6,7 +6,7 @@ const [site, out] = process.argv.slice(2);
 const html = await (await fetch(site, { cache: 'no-store' })).text();
 const src = html.match(/assets\/index-[\w-]+\.js/)?.[0];
 const bundle = src ? await (await fetch(new URL(src, site))).text() : '';
-const hosts = Object.fromEntries(['dfe1d5e8', 'f1fa60b6', '709a36ca', 'a70ffa7f', '2026-11-23-season-12-refit']
+const hosts = Object.fromEntries(['4a0f9a72', 'e1f6dd73', 'c18435c2', 'dfe1d5e8', '2026-11-27-season-12-refit-2']
   .map(h => [h, bundle.includes(h)]));
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 let ui;
@@ -21,7 +21,7 @@ try {
   });
   await page.screenshot({ path: out.replace(/\.json$/, '.png') });
 } finally { await browser.close(); }
-const pass = src && hosts.dfe1d5e8 && hosts.f1fa60b6 && hosts['709a36ca'] && !hosts.a70ffa7f && ui.masculine && !ui.light && !ui.medium;
+const pass = src && hosts['4a0f9a72'] && hosts.e1f6dd73 && hosts.c18435c2 && !hosts.dfe1d5e8 && hosts['2026-11-27-season-12-refit-2'] && ui.masculine && !ui.light && !ui.medium;
 const report = { at: new Date().toISOString(), site, bundle: src, hosts, ui, pass: !!pass };
 fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
 console.log(JSON.stringify(report));
