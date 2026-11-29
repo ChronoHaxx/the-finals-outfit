@@ -1134,14 +1134,15 @@ class LiveEqualOnARealReconvert(unittest.TestCase):
 
 
 def write_islands_glb(file, name, scale=1.0, shift=0, residual=0.0, straddle=False, reweight=0.0, move=0.0,
-                      uv1_shift=0.0, slot='Main', reorder=False, extra_joint=None, weighted_extra=False):
+                      uv1_shift=0.0, slot='Main', reorder=False, extra_joint=None, weighted_extra=False, uv_sets=2):
     """Two UV islands of one quad each, as a skinned GLB, for the own-weights route (28 Nov 2026): island A at UV0 tile 0,
     island B at tile 2 (as SK_Sneakers_M reads tiles -2..2). On the class side `shift` moves island A by whole tiles in U
     (+2 lands on the tile island B reads, +5 on one the Medium never reads); `residual` adds a sub-tile error to island
     A's U; `straddle` shifts only one of its vertices; `reweight` moves spine weight onto island A's vertices (the
     game's own reweight); `move` displaces a vertex; `uv1_shift` moves one UV1; `slot` renames the material slot; `reorder`
     swaps two vertices (indices remapped, the same surface in another order); `extra_joint` lists one more joint on this
-    side, weighted with vertex 0's spine weight when `weighted_extra`."""
+    side, weighted with vertex 0's spine weight when `weighted_extra`; `uv_sets` is how many UV sets this side carries
+    (1: UV0 only, 2: UV0 and UV1, 3: and a UV2), for the class-UV-sets route."""
     quad = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], dtype=np.float64)
     pos = np.zeros((8, 3))
     pos[:4, :2] = quad * 0.02 + [0.0, 0.4]
@@ -1151,6 +1152,7 @@ def write_islands_glb(file, name, scale=1.0, shift=0, residual=0.0, straddle=Fal
     uv0 = np.concatenate([quad * 0.3 + [0.1, 0.1], quad * 0.3 + [2.1, 0.1]])
     uv1 = np.concatenate([quad * 0.2 + [0.1, 0.1], quad * 0.2 + [0.5, 0.1]])
     uv1[6, 0] += uv1_shift
+    uv2 = uv1 + [0.0, 0.3]
     uv0[:4, 0] += shift + residual
     if straddle:
         uv0[0, 0] += 2
@@ -1162,20 +1164,21 @@ def write_islands_glb(file, name, scale=1.0, shift=0, residual=0.0, straddle=Fal
     if weighted_extra:
         joints[0, 1] = 2
     tris = np.array([[0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7]])
-    arrays = [pos, uv0, uv1, normals, joints, weights]
+    arrays = [pos, uv0, uv1, uv2, normals, joints, weights]
     if reorder:
         order = np.array([1, 0, 2, 3, 4, 5, 6, 7])
         new_id = np.empty(8, dtype=np.int64)
         new_id[order] = np.arange(8)
         arrays = [x[order] for x in arrays]
         tris = new_id[tris]
-    pos, uv0, uv1_, normals, joints, weights = arrays
+    pos, uv0, uv1_, uv2, normals, joints, weights = arrays
+    uvs = [uv0, uv1_, uv2][:uv_sets]
     names = ['root', 'spine'] + ([extra_joint] if extra_joint else [])
     jpos = [[0.0, 0.0, 0.0], [0.0, 0.5 * scale, 0.0]] + ([[0.1 * scale, 0.5 * scale, 0.0]] if extra_joint else [])
     ibm = np.stack([np.eye(4, dtype=np.float32) for _ in names])
     for m, p in zip(ibm, jpos):
         m[:3, 3] = -np.array(p)
-    chunks = [pos.astype('<f4').tobytes(), uv0.astype('<f4').tobytes(), uv1_.astype('<f4').tobytes(),
+    chunks = [pos.astype('<f4').tobytes(), *(u.astype('<f4').tobytes() for u in uvs),
               normals.astype('<f4').tobytes(), joints.astype('u1').tobytes(), weights.astype('<f4').tobytes(),
               tris.astype('<u2').tobytes(), ibm.transpose(0, 2, 1).tobytes()]
     views, offset = [], 0
@@ -1183,18 +1186,19 @@ def write_islands_glb(file, name, scale=1.0, shift=0, residual=0.0, straddle=Fal
         views.append({'buffer': 0, 'byteOffset': offset, 'byteLength': len(c)})
         offset += len(c) + (-len(c) % 4)
     body = b''.join(c + b'\0' * (-len(c) % 4) for c in chunks)
-    types = [('VEC3', 5126, 8), ('VEC2', 5126, 8), ('VEC2', 5126, 8), ('VEC3', 5126, 8), ('VEC4', 5121, 8),
+    types = [('VEC3', 5126, 8), *[('VEC2', 5126, 8)] * len(uvs), ('VEC3', 5126, 8), ('VEC4', 5121, 8),
              ('VEC4', 5126, 8), ('SCALAR', 5123, tris.size), ('MAT4', 5126, len(names))]
+    n = len(uvs)
+    attributes = {'POSITION': 0, **{f'TEXCOORD_{k}': 1 + k for k in range(n)}, 'NORMAL': 1 + n, 'JOINTS_0': 2 + n,
+                  'WEIGHTS_0': 3 + n}
     nodes = [{'name': nm, 'translation': p} for nm, p in zip(names, jpos)] + [{'name': name, 'mesh': 0, 'skin': 0}]
     j = {'asset': {'version': '2.0'}, 'extras': {'source': tool.package_of(path(name))},
          'buffers': [{'byteLength': offset}], 'bufferViews': views,
          'accessors': [{'bufferView': k, 'componentType': ct, 'count': cnt, 'type': t}
                        for k, (t, ct, cnt) in enumerate(types)],
          'materials': [{'extras': {'sourceSlot': {'MaterialSlotName': slot}, 'sourceMaterial': 'MI_Main'}}],
-         'meshes': [{'primitives': [
-             {'attributes': {'POSITION': 0, 'TEXCOORD_0': 1, 'TEXCOORD_1': 2, 'NORMAL': 3, 'JOINTS_0': 4,
-                             'WEIGHTS_0': 5}, 'indices': 6, 'material': 0}]}],
-         'nodes': nodes, 'skins': [{'joints': list(range(len(names))), 'inverseBindMatrices': 7}]}
+         'meshes': [{'primitives': [{'attributes': attributes, 'indices': 4 + n, 'material': 0}]}],
+         'nodes': nodes, 'skins': [{'joints': list(range(len(names))), 'inverseBindMatrices': 5 + n}]}
     js = json.dumps(j).encode()
     js += b' ' * (-len(js) % 4)
     out = (struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(body))
@@ -1360,6 +1364,169 @@ class OwnWeightsInTheBuilder(unittest.TestCase):
         with self.assertRaises(SystemExit) as stop:
             self.build('--own-weights', 'SK_Shoe_L', '--reshaped', 'SK_Shoe_L')
         self.assertIn('both the reshaped and the own-weights route', str(stop.exception))
+
+
+class ClassUvSetsRule(unittest.TestCase):
+    """The class-UV-sets route's surface proof (proposed 28 Nov 2026, Light wave 2 G1): the Medium mesh and skin at the
+    class scale in the same vertex order, whose UV sets differ in number (SK_Socks_Quarter_L drops UV1; TutuSkirt_L adds
+    one) and whose UV0 islands may sit whole tiles away, on tiles the Medium never reads (the sock's tile 0), passes with
+    every difference recorded. A reweight, a sub-tile UV0 error, a triangle across two shifts, a moved vertex, another
+    vertex order, a shared UV1 that differs or a renamed slot fails; own-weights still refuses a UV set difference."""
+    BODY_BONES = {'root', 'spine', 'clavicle_l'}
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def files(self, medium=None, **light):
+        m, c = self.tmp / 'SK_Sock_M.glb', self.tmp / 'SK_Sock_L.glb'
+        write_islands_glb(m, 'SK_Sock_M', **(medium or {}))
+        write_islands_glb(c, 'SK_Sock_L', scale=SCALES['L'], **light)
+        return m, c
+
+    def compare(self, medium=None, **light):
+        return tool.class_uv_sets_surface(*self.files(medium, **light), SCALES['L'], self.BODY_BONES)
+
+    def test_dropping_uv1_with_an_island_moved_to_a_new_tile_passes_with_both_recorded(self):
+        ok, why, detail = self.compare(uv_sets=1, shift=5)
+        self.assertTrue(ok, (why, detail))
+        self.assertEqual((detail['uvSetsMedium'], detail['uvSetsClass']), ([2], [1]))
+        self.assertEqual((detail['uvSetsOnlyMedium'], detail['uvSetsOnlyClass']), ([1], []))
+        self.assertEqual((detail['verticesShifted'], detail['shifts'], detail['tilesOnlyClass']), (4, {'+5,+0': 4}, [(5, 0)]))
+        self.assertEqual(detail['verticesReweighted'], 0)
+
+    def test_adding_a_set_passes_and_is_recorded(self):
+        ok, why, detail = self.compare(medium={'uv_sets': 1})
+        self.assertTrue(ok, (why, detail))
+        self.assertEqual((detail['uvSetsOnlyMedium'], detail['uvSetsOnlyClass'], detail['tilesOnlyClass']), ([], [1], []))
+        ok, why, detail = self.compare(uv_sets=3)
+        self.assertTrue(ok, (why, detail))
+        self.assertEqual(detail['uvSetsOnlyClass'], [2])
+
+    def test_a_reweight_fails_it_is_the_own_weights_routes(self):
+        ok, why, _ = self.compare(uv_sets=1, reweight=0.05)
+        self.assertFalse(ok)
+        self.assertTrue(why.startswith('skin weights differ on 4 vertices'), why)
+
+    def test_the_surface_checks_still_hold(self):
+        ok, why, _ = self.compare(uv_sets=1, shift=2, residual=0.003)
+        self.assertFalse(ok)
+        self.assertTrue(why.startswith('UV0 is not a whole-tile shift'), why)
+        self.assertEqual(self.compare(uv_sets=1, straddle=True)[:2], (False, 'a triangle spans two tile shifts'))
+        ok, why, _ = self.compare(uv_sets=1, move=0.001)
+        self.assertFalse(ok)
+        self.assertIn("positions are not the x0.85 Medium's", why)
+        self.assertEqual(self.compare(uv_sets=1, reorder=True)[:2],
+                         (False, 'indices differ (the same vertex order is required)'))
+        ok, why, _ = self.compare(uv1_shift=0.002)
+        self.assertFalse(ok)
+        self.assertTrue(why.startswith('UV1 differs'), why)
+        self.assertEqual(self.compare(uv_sets=1, slot='Trim')[:2], (False, 'material slots differ'))
+
+    def test_own_weights_still_refuses_a_uv_set_difference(self):
+        m, c = self.files(uv_sets=1)
+        self.assertEqual(tool.own_weights_surface(m, c, SCALES['L'], self.BODY_BONES)[:2],
+                         (False, 'UV sets missing or differ in number'))
+
+
+class ClassUvSetsInTheBuilder(unittest.TestCase):
+    """--class-uv-sets end to end, on an index where Light is applied: a listed Light mesh that drops UV1 and moves an
+    island to a tile the Medium never reads joins as the game wrote it, keeping the Medium's body masks, with its record
+    and the slot materials that read the dropped set (an item override's manifest needs UV1; the default's does not); an
+    unlisted one, a listed one a side registry names and a listed reweighted one stay refused; a mesh listed for two
+    routes stops the build."""
+
+    def setUp(self):
+        self.tmp = tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, tmp)
+        self.models = models = tmp / 'models'
+        s11 = models / STAGING / 'source-glb'
+        meshes, parts = {}, []
+        meshes[path('SK_Body_M')] = {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/SK_Body_M.glb',
+                                     'sha256': write_glb(s11 / 'SK_Body_M.glb', 'SK_Body_M'), 'slots': [{'slot': 'Main'}]}
+        meshes[path('SK_Body_L')] = {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/SK_Body_L.glb',
+                                     'sha256': write_glb(s11 / 'SK_Body_L.glb', 'SK_Body_L', scale=SCALES['L']),
+                                     'slots': [{'slot': 'Main'}]}
+        parts.append({'SkeletalMesh': {'AssetPathName': path('SK_Body_M')}, 'TagOverrides': [
+            {'MatchingTags': ['Customization.Archetype.Light'], 'bOverrideMesh': True,
+             'ReplacementSkeletalMesh': {'AssetPathName': path('SK_Body_L')}}]})
+        for medium, light_kw in (('SK_Sock_M', {}), ('SK_Unlisted_M', {}), ('SK_Named_M', {}),
+                                 ('SK_Reweighted_M', {'reweight': 0.05})):
+            light = medium[:-2] + '_L'
+            sha = write_islands_glb(s11 / f'{medium}.glb', medium)
+            write_islands_glb(s11 / f'{light}.glb', light, scale=SCALES['L'], shift=5, uv_sets=1, **light_kw)
+            meshes[path(medium)] = {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/{medium}.glb', 'sha256': sha,
+                                    'slots': [{'slot': 'Main', 'material': 'MI_Main'}],
+                                    'bodyMaskUrl': f'../coverage/{medium}.bodymask.png', 'bodyMaskUvTiles': [2, 1],
+                                    'coverageSource': 'derived-projection'}
+            parts.append({'SkeletalMesh': {'AssetPathName': path(medium)}, 'TagOverrides': [
+                {'MatchingTags': ['Customization.Archetype.Light'], 'bOverrideMesh': True,
+                 'ReplacementSkeletalMesh': {'AssetPathName': path(light)}}]})
+        index = models / 'reconstructed-assemblies-v1'
+        index.mkdir(parents=True)
+        materials = models / 'materials'
+        materials.mkdir()
+        (materials / 'mi-main.json').write_text(json.dumps({'formatVersion': 1, 'requiredUvSets': [0]}), encoding='utf-8')
+        (materials / 'mi-wool.json').write_text(json.dumps({'formatVersion': 1, 'requiredUvSets': [0, 1]}),
+                                                encoding='utf-8')
+        assets = {'attachmentBody': {'source': path('SK_Body_M')}, 'meshes': meshes,
+                  'materials': {'MI_Main': '../materials/mi-main.json', 'MI_Wool': '../materials/mi-wool.json'},
+                  'archetypes': {'light': {'body': path('SK_Body_L'), 'skeletonScale': 0.85, 'boundsOrigin': [0.0, 0.0, 0.85]}},
+                  'attachmentFrames': {path('SK_Named_M'): {'socket': 'spine'}}}
+        (index / 'assets.json').write_text(json.dumps(assets), encoding='utf-8')
+        pairs = {'items': {'Face_1': {'body': {'sourceMesh': path('SK_Body_M'), 'boundsOrigin': [0.0, 0.0, 1.0]}}}}
+        (index / 'skin-pairs.json').write_text(json.dumps(pairs), encoding='utf-8')
+        items = models / 'reconstructed-assembly-v2' / 'items'
+        items.mkdir(parents=True)
+        (items / 'DA_Test.json').write_text(json.dumps({'properties': {'VisualParts': parts}}), encoding='utf-8')
+        (items / 'DA_Wool.json').write_text(json.dumps({'properties': {
+            'VisualParts': [{'SkeletalMesh': {'AssetPathName': path('SK_Sock_M')}}],
+            'MaterialOverrides': [{'Key': 'Main', 'Value': {'AssetPathName': 'MI_Wool'}}]}}), encoding='utf-8')
+        self.listed = ['--class-uv-sets', 'SK_Sock_L,SK_Named_L,SK_Reweighted_L', '--same-surface-permuted']
+
+    def build(self, *flags):
+        out = self.tmp / f'out-{len(list(self.tmp.glob("out-*")))}'
+        with mock.patch.object(sys, 'argv', ['build', '--models', str(self.models), '--out', str(out), *flags]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            tool.main()
+        return out, json.loads((out / 'report.json').read_text(encoding='utf-8'))
+
+    def test_without_the_flag_the_row_stays_refused_by_proofs_3_and_3_prime(self):
+        _, report = self.build('--same-surface-permuted')
+        self.assertEqual(report['refused'][path('SK_Sock_L')],
+                         ['primitive 0: UVs differ', "proof 3': UV sets or indices missing or differ in number"])
+        self.assertEqual(report['classUvSets'], {})
+
+    def test_listed_it_joins_with_the_medium_masks_its_record_and_the_dropped_set_readers(self):
+        out, report = self.build(*self.listed, '--publish-dir', 'reconstructed-archetypes-v1')
+        self.assertEqual(report['added']['light'], [path('SK_Sock_L')])
+        result = json.loads((out / 'assets.json').read_text(encoding='utf-8'))
+        entry = result['meshes'][path('SK_Sock_L')]
+        self.assertEqual((entry['url'], entry['bodyMaskUrl'], entry['bodyMaskUvTiles']),
+                         ('../reconstructed-archetypes-v1/meshes/SK_Sock_L.glb', '../coverage/SK_Sock_M.bodymask.png',
+                          [2, 1]))
+        self.assertEqual(entry['sha256'], tool.sha256(self.models / STAGING / 'source-glb' / 'SK_Sock_L.glb'))
+        row = report['meshes'][path('SK_Sock_L')]
+        self.assertEqual(row['proof3'], 'class UV sets')
+        record = row['classUvSets']
+        self.assertEqual((record['uvSetsOnlyMedium'], record['tilesOnlyClass'], record['droppedSetReaders']),
+                         ([1], [[5, 0]], {'MI_Wool': [0, 1]}))
+        self.assertEqual(report['refused'][path('SK_Unlisted_L')],
+                         ['primitive 0: UVs differ', "proof 3': UV sets or indices missing or differ in number"])
+        self.assertEqual(report['refused'][path('SK_Named_L')][-1],
+                         'class-UV-sets route: named in a side registry: assets.json attachmentFrames')
+        self.assertTrue(report['refused'][path('SK_Reweighted_L')][-1].startswith(
+            'class-UV-sets route: skin weights differ on 4 vertices'), report['refused'][path('SK_Reweighted_L')])
+        self.assertEqual(report['classUvSetsRules']['listed'], ['SK_Named_L', 'SK_Reweighted_L', 'SK_Sock_L'])
+        tsv = (out / 'class-uv-sets.tsv').read_text(encoding='utf-8').splitlines()
+        self.assertEqual(len(tsv), 1 + 3)
+        publish = [line.split('\t') for line in (out / 'publish-list.tsv').read_text(encoding='utf-8').splitlines()]
+        self.assertEqual([p[1] for p in publish], ['reconstructed-archetypes-v1/meshes/SK_Sock_L.glb'])
+
+    def test_a_mesh_listed_for_two_routes_stops_the_build(self):
+        with self.assertRaises(SystemExit) as stop:
+            self.build('--class-uv-sets', 'SK_Sock_L', '--own-weights', 'SK_Sock_L')
+        self.assertIn('both the own-weights and the class-UV-sets route', str(stop.exception))
 
 
 if __name__ == '__main__':

@@ -59,6 +59,16 @@ step, no triangle across two shifts, only tiles the Medium reads; positions, nor
 proof 3'); the weights are recorded, not gated. The GLB is served with its raw tiles, and the row keeps the Medium's body
 masks, as proof 3 and 3' rows do. report.json "ownWeights" and own-weights.tsv record every attempt.
 
+The class-UV-sets route (--class-uv-sets NAME[,NAME], proposed 28 Nov 2026 for the Light wave 2 G1 rows; listing a row is
+the user's yes for it): a class mesh that is its Medium sibling's mesh at the class scale in the same vertex order, with
+the same skin weights, but whose UV sets differ in number (the class adds or drops a set) and whose UV0 islands may sit
+whole tiles away, fails proof 3 on its UVs and proof 3' on the UV set count. Only listed rows, never automatically. For
+them proof 3 becomes class_uv_sets_surface: own_weights_surface's tolerances, plus the weights exact by joint name (a
+reweight is the own-weights route's), the UV sets both meshes carry compared, the others recorded, and tiles the Medium
+never reads allowed and recorded (the game's own class UVs). Where the class drops a set, the slot materials that read it
+(their manifests' requiredUvSets) are recorded: the runtime aliases a missing UV1 to UV0. The row keeps the Medium's body
+masks. report.json "classUvSets" and class-uv-sets.tsv record every attempt.
+
 A class mesh joins the index only with proof, never by approximation:
   1. Same build: its Medium sibling's staged GLB is byte-identical (sha256) to the mesh the active index serves, so the
      staged Light/Heavy GLBs come from the same extraction as the live Medium mesh.
@@ -363,6 +373,11 @@ OWN_WEIGHTS = {
 # What the own-weights route may replace: proof 3's UV and joint-list problems and the proof 3' refusal. Indices must
 # match (the same vertex order), so "indices differ" stays a refusal.
 OWN_WEIGHTS_REPLACES = ("UVs differ", "skin joints differ")
+# The class-UV-sets route (proposed 28 Nov 2026, Light wave 2 G1): the same mesh and skin, UV sets that differ in number,
+# UV0 islands whole tiles away. The tolerances are the own-weights route's; the weights must match exactly. It replaces
+# only proof 3's UV problem and the proof 3' refusal: a joint-list difference stays a refusal.
+CLASS_UV_SETS = OWN_WEIGHTS
+CLASS_UV_SETS_REPLACES = ("UVs differ",)
 
 
 def fp16_step(u):
@@ -375,6 +390,26 @@ def fp16_step(u):
 
 
 def own_weights_surface(medium_path, cls_path, scale, body_bones):
+    """The own-weights route's surface proof (see _tile_shift_surface): the same UV sets, tiles within the Medium's,
+    weights recorded."""
+    return _tile_shift_surface(medium_path, cls_path, scale, body_bones)
+
+
+def class_uv_sets_surface(medium_path, cls_path, scale, body_bones):
+    """The class-UV-sets route's surface proof (proposed 28 Nov 2026, Light wave 2 G1), in place of proofs 3 and 3' for a
+    listed class mesh: own_weights_surface's proof, except that
+      the UV sets may differ in number: the sets both meshes carry are compared as there (UV0 whole-tile shifts, UV1
+      within 1/1024, others within 1e-6); the class's extra sets and the Medium's missing ones are recorded;
+      the class may read UV tiles the Medium does not (recorded): its UVs are the game's own, served raw;
+      the skin weights must be the Medium's exactly, by joint name after u16 quantization (a reweight is the own-weights
+      route's).
+    Returns (ok, reason, detail)."""
+    return _tile_shift_surface(medium_path, cls_path, scale, body_bones, uv_sets_may_differ=True, weights_exact=True,
+                               tiles_within_medium=False)
+
+
+def _tile_shift_surface(medium_path, cls_path, scale, body_bones, uv_sets_may_differ=False, weights_exact=False,
+                        tiles_within_medium=True):
     """The own-weights route's surface proof (the user's yes, 28 Nov 2026), in place of proofs 3 and 3' for a listed class
     mesh: its Medium sibling's surface at the class scale in the same vertex order, whose UV0 islands sit whole tiles from
     the Medium's and whose skin weights are the game's own. In detail:
@@ -395,6 +430,8 @@ def own_weights_surface(medium_path, cls_path, scale, body_bones):
     detail = {"vertices": 0, "positionMaxM": 0.0, "normalMax": 0.0, "uv0ResidualMax": 0.0, "uv0ResidualStepsMax": 0.0,
               "verticesShifted": 0, "islandsShifted": 0, "shifts": {}, "tilesMedium": [], "tilesClass": [],
               "uv1MaxDiff": 0.0, "verticesReweighted": 0, "weightMaxU8Steps": 0.0}
+    if uv_sets_may_differ:
+        detail.update({"uvSetsMedium": [], "uvSetsClass": [], "uvSetsOnlyMedium": [], "uvSetsOnlyClass": []})
 
     def fail(why, **extra):
         return False, why, {**detail, **extra}
@@ -408,8 +445,15 @@ def own_weights_surface(medium_path, cls_path, scale, body_bones):
     for i, (x, y, nx, ny) in enumerate(zip(pa, pc, da["prims"], dc["prims"])):
         if x["idx"] is None or y["idx"] is None or not np.array_equal(x["idx"], y["idx"]):
             return fail("indices differ (the same vertex order is required)", primitive=i)
-        if not x["uvs"] or len(x["uvs"]) != len(y["uvs"]):
+        if not x["uvs"] or not y["uvs"]:
+            return fail("UV sets missing or differ in number" if not uv_sets_may_differ else "UV0 missing", primitive=i)
+        if len(x["uvs"]) != len(y["uvs"]) and not uv_sets_may_differ:
             return fail("UV sets missing or differ in number", primitive=i)
+        if uv_sets_may_differ:
+            detail["uvSetsMedium"].append(len(x["uvs"]))
+            detail["uvSetsClass"].append(len(y["uvs"]))
+            detail["uvSetsOnlyMedium"] = sorted(set(detail["uvSetsOnlyMedium"]) | set(range(len(y["uvs"]), len(x["uvs"]))))
+            detail["uvSetsOnlyClass"] = sorted(set(detail["uvSetsOnlyClass"]) | set(range(len(x["uvs"]), len(y["uvs"]))))
         detail["vertices"] += len(x["pos"])
         off = np.linalg.norm(y["pos"] - x["pos"] * scale, axis=1)
         detail["positionMaxM"] = max(detail["positionMaxM"], float(off.max()))
@@ -456,7 +500,7 @@ def own_weights_surface(medium_path, cls_path, scale, body_bones):
         detail["islandsShifted"] += len({find(v) for v in np.unique(tri).tolist() if moved[v]})
         tiles_m |= {tuple(t) for t in np.floor(um).astype(np.int64).tolist()}
         tiles_c |= {tuple(t) for t in np.floor(uc).astype(np.int64).tolist()}
-        for k in range(1, len(x["uvs"])):
+        for k in range(1, min(len(x["uvs"]), len(y["uvs"]))):
             dk = float(np.abs(y["uvs"][k] - x["uvs"][k]).max())
             if k == 1:
                 detail["uv1MaxDiff"] = max(detail["uv1MaxDiff"], dk)
@@ -470,10 +514,15 @@ def own_weights_surface(medium_path, cls_path, scale, body_bones):
                 detail["weightMaxU8Steps"] = max(detail["weightMaxU8Steps"], round(worst / 257, 1))
             weighted_a |= set(ea)
             weighted_c |= set(ec)
+        if weights_exact and detail["verticesReweighted"]:
+            return fail(f"skin weights differ on {detail['verticesReweighted']} vertices (max {detail['weightMaxU8Steps']}"
+                        " u8 steps): a reweight is the own-weights route's", primitive=i)
     detail.update({"shifts": dict(sorted(shifts.items())), "tilesMedium": sorted(tiles_m), "tilesClass": sorted(tiles_c),
                    "weightedOnlyMedium": sorted(weighted_a - weighted_c),
                    "weightedOnlyClass": sorted(weighted_c - weighted_a)})
-    if not tiles_c <= tiles_m:
+    if not tiles_within_medium:
+        detail["tilesOnlyClass"] = sorted(tiles_c - tiles_m)
+    elif not tiles_c <= tiles_m:
         return fail(f"the class reads UV tiles the Medium does not: {sorted(tiles_c - tiles_m)}")
     ja, jc = a["joints"] or {}, c["joints"] or {}
     one_side = sorted(n for n in set(ja) ^ set(jc) if n not in body_bones)
@@ -866,11 +915,19 @@ def main():
     # own_weights_surface): the user's yes, 28 Nov 2026, for SK_Sneakers_L/_H and SK_StarterSet_TShirt_L/_H. Never
     # automatic: only listed rows. They keep the Medium's body masks, as proof 3 and 3' rows do.
     ap.add_argument("--own-weights", action="append", default=[])
+    # --class-uv-sets NAME[,NAME] (repeatable): class meshes (short names) that may take the class-UV-sets route (see
+    # class_uv_sets_surface; proposed 28 Nov 2026 for the Light wave 2 G1 rows). Never automatic: listing a row is the
+    # user's yes for it. They keep the Medium's body masks, as proof 3 and 3' rows do.
+    ap.add_argument("--class-uv-sets", action="append", default=[])
     args = ap.parse_args()
     reshaped_names = {n.strip() for arg in args.reshaped for n in arg.split(",") if n.strip()}
     own_weights_names = {n.strip() for arg in args.own_weights for n in arg.split(",") if n.strip()}
+    class_uv_sets_names = {n.strip() for arg in args.class_uv_sets for n in arg.split(",") if n.strip()}
     if reshaped_names & own_weights_names:
         sys.exit(f"listed for both the reshaped and the own-weights route: {sorted(reshaped_names & own_weights_names)}")
+    for other_name, other in (("reshaped", reshaped_names), ("own-weights", own_weights_names)):
+        if class_uv_sets_names & other:
+            sys.exit(f"listed for both the {other_name} and the class-UV-sets route: {sorted(class_uv_sets_names & other)}")
     if (args.reshaped_masks or args.reshaped_mask_check) and not reshaped_names:
         sys.exit("--reshaped-masks and --reshaped-mask-check need --reshaped")
     if bool(args.reshaped_masks) != bool(args.reshaped_mask_check):
@@ -896,19 +953,25 @@ def main():
     report = {"activeSha256": sha256(index_dir / "assets.json"), "skinPairsSha256": sha256(index_dir / "skin-pairs.json"),
               "currentProof": {k: current[k] for k in ("file", "sha256", "containers")} if current else None,
               "classes": {}, "meshes": {}, "refused": {}, "skipped": {}, "proof1Prime": {}, "proof3Prime": {},
-              "reshaped": {}, "freshPair": {}, "ownWeights": {}}
+              "reshaped": {}, "freshPair": {}, "ownWeights": {}, "classUvSets": {}}
 
     # The Archetype mesh swaps the definitions author: Medium skeletal mesh -> class mesh. Every class mesh named here
     # ends in exactly one of report["meshes"] (added), report["refused"] (a proof failed) or report["skipped"] (never
     # proven, with the reason): nothing is dropped silently (coordinator, 23 Nov 2026).
     named = {cls: {} for cls in CLASSES}  # class -> Medium -> every class mesh the definitions swap it for
+    overrides = {}  # Medium -> slot -> the materials item definitions put on it (MaterialOverrides)
     items_dir = models / "reconstructed-assembly-v2" / "items"
     for f in sorted(items_dir.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
+        item_over = {o.get("Key"): ((o.get("Value") or {}).get("AssetPathName") or "")
+                     for o in d.get("properties", {}).get("MaterialOverrides", []) or []}
         for part in d.get("properties", {}).get("VisualParts", []) or []:
             medium = (part.get("SkeletalMesh") or {}).get("AssetPathName") or ""
             if not medium:
                 continue
+            for slot_name, material in item_over.items():
+                if slot_name and material:
+                    overrides.setdefault(medium, {}).setdefault(slot_name, set()).add(material)
             for rule in part.get("TagOverrides", []) or []:
                 for cls, (tag, _) in CLASSES.items():
                     if rule.get("MatchingTags") == [tag] and rule.get("bOverrideMesh"):
@@ -967,6 +1030,25 @@ def main():
         return by_sha[f]
 
     fresh_medium_checks = {}  # Medium object path -> its fresh read's proof 1' result, shared by its class meshes
+
+    def dropped_set_readers(medium_path, entry, dropped):
+        """The materials a class mesh's slots may wear (the Medium entry's defaults and every item override) whose
+        recovered manifest reads a UV set the class mesh lacks: {material: requiredUvSets}. A manifest without
+        requiredUvSets reads UV0 and UV1, as the runtime assumes (ReconstructedMaterial.ts); materials the index has no
+        manifest for are listed under "noManifest"."""
+        out = {}
+        for slot in entry.get("slots", []):
+            for material in sorted({slot.get("material")} | overrides.get(medium_path, {}).get(slot.get("slot"), set())
+                                   - {None, ""}):
+                url = (assets.get("materials") or {}).get(material)
+                manifest = (index_dir / url).resolve() if url else None
+                if manifest is None or not manifest.is_file():
+                    out.setdefault("noManifest", []).append(material.rsplit(".", 1)[-1])
+                    continue
+                need = json.loads(manifest.read_text(encoding="utf-8")).get("requiredUvSets", [0, 1])
+                if set(need) & set(dropped):
+                    out[material.rsplit(".", 1)[-1]] = need
+        return out
 
     def fresh_pair(medium_path, entry, candidates, target, stale):
         """The fresh-pair rule (approved 26 Nov 2026). The live Medium is byte-identical to an older staged read, but
@@ -1117,6 +1199,33 @@ def main():
                     proof["inOrderProblems"], proof["problems"] = proof["problems"], []
                 else:
                     proof["problems"] = proof["problems"] + [f"own-weights route: {why_w}"]
+            if not ok and target.rsplit(".", 1)[-1] in class_uv_sets_names:
+                # The class-UV-sets route (proposed 28 Nov 2026), only for listed rows: the Medium mesh and skin in the
+                # same vertex order, with UV sets that differ in number and UV0 islands whole tiles away
+                # (class_uv_sets_surface). Every other proof problem, and a side registry naming either mesh, keeps the
+                # row refused.
+                other = [p for p in proof["problems"]
+                         if not (p.endswith(CLASS_UV_SETS_REPLACES) or p.startswith("proof 3':"))]
+                names = re.compile("|".join(rf"(?<![\w/]){re.escape(p.rsplit('.', 1)[-1])}(?![\w])"
+                                            for p in (medium_path, target)))
+                named_in = sorted(r for r, text in registries.items() if names.search(text))
+                detail_u = {}
+                if other:
+                    why_u = "; ".join(other)
+                elif named_in:
+                    why_u = f"named in a side registry: {', '.join(named_in)}"
+                else:
+                    _, why_u, detail_u = class_uv_sets_surface(pair_glb, file, scale, body_bones)
+                    if why_u is None and detail_u["uvSetsOnlyMedium"]:
+                        detail_u["droppedSetReaders"] = dropped_set_readers(medium_path, entry,
+                                                                            detail_u["uvSetsOnlyMedium"])
+                report["classUvSets"][target] = {"verdict": why_u or "pass", "class": cls, "medium": medium_path,
+                                                 "inOrderProblems": proof["problems"], **detail_u}
+                if why_u is None:
+                    ok, proof["proof3"], proof["classUvSets"] = True, "class UV sets", detail_u
+                    proof["inOrderProblems"], proof["problems"] = proof["problems"], []
+                else:
+                    proof["problems"] = proof["problems"] + [f"class-UV-sets route: {why_u}"]
             if not ok and target.rsplit(".", 1)[-1] in reshaped_names:
                 # The reshaped route (approved 26 Nov 2026), only for listed rows: proof 3 becomes "the materials apply",
                 # proof 5 the mesh's own body mask. Every other proof problem keeps the row refused.
@@ -1292,6 +1401,11 @@ def main():
         report["ownWeightsRules"] = {"tolerances": OWN_WEIGHTS, "listed": sorted(own_weights_names),
                                      "notTried": sorted(own_weights_names
                                                         - {k.rsplit(".", 1)[-1] for k in report["ownWeights"]})}
+    if class_uv_sets_names:
+        report["classUvSetsRules"] = {"tolerances": CLASS_UV_SETS, "weights": "exact by joint name after u16",
+                                      "listed": sorted(class_uv_sets_names),
+                                      "notTried": sorted(class_uv_sets_names
+                                                         - {k.rsplit(".", 1)[-1] for k in report["classUvSets"]})}
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     # source (models-relative) <TAB> where the index expects it <TAB> sha256: the apply copies, then checks the sha256.
     # A reshaped row's own body mask follows its mesh.
@@ -1363,6 +1477,23 @@ def main():
         if report["ownWeightsRules"]["notTried"]:
             print("  own-weights route: not tried (no failing proof row reached it): "
                   + ", ".join(report["ownWeightsRules"]["notTried"]))
+    # Every class-UV-sets attempt: the UV sets each side carries, the tile shifts, new tiles and the dropped-set readers.
+    if class_uv_sets_names:
+        cols = ["vertices", "uvSetsMedium", "uvSetsClass", "uvSetsOnlyMedium", "uvSetsOnlyClass", "verticesShifted",
+                "islandsShifted", "shifts", "uv0ResidualStepsMax", "tilesMedium", "tilesClass", "tilesOnlyClass",
+                "uv1MaxDiff", "positionMaxM", "normalMax", "droppedSetReaders", "jointResidualMaxM"]
+        (out / "class-uv-sets.tsv").write_text(
+            tab.join(["class mesh", "class", "medium", "verdict", *cols]) + "\n" + "".join(
+                tab.join([k, v["class"], v["medium"], v["verdict"], *(str(v.get(c, "")) for c in cols)]) + "\n"
+                for k, v in sorted(report["classUvSets"].items())), encoding="utf-8")
+        for k, v in sorted(report["classUvSets"].items()):
+            print(f"  class-UV-sets route: {k.rsplit('.', 1)[-1]}: {v['verdict']}"
+                  + (f" (UV sets {v['uvSetsMedium']} -> {v['uvSetsClass']}; {v['verticesShifted']} shifted;"
+                     f" new tiles {v['tilesOnlyClass']}; dropped-set readers {v.get('droppedSetReaders', {})})"
+                     if v["verdict"] == "pass" else ""))
+        if report["classUvSetsRules"]["notTried"]:
+            print("  class-UV-sets route: not tried (no failing proof row reached it): "
+                  + ", ".join(report["classUvSetsRules"]["notTried"]))
     # Every fresh-pair attempt: which stale sibling it replaced, and whether the fresh Medium stood in.
     if report["freshPair"]:
         cols = ["verdict", "byteMatchedMedium", "staleSibling", "freshMedium", "freshMediumSha256", "liveSha256"]
