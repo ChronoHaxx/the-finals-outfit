@@ -163,9 +163,9 @@ class EveryClassMeshAccounted(unittest.TestCase):
         self.out = tmp / 'out'
         self.printed, self.report, self.result = self.run_builder(self.out)
 
-    def run_builder(self, out):
+    def run_builder(self, out, *flags):
         printed = io.StringIO()
-        with mock.patch.object(sys, 'argv', ['build', '--models', str(self.models), '--out', str(out)]), \
+        with mock.patch.object(sys, 'argv', ['build', '--models', str(self.models), '--out', str(out), *flags]), \
                 contextlib.redirect_stdout(printed):
             tool.main()
         return (printed.getvalue(), json.loads((out / 'report.json').read_text(encoding='utf-8')),
@@ -265,6 +265,64 @@ class EveryClassMeshAccounted(unittest.TestCase):
     def test_the_active_index_is_only_added_to(self):
         for key, value in self.assets['meshes'].items():
             self.assertEqual(self.result['meshes'][key], value)
+
+
+class OnlyTheListedClassesBuild(unittest.TestCase):
+    """--classes (29 Nov 2026): the Light Iseult kit was reviewed while Heavy's body was unproven; a read five minutes
+    later staged the body that proves it, and the same command then added 709 Heavy rows. With --classes the kit
+    rebuilds to the reviewed bytes whatever a later read proves."""
+    setUp = EveryClassMeshAccounted.setUp
+    run_builder = EveryClassMeshAccounted.run_builder
+    apply_and_add_late_mesh = EveryClassMeshAccounted.apply_and_add_late_mesh
+    reasons_in = staticmethod(EveryClassMeshAccounted.reasons_in)
+
+    def read_proving_heavy(self):
+        write_glb(self.staged / 'SK_Body_H.glb', 'SK_Body_H', scale=SCALES['H'])
+
+    def files(self, out):
+        return {f: (out / f).read_bytes() for f in ('assets.json', 'publish-list.tsv')}
+
+    def test_without_the_flag_a_later_read_widens_the_kit(self):
+        self.read_proving_heavy()
+        _, report, result = self.run_builder(self.tmp / 'wide')
+        self.assertEqual(report['added']['heavy'], [path('SK_Body_H'), path('SK_Good_H')])
+        self.assertEqual(sorted(result['archetypes']), ['heavy', 'light'])
+        self.assertNotIn('classesBuilt', report)
+
+    def test_classes_light_rebuilds_the_reviewed_bytes(self):
+        reviewed = self.files(self.out)
+        self.read_proving_heavy()
+        _, report, result = self.run_builder(self.tmp / 'light', '--classes', 'light')
+        self.assertEqual(self.files(self.tmp / 'light'), reviewed)
+        self.assertEqual(report['classes']['heavy'], {'refused': 'not in --classes'})
+        self.assertEqual(self.reasons_in(report, 'SK_Good_H'), ['class not in --classes'])
+        self.assertEqual(self.reasons_in(report, 'SK_Body_H'), ['class not in --classes'])
+        self.assertEqual(report['classesBuilt'], ['light'])
+        added = {k for v in report['added'].values() for k in v}
+        named = added | set(report['refused']) | set(report['skipped'])
+        self.assertEqual(named, self.named)
+
+    def test_naming_every_class_is_the_default(self):
+        self.read_proving_heavy()
+        self.run_builder(self.tmp / 'wide')
+        self.run_builder(self.tmp / 'both', '--classes', 'heavy, light')
+        self.assertEqual(self.files(self.tmp / 'both'), self.files(self.tmp / 'wide'))
+
+    def test_an_applied_class_left_out_keeps_its_record_and_adds_nothing(self):
+        self.apply_and_add_late_mesh()
+        self.read_proving_heavy()
+        _, report, result = self.run_builder(self.tmp / 'heavy', '--classes', 'heavy')
+        self.assertEqual(result['archetypes']['light'], self.result['archetypes']['light'])
+        self.assertIn('heavy', result['archetypes'])
+        self.assertEqual(report['added']['light'], [])
+        self.assertEqual(self.reasons_in(report, 'SK_Late_L'), ['class not in --classes'])
+        self.assertNotIn(path('SK_Late_L'), result['meshes'])
+
+    def test_an_unknown_or_empty_class_stops_the_build(self):
+        for bad in ('medium', 'light,medium', ' , '):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit) as stop:
+                self.run_builder(self.tmp / 'bad', '--classes', bad)
+            self.assertIn('--classes takes light, heavy', str(stop.exception))
 
 
 class FreshReadsAndLiveEqualMedium(unittest.TestCase):
