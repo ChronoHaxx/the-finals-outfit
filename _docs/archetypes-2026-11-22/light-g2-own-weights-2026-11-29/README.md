@@ -4,10 +4,13 @@
 Captures of the passing rows go on a steward slot after release v20's staging and the tiger captures. Then one page for
 the user, grouped by family. The 14 vertex-order rows wait for a new rule; that rule isn't started.
 
-**Status (29 Nov, 20:30 UTC):**
-- Captured and reviewed: all 15 picks clean on Light (below). Nothing is kitted or applied.
-- The user page is up: "G2 Light Rows", grouped by family, asking `G2: A`, `G2: B` or `G2: A without` some families.
-- **Listing a row stays the user's yes for it.** A kit is built only after that answer, on the then-active index.
+**Status (30 Nov, 01:30 UTC):**
+- Captured and reviewed: all 15 picks are clean on Light (below).
+- **The user answered `G2: A`** ("A: add all eleven"). The tap was on the PC steward's Steward Board at 00:46:48 UTC on
+  30 Nov (decision `d-finals-g2`), read on the board itself. A tap is local only; going live is a separate typed yes in
+  the coordinator's chat.
+- The kit is built and checked (below). It is with the main-folder session (602) for a steward slot.
+- **Listing a row stays the user's yes for it.**
 
 ## The probe (on active `0f0456c9`, `$M/g2-ownweights-probe`)
 
@@ -95,3 +98,23 @@ The index after G1, Heavy and the tiger materials patch:
 - **No wearers yet:** the vampire capelet and the space pilot hip radio. Their items need other Light meshes.
 - **Git Bash trap:** pass `MSYS_NO_PATHCONV=1` when a mesh list starts with `/Game/…`. Without it, MSYS rewrote the
   first path as a file path, and the sweater counted 0.
+
+## The kit (30 Nov, `$M/g2-kit-on-d429`)
+
+- **Built on active `d429acb3`** (G1, Heavy and the tiger patch applied) with main's builder (`2ea503f9`, the same as
+  `origin/main` 1e80195). It's a new run folder, and `reviewed-active.json` in it is the `d429acb3` index.
+- **Flags:** the Light patch flags, `--own-weights` for the 11 and `--classes light`. Pass `MSYS_NO_PATHCONV=1` in Git Bash.
+- **Result:** 11 Light rows added, 0 Heavy. Own-weights: 11 of 11 pass.
+
+| Pin | sha256 |
+| --- | --- |
+| `assets.json` | `03822381431457ae7ade3c2ca6c5ddda35be5b8afb5f95481d3a530a302b5d2d` |
+| `publish-list.tsv` | `4866914635c0af8a4c162064c3aa7f5dcf62d6f941273c259bfdb55ee293e0bf` |
+
+- **The publish list is identical to the reviewed preview's** (`48669146…`): 11 GLBs, 4.36 MB. None of the 11 is in
+  `public/` yet. The sources are in `light-bulk-v2/source-glb`.
+- **`compare-apply-delta`** (reviewed `b5327514` → `g2-preview` `626e6b23`, against `d429acb3` → this kit): `"ok": true`.
+  - 72 index keys added, 0 altered, 0 removed, 11 meshes. The moved index doesn't change the reviewed delta.
+- **The apply:** sent to 602 at 00:58 UTC with the coordinator and the steward on copy. It writes `slot\g2-apply.started`
+  / `.done`, and checks that the index still reads `d429acb3` before the swap. The coordinator then checks the apply
+  record: the leaf diff against the backup, the sha with a link count of 1, and the shots.
