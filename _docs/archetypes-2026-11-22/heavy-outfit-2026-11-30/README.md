@@ -4,14 +4,19 @@
 public with a shirtless, barefoot starting outfit, and 32 of 352 presets whole (Light has 63). This is the CPU part:
 ranking, dry runs and a builder fix. **Local only:** nothing is applied, merged, released or deployed.
 
-## Status (30 Nov, 23:10 UTC)
+## Status (30 Nov, 23:20 UTC)
 
-- **The builder bug that blocked every new Heavy row is fixed in PR #145.** It's unmerged, for the coordinator's review.
-- **Asks with the coordinator:**
-  - a rule for the tall sneakers;
-  - listing the T-shirt on the reshaped route.
-- **Next:** a GPU slot `heavy-outfit` (the T-shirt's Heavy mask, then the captures). After that, a page for the user to
-  list the rows that need their yes.
+- **Builder PRs, both passed by the coordinator's review.** It holds both merges, with #142, until the user says go in
+  its chat: #145 first, then #147 retargeted to main.
+  - **PR #145:** the fix for the bug that blocked every new Heavy row.
+  - **PR #147** (stacked on #145): the tangent-split rule the coordinator approved for the tall sneakers.
+- **The T-shirt on the reshaped route:** the coordinator agreed. It wants the shots before any apply.
+- **The GPU slot `heavy-outfit` is armed** ([slot/](slot/)). It waits for the steward's `slot\heavy-outfit.go`, then:
+  - the Heavy preview;
+  - the T-shirt's Heavy mask;
+  - the final preview;
+  - about 160 captures, Heavy against Medium.
+- **Next:** a page for the user to list the rows that need their yes (S3, S4), then kits to 602 once the PRs merge.
 
 ## The blockers (active `d429acb3`, `light_wave_rank.py --class heavy`)
 
@@ -80,17 +85,49 @@ The 2 extras (H 1958, 2023) copy Medium vertex 2150, and differ only in TANGENT.
 corners meet.
 
 **Proof 3′ refuses an extra vertex on purpose** (`test_an_extra_duplicate_vertex_fails`). So admitting it is a rule
-change: a twin in everything but TANGENT, at most 2 such vertices, listed rows only. That's the coordinator's call.
+change.
 
-## Next: the GPU slot `heavy-outfit`
+**The rule, approved by the coordinator 30 Nov and implemented in PR #147** (`--tangent-split`):
+- listed rows only;
+- a class vertex without a full Medium twin passes only if it equals a twinned class vertex bit for bit in everything
+  but TANGENT;
+- at most 2 such vertices per row;
+- after the merge, proof 3′ unchanged with 0 flipped triangles;
+- each copy recorded;
+- the merge happens in the comparison only. The game's file is served.
 
-It starts after the build session's second pass, on the index active after `g2-apply`:
-1. A preview build with the S1–S4 rows and the T-shirt's reshaped preview.
-2. The mask generator: the Medium check, then `--archetype heavy`.
-3. Captures, Heavy against Medium: the starter and up to 2 items per mesh; idle front and back, and the kick.
-4. A short app check.
+**The trap it avoids:** merging every tangent-only pair in the class mesh finds 7 on this sneaker, because the Medium
+carries 5 of those tangent seams too. So only vertices with no full Medium twin can be copies.
 
-**How it runs:** detached from the session, writing `slot\heavy-outfit.started` and always `.done`.
+**The result on `d429acb3`:**
+- 1958 and 2023 merge into 2021 (Medium 2150; 162.6° and 15.6°);
+- proof 3′: 3.6e-8 m, 0 of 3570 flipped;
+- the row joins.
+
+## The GPU slot `heavy-outfit` ([slot/](slot/), armed 30 Nov 23:15 UTC)
+
+**[run-heavy-slot.mjs](slot/run-heavy-slot.mjs)** runs from the worktree's ignored `scripts/generated/heavy-outfit-slot/`,
+with the builder pinned at #147's head (`a8ce7513…`).
+
+**Its turn:** it waits for the steward's `slot\heavy-outfit.go`, and gives up at 1 Dec 18:00 UTC. Then the quiet guard.
+
+**Before anything runs,** it checks that the worktree's app files are `1e80195`'s with no edits. Other branches may be
+checked out.
+
+**Then, on the index active at that moment, each in a new folder:**
+1. The preview build, with every S1–S4 row and `--reshaped SK_Casual_BasicTshirt_H`.
+2. The overlay on its `reshaped-preview` (5199) and vite (5181).
+3. The mask generator for `casual-basictshirt-cotton-alfaacta`: the Medium check, then `--archetype heavy`.
+4. The final build with `--reshaped-masks` and `--reshaped-mask-check`. If the active index moved meanwhile, it stops.
+5. The overlay on the final build, and [capture_heavy.mjs](slot/capture_heavy.mjs) with [picks.json](slot/picks.json)
+   (26 picks over 14 meshes, plus the starter). Heavy against Medium; idle front and back, and the kick: about 162 shots.
+
+**How it runs:**
+- launched through WMI (`Win32_Process.Create`), so a usage-limit hit or the end of a session can't take it down;
+- it always writes `.done`, including on failure and at its 120-minute hard stop;
+- it stops what it started.
+
+**Tested with fake children:** ok, a failure, the hard stop and the give-up; no port left open.
 
 **Then:**
 - a page for the user to list S3 and S4;
