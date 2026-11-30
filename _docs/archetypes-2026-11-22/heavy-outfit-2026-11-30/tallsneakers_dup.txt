@@ -1,0 +1,8 @@
+vertices M/H: 2227 2229 | triangles M/H: 3570 3570
+UV keys M/H: 2220 2220 | only in H: 0 | only in M: 0
+triangles only in H: 0 | only in M: 0
+unique pairs: 2212 | max |H - 1.15 M| (m): 4.470348358154297e-08
+joints, same names in the same order: True
+largest weight difference: 0.0
+extra vertices at ((0.92432, 0.82861), (0.09448, 0.98926)) H [1958, 2021, 2023] M [2150] | attributes that differ between them: ['TANGENT']
+Heavy vertices without a full Medium twin: [1958, 2023]
