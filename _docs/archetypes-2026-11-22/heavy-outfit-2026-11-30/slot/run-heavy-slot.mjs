@@ -3,8 +3,10 @@
 // scripts/generated/archetypes, and the overlay serves it read-only.
 // In order:
 //   0. waits for its turn: slot/heavy-outfit.go (the steward's), or every WAIT_FOR job's .done newer than its .started;
-//      gives up at GIVE_UP (ISO). Then the steward's quiet guard (2 quiet minutes within 30).
-//   1. writes slot/heavy-outfit.started; checks the worktree is clean at WT_HEAD;
+//      gives up at GIVE_UP (ISO). Then it waits while another job's .started is open (1 Dec, as 602's jobs do), and
+//      the steward's quiet guard (2 quiet minutes within 30).
+//   1. writes slot/heavy-outfit.started (and yields if another job started in the same moment); checks the worktree
+//      is clean at WT_HEAD;
 //   2. the preview build (the pinned builder here) on the active index, with --reshaped for the T-shirt;
 //   3. the overlay on its reshaped-preview, and vite; the mask generator: the Medium check, then --archetype heavy;
 //   4. the final build with the masks; the overlay on it; the captures (capture_heavy.mjs, picks.json);
@@ -200,21 +202,59 @@ const finish = (result) => {
   log("done marker written:", JSON.stringify(result));
 };
 log("armed; waiting for", `${JOB}.go`, "or", WAIT_FOR.map(j => j + ".done").join(" + "), "; gives up", new Date(GIVE_UP).toISOString());
-let why = null;
-while (!(why = turn())) {
+const giveUpIfLate = () => {
   if (Date.now() > GIVE_UP) { log("gave up waiting; nothing started, no marker written"); LOG.end(); process.exit(3); }
-  await sleep(TEST ? 200 : 30000);
+};
+// Another job's open .started (no .done newer than it) holds this one, as 602's g2-pouch-check does for others
+// (1 Dec). A .started older than STALE_H hours with no .done is a crashed job's and is ignored (logged once).
+const STALE_MS = Number(process.env.STALE_H ?? 6) * 3600000;
+const staleSeen = new Set();
+function otherOpen() {
+  const open = [];
+  for (const f of fs.readdirSync(SLOT)) {
+    if (!f.endsWith(".started") || f === `${JOB}.started`) continue;
+    const j = f.slice(0, -".started".length), s = mtime(path.join(SLOT, f)), d = mtime(path.join(SLOT, `${j}.done`));
+    if (s === null || (d !== null && d > s)) continue;
+    if (Date.now() - s > STALE_MS) { if (!staleSeen.has(j)) { staleSeen.add(j); log("ignoring a stale open", f); } continue; }
+    open.push(j);
+  }
+  return open;
 }
+async function waitForOtherJobs() {
+  let said = "";
+  for (let open; (open = otherOpen()).length;) {
+    if (open.join() !== said) { said = open.join(); log("waiting for open job(s):", said); }
+    giveUpIfLate();
+    await sleep(TEST ? 200 : 30000);
+  }
+}
+let why = null;
+while (!(why = turn())) { giveUpIfLate(); await sleep(TEST ? 200 : 30000); }
 log("turn:", why);
-if (!(await quietMachine())) {
-  finish({ status: "not started", reason: "the machine was not quiet for 2 minutes within 30 minutes", busy: busyNow(),
-    finishedAt: new Date().toISOString() });
-  LOG.end();
-  process.exit(0);
+const MARKER = path.join(SLOT, `${JOB}.started`);
+const TIEBREAK_MS = Number(process.env.TIEBREAK_MS ?? (TEST ? 200 : 10000));
+let t0;
+for (;;) {
+  await waitForOtherJobs();
+  const quiet = await quietMachine();
+  if (otherOpen().length) continue;          // another job started during the guard: wait for it, then guard again
+  if (!quiet) {
+    finish({ status: "not started", reason: "the machine was not quiet for 2 minutes within 30 minutes", busy: busyNow(),
+      finishedAt: new Date().toISOString() });
+    LOG.end();
+    process.exit(0);
+  }
+  t0 = new Date().toISOString();
+  writeAtomic(MARKER, JSON.stringify({ startedAt: t0, by: "Finals bodies session", after: why,
+    hardStopMinutes: HARD_STOP_MIN }) + "\n");
+  // A job that checked for open markers at the same moment may have started too: this one yields (removes its own
+  // marker, which nothing has acted on yet) and queues behind it.
+  await sleep(TIEBREAK_MS);
+  const rivals = otherOpen();
+  if (!rivals.length) break;
+  fs.unlinkSync(MARKER);
+  log("yielded to", rivals.join(", "), "which started at the same time; marker removed");
 }
-const t0 = new Date().toISOString();
-writeAtomic(path.join(SLOT, `${JOB}.started`), JSON.stringify({ startedAt: t0, by: "Finals bodies session", after: why,
-  hardStopMinutes: HARD_STOP_MIN }) + "\n");
 log("started; marker written");
 let result, stopped = false;
 const status = {};

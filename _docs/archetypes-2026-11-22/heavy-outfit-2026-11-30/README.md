@@ -126,9 +126,14 @@ checked out.
 **How it runs:**
 - launched through WMI (`Win32_Process.Create`), so a usage-limit hit or the end of a session can't take it down;
 - it always writes `.done`, including on failure and at its 120-minute hard stop;
-- it stops what it started.
+- it stops what it started;
+- it doesn't start while another job's `.started` is open (no newer `.done`), as 602's `g2-pouch-check` does; a
+  `.started` older than 6 hours with no `.done` counts as a crashed job's and is ignored. If another job writes its
+  `.started` in the same moment, this one removes its own marker and queues behind it (re-armed 30 Nov 23:37 UTC).
 
 **Tested with fake children:** ok, a failure, the hard stop and the give-up; no port left open.
+[test_open_markers.mjs](slot/test_open_markers.mjs): held by an open job, a stale marker ignored, a same-moment
+rival yielded to.
 
 **Then:**
 - a page for the user to list S3 and S4;
