@@ -39,7 +39,9 @@ for (const p of picks) for (const [pose, cam] of [["idle", "full"], ["idle", "ba
     const file = `${p.mesh}.${p.id ?? "start"}.${pose}.${cam}.${archetype}.png`;
     if (done.has(file)) continue;
     errors = [];
-    const slots = p.slot ? { ...start, [p.slot]: p.id } : start;
+    // `with` swaps other starter slots for this pick (30 Nov: the starter T-shirt activates HideMesh.WearingLongJacket,
+    // which hides the holster-pouch pants' waist pouches, as in the game; so that pick wears a top without the tag).
+    const slots = p.slot ? { ...start, ...(p.with ?? {}), [p.slot]: p.id } : start;
     await page.goto(url(slots, archetype, CAM[cam], POSES[pose]), { waitUntil: "domcontentloaded", timeout: 180000 });
     await page.waitForFunction(() => window.__rigIdle === true, undefined, { timeout: 300000 });
     await page.waitForTimeout(1500);

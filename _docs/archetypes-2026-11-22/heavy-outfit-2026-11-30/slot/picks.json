@@ -62,7 +62,10 @@
  {
   "id": "military-pantswithholsterpouch-nylon",
   "slot": "lowerBody",
-  "mesh": "SK_Military_WaistPouches_H"
+  "mesh": "SK_Military_WaistPouches_H",
+  "with": {
+   "upperBody": "streetwear-boilersuittorso-cotton-green"
+  }
  },
  {
   "id": "scifi-pantswithstraps-nylon",
