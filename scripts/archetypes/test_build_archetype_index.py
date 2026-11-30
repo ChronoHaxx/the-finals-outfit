@@ -573,6 +573,101 @@ class FreshPairForAStaleSibling(unittest.TestCase):
         self.assertIn(path('SK_Current_L'), report['meshes'])
 
 
+class AppliedBodyThroughTheFreshPair(unittest.TestCase):
+    """A class body applied through the fresh pair (30 Nov 2026: Heavy, applied 29 Nov). The index serves the fresh
+    run's class body; the S11 folder holds the live Medium body's bytes beside a stale class body. A later run must
+    re-prove the applied body the way it was first proven, or every new class mesh drops with "class body not
+    proven"."""
+
+    def setUp(self):
+        self.tmp = tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, tmp)
+        self.models = models = tmp / 'models'
+        s11, self.run_dir = models / STAGING / 'source-glb', tmp / 'run'
+        run = self.run_dir / 'source-glb'
+        fit = {'morph': ('shrink_under_vest', 0.001)}
+        body_m = write_glb(s11 / 'SK_Body_M.glb', 'SK_Body_M')
+        write_glb(s11 / 'SK_Body_L.glb', 'SK_Body_L', scale=SCALES['L'])                 # stale: no proof row
+        write_glb(run / 'SK_Body_M.glb', 'SK_Body_M', tag='fresh', **fit)               # live-equal to body_m
+        self.served = write_glb(run / 'SK_Body_L.glb', 'SK_Body_L', scale=SCALES['L'], tag='fresh', **fit)
+        meshes = {path('SK_Body_M'): {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/SK_Body_M.glb',
+                                      'sha256': body_m, 'slots': [{'slot': 'Main'}]},
+                  path('SK_Body_L'): {'kind': 'skeletal', 'url': '../reconstructed-archetypes-v1/meshes/SK_Body_L.glb',
+                                      'sha256': self.served, 'slots': [{'slot': 'Main'}]}}
+        parts = [{'SkeletalMesh': {'AssetPathName': path('SK_Body_M')}, 'TagOverrides': [
+            {'MatchingTags': ['Customization.Archetype.Light'], 'bOverrideMesh': True,
+             'ReplacementSkeletalMesh': {'AssetPathName': path('SK_Body_L')}}]}]
+        # A new Medium with a current S11 Light sibling: it joins only if the applied body re-proves.
+        meshes[path('SK_New_M')] = {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/SK_New_M.glb',
+                                    'slots': [{'slot': 'Main'}], 'sha256': write_glb(s11 / 'SK_New_M.glb', 'SK_New_M')}
+        write_glb(s11 / 'SK_New_L.glb', 'SK_New_L', scale=SCALES['L'])
+        parts.append({'SkeletalMesh': {'AssetPathName': path('SK_New_M')}, 'TagOverrides': [
+            {'MatchingTags': ['Customization.Archetype.Light'], 'bOverrideMesh': True,
+             'ReplacementSkeletalMesh': {'AssetPathName': path('SK_New_L')}}]})
+        index = models / 'reconstructed-assemblies-v1'
+        index.mkdir(parents=True)
+        self.index = index
+        self.assets = {'attachmentBody': {'source': path('SK_Body_M')}, 'meshes': meshes,
+                       'archetypes': {'light': {'body': path('SK_Body_L'), 'skeletonScale': 0.85,
+                                                'boundsOrigin': [0.0, 0.0, 0.85]}}}
+        (index / 'assets.json').write_text(json.dumps(self.assets), encoding='utf-8')
+        pairs = {'items': {'Face_1': {'body': {'sourceMesh': path('SK_Body_M'), 'boundsOrigin': [0.0, 0.0, 1.0]}}}}
+        (index / 'skin-pairs.json').write_text(json.dumps(pairs), encoding='utf-8')
+        items = models / 'reconstructed-assembly-v2' / 'items'
+        items.mkdir(parents=True)
+        (items / 'DA_Test.json').write_text(json.dumps({'properties': {'VisualParts': parts}}), encoding='utf-8')
+        record = {'policy': 'archetypes-light-bulk-run-v1', 'usmapSha256': 'f36b', 'control': {'ok': True},
+                  'batches': {'b12': {'guard': {'exitCode': 0}, 'mappingSha256': 'f36b', 'missing': [],
+                                      'glb': {'exit': 0}}}}
+        (self.run_dir / 'run.json').write_text(json.dumps(record), encoding='utf-8')
+        self.proven = tmp / 'nov17-proof.json'
+        self.proven.write_text(json.dumps({'policy': 'archetypes-nov17-proof-v1', 'refused': {}, 'packages': {},
+                                           'proven': [path('SK_Body_M'), path('SK_New_M'), path('SK_New_L')],
+                                           'today': {'containersNewest': 'test'}}), encoding='utf-8')
+
+    def build(self, *flags):
+        out = self.tmp / f'out-{len(list(self.tmp.glob("out-*")))}'
+        with mock.patch.object(sys, 'argv', ['build', '--models', str(self.models), '--out', str(out),
+                                             '--staging', str(self.run_dir), '--proven', str(self.proven), *flags]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            tool.main()
+        return json.loads((out / 'report.json').read_text(encoding='utf-8')), out
+
+    def test_the_applied_body_re_proves_through_the_fresh_pair_and_new_meshes_join(self):
+        report, out = self.build('--live-equal-medium')
+        self.assertTrue(report['classes']['light']['alreadyApplied'])
+        self.assertEqual(report['classes']['light']['skeletonScale'], 0.85)
+        self.assertIn(path('SK_New_L'), report['added']['light'])
+        pair = report['freshPair'][path('SK_Body_L')]
+        self.assertEqual((pair['verdict'], pair['appliedBody']), ('used', True))
+        self.assertEqual(pair['staleSibling'], f'{STAGING}/source-glb/SK_Body_L.glb')
+        self.assertEqual(pair['freshMedium'], '../run/source-glb/SK_Body_M.glb')
+        self.assertIn('re-proved (applied body)', (out / 'fresh-pair.tsv').read_text(encoding='utf-8'))
+        self.assertNotIn(path('SK_Body_L'), report['added']['light'], 'the body is re-proved, not added again')
+
+    def test_a_fresh_body_that_is_not_the_served_bytes_leaves_the_class_unproven(self):
+        self.assets['meshes'][path('SK_Body_L')]['sha256'] = '0' * 64
+        (self.index / 'assets.json').write_text(json.dumps(self.assets), encoding='utf-8')
+        report, out = self.build('--live-equal-medium')
+        self.assertEqual(report['classes']['light'], {'refused': 'class body not proven'})
+        self.assertEqual(report['freshPair'][path('SK_Body_L')]['verdict'],
+                         'the fresh class body is not the bytes the index serves')
+        self.assertEqual([r['reason'] for r in report['skipped'][path('SK_New_L')]['reasons']], ['class body not proven'])
+        self.assertIn('applied body not re-proved', (out / 'fresh-pair.tsv').read_text(encoding='utf-8'))
+
+    def test_a_fresh_medium_body_that_is_not_live_equal_leaves_the_class_unproven(self):
+        write_glb(self.run_dir / 'source-glb' / 'SK_Body_M.glb', 'SK_Body_M', tag='fresh', shift=0.01)
+        report, _ = self.build('--live-equal-medium')
+        self.assertEqual(report['classes']['light'], {'refused': 'class body not proven'})
+        self.assertTrue(report['freshPair'][path('SK_Body_L')]['verdict'].startswith('the fresh Medium is not live-equal'))
+        self.assertEqual([r['reason'] for r in report['skipped'][path('SK_New_L')]['reasons']], ['class body not proven'])
+
+    def test_without_proof_1_prime_the_applied_body_is_not_re_proved(self):
+        report, _ = self.build()
+        self.assertEqual(report['classes']['light'], {'refused': 'class body not proven'})
+        self.assertNotIn(path('SK_Body_L'), report['freshPair'])
+
+
 class LiveEqualMediumRule(unittest.TestCase):
     """Proof 1' as the coordinator approved it (23 Nov 2026): same mesh up to float noise passes, with any morph
     differences recorded; a different surface, a changed joint order, a weight change beyond u16 quantization or a
