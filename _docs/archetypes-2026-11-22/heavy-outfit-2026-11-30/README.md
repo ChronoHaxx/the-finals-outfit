@@ -109,7 +109,8 @@ carries 5 of those tangent seams too. So only vertices with no full Medium twin 
 **[run-heavy-slot.mjs](slot/run-heavy-slot.mjs)** runs from the worktree's ignored `scripts/generated/heavy-outfit-slot/`,
 with the builder pinned at #147's head (`a8ce7513…`).
 
-**Its turn:** it waits for the steward's `slot\heavy-outfit.go`, and gives up at 1 Dec 18:00 UTC. Then the quiet guard.
+**Its turn:** the steward's `slot\heavy-outfit.go`, or `slot\feb-second-pass.done` strictly newer than its `.started`
+(re-armed 30 Nov 23:18 UTC on the steward's marker name). It gives up at 1 Dec 18:00 UTC. Then the quiet guard.
 
 **Before anything runs,** it checks that the worktree's app files are `1e80195`'s with no edits. Other branches may be
 checked out.
