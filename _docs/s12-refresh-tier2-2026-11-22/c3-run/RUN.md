@@ -28,6 +28,20 @@ coordinator moved to a material run on 28 Nov (`ru-reads-v1/sort.tsv`). That is 
 | 7 CombatPants | a new `CombatPants_Cloth` material slot, and the part is now wrapped by `SK_Military_CombatPants_M_ClothSim` | **held**: needs its own route (definition refresh and a cloth-sim proxy) |
 | 2 TacticalGlasses | the slot moved from Facewear to Eyewear; YellowOspuze became a static mesh on `eyewear_attachment` | **held**: a definition and catalog change |
 
+**Coordinator's decisions (1 Dec 2026).**
+1. **Proxy-wrap rule:** yes for C3, with C2's conditions. The proxy-wrapped part must be off the wave's meshes and
+   already supported live; the wave never touches it; it is recorded per item. One capture per item for the 7 must
+   show the wrapped part unchanged from live.
+2. **Neutral drift:** the 10 ids are admitted as neutral and recorded per id, because rendering is unchanged.
+3. **Holds:** all three are agreed.
+
+The BikerJacketHoodie items go through the #109 rule.
+
+**Catalog slot follow-up (not shipped in C3).** Season 12 adds `EBodySlot::Eyewear` to TacticalHelmet ×6
+(base greencamo, junglecamo, redglow, rescue, snowcamo, swat), ElfPrincessMask ×2 (metal, metal-blue) and
+`attachment-asianmask-withheadphones`. That is a slot-conflict change for the catalog's owner. The stored
+definitions keep their slots in C3.
+
 **Proxy wraps.** C2's rule is kept: a proxy-wrapped part on a non-wave mesh of an already supported item stays as
 admitted. 7 items use it (TigerWarriorArmour ×3, CaptainCape, PirateCape, WorkUniforms_Tie ×2).
 - TraditionalPoncho's wave mesh itself is proxy-wrapped without evidence, so its 1 item is refused (**held**).
@@ -49,19 +63,43 @@ Requirements:
 cd /e/Coding/the-finals-outfit
 C=_docs/s12-refresh-tier2-2026-11-22/c3-run
 
-# 1. Bring this folder in as untracked files (from main once the docs PR merges).
-test ! -e $C && git fetch origin main && git archive FETCH_HEAD $C | tar -x && ls $C
+# 1. Bring this folder in as untracked files. PR #148's merge is held, so take it from its branch.
+test ! -e $C && git fetch origin claude/s12-batchC-c3-2026-11-30 && git archive FETCH_HEAD $C | tar -x && ls $C
 
 # 2. Copy in the 17 Nov definitions the drift gate read (new files only).
 test ! -e $C/drift/v1/extract && cp -r .claude/worktrees/angry-darwin-c51aab/$C/drift/v1/extract $C/drift/v1/extract && ls $C/drift/v1/extract | wc -l
 #    expect 217 (215 definitions plus assets.json and source-run.json)
 
+# Steps 3-4 run on the PC steward's slot, through the detached waiter `slot-a.sh` (see "Slot A" below). The lines here
+# are what it runs.
 # 3. Freeze the cohort and write batch-attached.json.
 node --import tsx $C/prepare-cohort.mjs > $C/prepare-cohort.out 2>&1; echo "cohort exit $?"; head -30 $C/prepare-cohort.out
 
 # 4. Source, build, gpu, index.
 bash $C/run-v1.sh > $C/run-v1.out 2>&1; echo "c3 v1 exit $?"; cat $C/run-v1.out
 ```
+
+## Slot A: the detached waiter (PC steward's chain rule)
+
+After steps 1–2, launch `slot-a.sh` detached, so a session stop cannot kill it (PowerShell):
+
+```powershell
+$cmd = '"C:\Program Files\Gitinash.exe" -lc "bash _docs/s12-refresh-tier2-2026-11-22/c3-run/slot-a.sh"'
+(Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$cmd; CurrentDirectory='E:\Coding	he-finals-outfit'}).ProcessId
+```
+
+What the waiter does:
+- **Turn:** it waits until `slot/heavy-outfit.done` is newer than `slot/heavy-outfit.started` and no other `.started`
+  is open.
+  - Fallback: after 1 Dec 18:30Z with no `heavy-outfit.started`, it goes once nothing is open.
+  - It gives up at 2 Dec 06:00Z, writing no marker.
+- **Markers:** it writes `slot/s12-c3-run.started` and re-checks for a rival after 10 s. It always writes
+  `slot/s12-c3-run.done` (result, exits, `portsStillOpen`).
+- **Run:** steps 3–4. serve-5174 starts only after the build stage passes.
+- **Cleanup:** at the end it stops serve-5174 and any headless browser it started.
+- **Log:** `slot-a.log`.
+
+Give the PC steward the PID it prints and the give-up time.
 
 ## What success looks like
 
