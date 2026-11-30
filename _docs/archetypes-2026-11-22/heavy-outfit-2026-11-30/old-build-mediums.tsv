@@ -1,0 +1,19 @@
+mediumMesh	liveBuild	reason	differs	fresh17NovRead	heavyPresetsHeldAlone	heavyPresetsBlocked
+SK_Mohawk_M	reconstructed-hair-attached-v3	medium changed in the game	skin joint names or order	light-bulk-v2/source-glb/SK_Mohawk_M.glb	2	2
+SK_Streetwear_HeistTorso_M	reconstructed-family-batch02-heist-torsos-v1	medium changed in the game	skin joint names or order	light-bulk-v2/source-glb/SK_Streetwear_HeistTorso_M.glb	1	7
+SK_Military_CombatVest_M	reconstructed-family-batch21-military-combat-vest-v1	medium changed in the game	skin joint names or order	light-bulk-v2/source-glb/SK_Military_CombatVest_M.glb	1	6
+SK_Cowboy_CasualPants_M	reconstructed-family-batch21-cowboy-casual-pants-v1	medium changed in the game	UVs	light-bulk-v2/source-glb/SK_Cowboy_CasualPants_M.glb	1	4
+SK_Military_SWATVest_M	reconstructed-multipart-batch23-military-swatvest-v1	medium changed in the game	indices	light-bulk-v2/source-glb/SK_Military_SWATVest_M.glb	1	4
+SK_Municipal_RescueHarness_M	reconstructed-item-mask-municipal-torso-g2-v4	medium changed in the game	indices	light-bulk-v2/source-glb/SK_Municipal_RescueHarness_M.glb	1	4
+SK_Casual_WaterproofGloves_M	reconstructed-family-batch21-casual-waterproof-gloves-v1	medium changed in the game	UVs	light-bulk-v2/source-glb/SK_Casual_WaterproofGloves_M.glb	0	2
+SK_FromTencent_AsianSpiritJacket_M	reconstructed-multipart-batch23-from-tencent-asian-spirit-jacket-v1	medium changed in the game	inverse-bind matrices	light-bulk-v2/source-glb/SK_FromTencent_AsianSpiritJacket_M.glb	0	2
+SK_Streetwear_HeistVest_M	reconstructed-item-mask-streetwear-heist-torso-v4	medium changed in the game	skin joint names or order	light-bulk-v2/source-glb/SK_Streetwear_HeistVest_M.glb	0	2
+SK_Hologram_AlfaActaPantsHologram_M	reconstructed-g100-reuse-b14-military-double-holster-pants-v1-v1	medium changed in the game	skin joint names or order	light-bulk-v2/source-glb/SK_Hologram_AlfaActaPantsHologram_M.glb	0	1
+SK_Hologram_BackHologram01_M	reconstructed-meshes-batch-01	medium changed in the game	skin joint names or order	light-bulk-v2/source-glb/SK_Hologram_BackHologram01_M.glb	0	1
+SK_Medieval_SkeletonWarriorHelmetChainmail_M	reconstructed-w58-medieval-attached-b2-v1	live Medium reweighted	joint indices	light-bulk-v2/source-glb/SK_Medieval_SkeletonWarriorHelmetChainmail_M.glb	0	1
+SK_Mexico_AncientArmDetails_M	reconstructed-meshes-batch-01	medium changed in the game	indices	light-bulk-v2/source-glb/SK_Mexico_AncientArmDetails_M.glb	0	1
+SK_Monsters_EasternDemonBeard_M	reconstructed-g100-fresh-b3-monsters-eastern-demon-mask-v1-v1	medium changed in the game	indices	light-bulk-v2/source-glb/SK_Monsters_EasternDemonBeard_M.glb	0	1
+SK_Monsters_EasternDemonMask_M	reconstructed-g100-fresh-b3-monsters-eastern-demon-mask-v1-v1	live Medium reweighted	joint indices	light-bulk-v2/source-glb/SK_Monsters_EasternDemonMask_M.glb	0	1
+SK_Traditional_CloudBagMirrored_M	reconstructed-meshes-batch-01	medium changed in the game	indices	light-bulk-v2/source-glb/SK_Traditional_CloudBagMirrored_M.glb	0	1
+SK_Historic_AnubisMask_M	reconstructed-meshes-batch-01	medium changed in the game	indices	light-bulk-v2/source-glb/SK_Historic_AnubisMask_M.glb	0	0
+SK_Hologram_EngimoJacketHologram_M	reconstructed-g100-reuse-b15-casual-shirt-rolled-up-sleeves-v1-v1	medium changed in the game	indices	light-bulk-v2/source-glb/SK_Hologram_EngimoJacketHologram_M.glb	0	0
