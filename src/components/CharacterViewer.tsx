@@ -52,8 +52,8 @@ import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
 import { trackError } from "../lib/track";
 
 const BODY_URL = modelUrl("models/body/SK_Body_M.glb");
-// (28 Nov 2026) The classes this visitor may see (lib/archetype.ts): Light and Medium by default, Heavy in the preview,
-// Medium only with `?archetypes=off`. An outfit whose class is not among them renders as Medium.
+// (30 Nov 2026) The classes this visitor may see (lib/archetype.ts): Light, Medium and Heavy by default, Medium only
+// with `?archetypes=off`. An outfit whose class is not among them renders as Medium.
 const ARCHETYPES = archetypesFor(archetypeAccess());
 const NAIL_MASK_URL = modelUrl("models/decals/_shared/nailmask.webp");
 
