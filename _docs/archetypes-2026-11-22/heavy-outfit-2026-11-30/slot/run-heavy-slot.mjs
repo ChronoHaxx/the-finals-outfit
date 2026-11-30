@@ -170,8 +170,9 @@ function cleanup() {
 const mtime = f => { try { return fs.statSync(f).mtimeMs; } catch { return null; } };
 function turn() {
   if (fs.existsSync(path.join(SLOT, `${JOB}.go`))) return `${JOB}.go`;
+  // Strict (the steward, 30 Nov): the .done must be newer than that job's own .started, so a stale .done never counts.
   const done = WAIT_FOR.every(j => { const d = mtime(path.join(SLOT, `${j}.done`)), s = mtime(path.join(SLOT, `${j}.started`));
-    return d !== null && (s === null || d >= s); });
+    return d !== null && s !== null && d > s; });
   return WAIT_FOR.length && done ? `${WAIT_FOR.map(j => j + ".done").join(" + ")}` : null;
 }
 function busyNow() {
