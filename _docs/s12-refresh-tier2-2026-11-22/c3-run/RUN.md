@@ -4,6 +4,9 @@ Prepared 30 Nov 2026 by the S12 tier-2 session. It follows the same route as C2 
 
 **No apply here.** Every step writes only new folders, and the tool itself refuses the active folder.
 
+> **1 Dec 2026: v1 ran and failed at the index stage.** Its index refused 4 rebound materials whose Season 12 recompiles
+> the builder does not qualify. The re-run is v2: see `RUN-v2.md`. This file stays as v1's record.
+
 ## What it builds
 
 The wave is batch C's C3 (`../BATCH-C-REPLAN-2026-11-28.md`: the planner's 25 "C2" rows) plus the 14 R/U meshes the
