@@ -25,8 +25,22 @@ ranking, dry runs and a builder fix. **Local only:** nothing is applied, merged,
     kit itself and OK'd it for 602.
 - **Not yet seen on Heavy:** 5 of the 19 meshes had no pick in the slot run, because no preset wearing them was whole on
   Heavy: `VampireCapelet_H`, `DemonFishnet_H`, `KnightCape_H`, `SwatVestSamurai_H` and `SpacePilotHipRadioUltimate_H`.
-  They passed the proofs, and the user's listing marked them "No shot yet". 602's after-apply app check has been asked to show
-  each one on Heavy where it can (KnightCape_H via the Bounty Hunter Top) and to name any still unseen.
+  They passed the proofs, and the user's listing marked them "No shot yet".
+  - **602 checked (1 Dec):** none can be seen on Heavy after this apply. Every item wearing them has another part with no
+    `_H` row, and on Heavy the app leaves such an item off (`rig/OutfitPass.ts` `classUnavailableItems`). The missing parts:
+
+    | Mesh | Item | Missing `_H` part |
+    |---|---|---|
+    | VampireCapelet_H | halloween-vampiredress-cotton (and -white) | SK_Halloween_VampireFur_H |
+    | DemonFishnet_H | medieval-demoncorset-leather (-brown also lacks SK_Samurai_WornCape_H) | SK_Medieval_DemonCorset_H |
+    | KnightCape_H | medieval-knighttop-steel-ultimate | SK_Medieval_KnightArmsPlain_H |
+    | KnightCape_H | space-bountyhuntertop-nylon | SK_Medieval_TacticalKnightBracers_H (still refused) |
+    | SwatVestSamurai_H | samurai-swatvestsamurai-polyester-cnsglitch | SK_Military_SWATVest_H, SK_Samurai_SwatVestSamuraiGlitch_H |
+    | SpacePilotHipRadioUltimate_H | space-spacepilotpants-denim-black | SK_Space_SpacePilotPants_H, SK_Space_SpacePilotPantsBelt_H |
+
+  - 602's app check covers the other 14 meshes (one pick each, Heavy idle front, back and kick), plus the Bounty Hunter
+    Top on Heavy as a check that the app leaves it off with the class notice and loads no KnightCape_H. Its record lists
+    the 5 as unseen, with these reasons. Each becomes visible once its missing rows are added.
 - **The 3 fresh rows** (ski pants, chain necklace, tech console) are not in this choice: they get shots in the next slot.
 
 ## Status (1 Dec, 03:30 UTC)
