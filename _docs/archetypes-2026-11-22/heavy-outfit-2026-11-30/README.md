@@ -4,6 +4,28 @@
 public with a shirtless, barefoot starting outfit, and 32 of 352 presets whole (Light has 63). This is the CPU part:
 ranking, dry runs and a builder fix. **Local only:** nothing is applied, merged, released or deployed.
 
+## Status (1 Dec, 03:30 UTC)
+
+- **The GPU slot ran** 1 Dec 02:34–02:59 UTC, on the steward's go, with status ok, on active `03822381`.
+  - Final build `3d495267…` (publish list `efa92b05…`) adds 19 Heavy rows: S1, S2, S3 and S4.
+  - The T-shirt is on its own Heavy mask.
+  - 162 shots, 0 console errors; every shot wore only class meshes.
+- **Review, by looking at full-size crops, Heavy against Medium:**
+  - the starter (reshaped T-shirt, tangent-split tall sneakers, jeans) has no skin through, and no gap at the hem, waist,
+    sleeves or neck, in idle or kick;
+  - the other 25 picks match their Medium shots.
+  - Sheets: `$M/captures-heavy-outfit-03822381/review-sheets/`. Shots sent to the coordinator.
+- **The pouch pick** now wears the boiler-suit top, and the waist pouches show on both classes.
+- **Season 12 staleness (the user, 30 Nov: "why are we having this issue again? can u please fix this"):**
+  - The tier-2 session had gone idle on 29 Nov, and its C3 was never queued. It's resumed.
+  - 18 Mediums whose live file is an old-converter build are listed in [old-build-mediums.tsv](old-build-mediums.tsv).
+    The coordinator gave them to tier-2 as a C0b-style re-conversion batch (route A).
+  - 7 Heavy rows had only an 18 Oct read. They were re-read fresh in `$M/heavy-fresh-v1` (control 24/24 identical;
+    21 packages, the 17 Nov build).
+  - Dry run on `03822381` (`$M/heavy-fresh-check-0382`): `SK_Winter_SkiPants_H`, `SK_Streetwear_ChainNecklace_H` and
+    `SK_Space_PioneerTechConsole_H` pass. The hoodie (UVs), short dress (joints), starter pants (indices, UVs, 2.6 mm)
+    and knight bracers (joints) are still refused.
+
 ## Status (30 Nov, 23:20 UTC)
 
 - **Builder PRs, both passed by the coordinator's review.** It holds both merges, with #142, until the user says go in
