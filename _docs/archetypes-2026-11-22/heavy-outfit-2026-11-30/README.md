@@ -21,7 +21,12 @@ ranking, dry runs and a builder fix. **Local only:** nothing is applied, merged,
     19 meshes, and 24 under itemBodyMasks for 11 skin DAs (12 DA-and-mesh pairs: the RedPanda sneakers DA carries both
     `Sneakers_H` and `Socks_Quarter_H`). The coordinator's own diff matches path for path and value for value;
   - publish list: 20 files (19 GLBs and the T-shirt's Heavy mask), 10.83 MB, every sha checked, none already live.
-  - Sent to 602 with the coordinator on copy. The apply takes a GPU place from the steward.
+  - Sent to 602 with the coordinator on copy. The apply takes a GPU place from the steward. The coordinator checked the
+    kit itself and OK'd it for 602.
+- **Not yet seen on Heavy:** 5 of the 19 meshes had no pick in the slot run, because no preset wearing them was whole on
+  Heavy: `VampireCapelet_H`, `DemonFishnet_H`, `KnightCape_H`, `SwatVestSamurai_H` and `SpacePilotHipRadioUltimate_H`.
+  They passed the proofs, and the user's listing marked them "No shot yet". 602's after-apply app check has been asked to show
+  each one on Heavy where it can (KnightCape_H via the Bounty Hunter Top) and to name any still unseen.
 - **The 3 fresh rows** (ski pants, chain necklace, tech console) are not in this choice: they get shots in the next slot.
 
 ## Status (1 Dec, 03:30 UTC)
