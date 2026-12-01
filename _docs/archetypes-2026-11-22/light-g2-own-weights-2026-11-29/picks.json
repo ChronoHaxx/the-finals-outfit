@@ -1,0 +1,77 @@
+[
+ {
+  "id": "casual-sweater-wool-blackfinals",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Sweater_L"
+ },
+ {
+  "id": "casual-sweater-wool-festive",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Sweater_L"
+ },
+ {
+  "id": "casual-tshirt-cotton",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Tshirt_L"
+ },
+ {
+  "id": "casual-tshirt-cotton-black",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Tshirt_L"
+ },
+ {
+  "id": "space-bountyhuntertop-nylon",
+  "slot": "upperBody",
+  "mesh": "SK_Medieval_KnightCape_L"
+ },
+ {
+  "id": "military-pantswithholsterpouch-nylon",
+  "slot": "lowerBody",
+  "mesh": "SK_Military_WaistPouches_L"
+ },
+ {
+  "id": "scifi-pantswithstraps-nylon",
+  "slot": "lowerBody",
+  "mesh": "SK_SciFi_PantswithStraps_L"
+ },
+ {
+  "id": "scifi-pantswithstraps-nylon-black",
+  "slot": "lowerBody",
+  "mesh": "SK_SciFi_PantswithStraps_L"
+ },
+ {
+  "id": "space-spacesoldierbandolier-leather",
+  "slot": "upperBack",
+  "mesh": "SK_Space_SpaceSoldierBandolier_L"
+ },
+ {
+  "id": "streetwear-boilersuittorso-cotton-green",
+  "slot": "upperBody",
+  "mesh": "SK_Streetwear_BoilerSuitTorso_L"
+ },
+ {
+  "id": "streetwear-tracksuittorso-nylon-greencometa",
+  "slot": "upperBody",
+  "mesh": "SK_Streetwear_BoilerSuitTorso_L"
+ },
+ {
+  "id": "streetwear-techboots-leather",
+  "slot": "feet",
+  "mesh": "SK_Streetwear_TechBoots_L"
+ },
+ {
+  "id": "streetwear-techboots-leather-cnss7sp",
+  "slot": "feet",
+  "mesh": "SK_Streetwear_TechBoots_L"
+ },
+ {
+  "id": "streetwear-techpants-nylon-ivada",
+  "slot": "lowerBody",
+  "mesh": "SK_Streetwear_TechPants_L"
+ },
+ {
+  "id": "streetwear-techpants-nylon-phantom",
+  "slot": "lowerBody",
+  "mesh": "SK_Streetwear_TechPants_L"
+ }
+]

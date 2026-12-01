@@ -573,6 +573,101 @@ class FreshPairForAStaleSibling(unittest.TestCase):
         self.assertIn(path('SK_Current_L'), report['meshes'])
 
 
+class AppliedBodyThroughTheFreshPair(unittest.TestCase):
+    """A class body applied through the fresh pair (30 Nov 2026: Heavy, applied 29 Nov). The index serves the fresh
+    run's class body; the S11 folder holds the live Medium body's bytes beside a stale class body. A later run must
+    re-prove the applied body the way it was first proven, or every new class mesh drops with "class body not
+    proven"."""
+
+    def setUp(self):
+        self.tmp = tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, tmp)
+        self.models = models = tmp / 'models'
+        s11, self.run_dir = models / STAGING / 'source-glb', tmp / 'run'
+        run = self.run_dir / 'source-glb'
+        fit = {'morph': ('shrink_under_vest', 0.001)}
+        body_m = write_glb(s11 / 'SK_Body_M.glb', 'SK_Body_M')
+        write_glb(s11 / 'SK_Body_L.glb', 'SK_Body_L', scale=SCALES['L'])                 # stale: no proof row
+        write_glb(run / 'SK_Body_M.glb', 'SK_Body_M', tag='fresh', **fit)               # live-equal to body_m
+        self.served = write_glb(run / 'SK_Body_L.glb', 'SK_Body_L', scale=SCALES['L'], tag='fresh', **fit)
+        meshes = {path('SK_Body_M'): {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/SK_Body_M.glb',
+                                      'sha256': body_m, 'slots': [{'slot': 'Main'}]},
+                  path('SK_Body_L'): {'kind': 'skeletal', 'url': '../reconstructed-archetypes-v1/meshes/SK_Body_L.glb',
+                                      'sha256': self.served, 'slots': [{'slot': 'Main'}]}}
+        parts = [{'SkeletalMesh': {'AssetPathName': path('SK_Body_M')}, 'TagOverrides': [
+            {'MatchingTags': ['Customization.Archetype.Light'], 'bOverrideMesh': True,
+             'ReplacementSkeletalMesh': {'AssetPathName': path('SK_Body_L')}}]}]
+        # A new Medium with a current S11 Light sibling: it joins only if the applied body re-proves.
+        meshes[path('SK_New_M')] = {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/SK_New_M.glb',
+                                    'slots': [{'slot': 'Main'}], 'sha256': write_glb(s11 / 'SK_New_M.glb', 'SK_New_M')}
+        write_glb(s11 / 'SK_New_L.glb', 'SK_New_L', scale=SCALES['L'])
+        parts.append({'SkeletalMesh': {'AssetPathName': path('SK_New_M')}, 'TagOverrides': [
+            {'MatchingTags': ['Customization.Archetype.Light'], 'bOverrideMesh': True,
+             'ReplacementSkeletalMesh': {'AssetPathName': path('SK_New_L')}}]})
+        index = models / 'reconstructed-assemblies-v1'
+        index.mkdir(parents=True)
+        self.index = index
+        self.assets = {'attachmentBody': {'source': path('SK_Body_M')}, 'meshes': meshes,
+                       'archetypes': {'light': {'body': path('SK_Body_L'), 'skeletonScale': 0.85,
+                                                'boundsOrigin': [0.0, 0.0, 0.85]}}}
+        (index / 'assets.json').write_text(json.dumps(self.assets), encoding='utf-8')
+        pairs = {'items': {'Face_1': {'body': {'sourceMesh': path('SK_Body_M'), 'boundsOrigin': [0.0, 0.0, 1.0]}}}}
+        (index / 'skin-pairs.json').write_text(json.dumps(pairs), encoding='utf-8')
+        items = models / 'reconstructed-assembly-v2' / 'items'
+        items.mkdir(parents=True)
+        (items / 'DA_Test.json').write_text(json.dumps({'properties': {'VisualParts': parts}}), encoding='utf-8')
+        record = {'policy': 'archetypes-light-bulk-run-v1', 'usmapSha256': 'f36b', 'control': {'ok': True},
+                  'batches': {'b12': {'guard': {'exitCode': 0}, 'mappingSha256': 'f36b', 'missing': [],
+                                      'glb': {'exit': 0}}}}
+        (self.run_dir / 'run.json').write_text(json.dumps(record), encoding='utf-8')
+        self.proven = tmp / 'nov17-proof.json'
+        self.proven.write_text(json.dumps({'policy': 'archetypes-nov17-proof-v1', 'refused': {}, 'packages': {},
+                                           'proven': [path('SK_Body_M'), path('SK_New_M'), path('SK_New_L')],
+                                           'today': {'containersNewest': 'test'}}), encoding='utf-8')
+
+    def build(self, *flags):
+        out = self.tmp / f'out-{len(list(self.tmp.glob("out-*")))}'
+        with mock.patch.object(sys, 'argv', ['build', '--models', str(self.models), '--out', str(out),
+                                             '--staging', str(self.run_dir), '--proven', str(self.proven), *flags]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            tool.main()
+        return json.loads((out / 'report.json').read_text(encoding='utf-8')), out
+
+    def test_the_applied_body_re_proves_through_the_fresh_pair_and_new_meshes_join(self):
+        report, out = self.build('--live-equal-medium')
+        self.assertTrue(report['classes']['light']['alreadyApplied'])
+        self.assertEqual(report['classes']['light']['skeletonScale'], 0.85)
+        self.assertIn(path('SK_New_L'), report['added']['light'])
+        pair = report['freshPair'][path('SK_Body_L')]
+        self.assertEqual((pair['verdict'], pair['appliedBody']), ('used', True))
+        self.assertEqual(pair['staleSibling'], f'{STAGING}/source-glb/SK_Body_L.glb')
+        self.assertEqual(pair['freshMedium'], '../run/source-glb/SK_Body_M.glb')
+        self.assertIn('re-proved (applied body)', (out / 'fresh-pair.tsv').read_text(encoding='utf-8'))
+        self.assertNotIn(path('SK_Body_L'), report['added']['light'], 'the body is re-proved, not added again')
+
+    def test_a_fresh_body_that_is_not_the_served_bytes_leaves_the_class_unproven(self):
+        self.assets['meshes'][path('SK_Body_L')]['sha256'] = '0' * 64
+        (self.index / 'assets.json').write_text(json.dumps(self.assets), encoding='utf-8')
+        report, out = self.build('--live-equal-medium')
+        self.assertEqual(report['classes']['light'], {'refused': 'class body not proven'})
+        self.assertEqual(report['freshPair'][path('SK_Body_L')]['verdict'],
+                         'the fresh class body is not the bytes the index serves')
+        self.assertEqual([r['reason'] for r in report['skipped'][path('SK_New_L')]['reasons']], ['class body not proven'])
+        self.assertIn('applied body not re-proved', (out / 'fresh-pair.tsv').read_text(encoding='utf-8'))
+
+    def test_a_fresh_medium_body_that_is_not_live_equal_leaves_the_class_unproven(self):
+        write_glb(self.run_dir / 'source-glb' / 'SK_Body_M.glb', 'SK_Body_M', tag='fresh', shift=0.01)
+        report, _ = self.build('--live-equal-medium')
+        self.assertEqual(report['classes']['light'], {'refused': 'class body not proven'})
+        self.assertTrue(report['freshPair'][path('SK_Body_L')]['verdict'].startswith('the fresh Medium is not live-equal'))
+        self.assertEqual([r['reason'] for r in report['skipped'][path('SK_New_L')]['reasons']], ['class body not proven'])
+
+    def test_without_proof_1_prime_the_applied_body_is_not_re_proved(self):
+        report, _ = self.build()
+        self.assertEqual(report['classes']['light'], {'refused': 'class body not proven'})
+        self.assertNotIn(path('SK_Body_L'), report['freshPair'])
+
+
 class LiveEqualMediumRule(unittest.TestCase):
     """Proof 1' as the coordinator approved it (23 Nov 2026): same mesh up to float noise passes, with any morph
     differences recorded; a different surface, a changed joint order, a weight change beyond u16 quantization or a
@@ -633,14 +728,18 @@ def grid_vertex(i, j):
 
 def write_grid_glb(file, name, scale=1.0, permute=False, flip=(), reverse_flip=False, lift=0.0, uv1_shift=0.0,
                    slot='Main', weight_swap=False, duplicate=False, extra_joint=None, morph_vertex=None, move=0.0,
-                   uv0_shift=0.0, extra_weight=False):
+                   uv0_shift=0.0, extra_weight=False, tangents=False, tangent_copies=0, copy_also=None, seam=False):
     """A skinned quad grid for proof 3' (26 Nov 2026), at `scale`. Medium quads split along a-c; `flip` lists quads
     (i, j) split along b-d instead (`reverse_flip` also reverses their winding); `permute` shuffles the vertex and
     triangle order (indices remapped: the same surface); `lift` raises vertex (2, 2) out of the plane before scaling (a
     non-planar quad); `uv1_shift` moves one vertex's UV1; `weight_swap` swaps one vertex's two joint weights; `duplicate`
     appends a copy of vertex 0; `extra_joint` lists one more, unweighted joint; `morph_vertex` changes one vertex's
     fitting-morph delta; `move` displaces one vertex (not the scaled Medium's). For the reshaped route: `uv0_shift`
-    moves one vertex's UV0; `extra_weight` gives vertex 7's spine weight to `extra_joint` instead."""
+    moves one vertex's UV0; `extra_weight` gives vertex 7's spine weight to `extra_joint` instead. For the tangent-split
+    route: `tangents` writes a TANGENT per vertex; `tangent_copies` appends that many copies of the interior vertex (2, 2)
+    that differ only in TANGENT, each taking one of its triangle corners; `copy_also` ('weights' or 'uv1') also changes
+    that attribute on the copies; `seam` adds a tangent-only copy of vertex (1, 1) that a Medium carries too (a seam).
+    Corners move by triangle position (UV0), so the Medium and a permuted class mesh move the same corners."""
     n = GRID * GRID
     ij = np.array([(i, j) for i in range(GRID) for j in range(GRID)], dtype=np.float64)
     pos = np.zeros((n, 3))
@@ -683,6 +782,27 @@ def write_grid_glb(file, name, scale=1.0, permute=False, flip=(), reverse_flip=F
         tris = new_id[tris][rng.permutation(len(tris))]
     if duplicate:
         arrays = [np.concatenate([x, x[:1]]) for x in arrays]
+    tangent = np.tile([1.0, 0.0, 0.0, 1.0], (len(arrays[0]), 1))
+    tangents = tangents or bool(tangent_copies) or seam
+    where = (lambda v: int(new_id[v])) if permute else (lambda v: v)
+
+    def split(v, copies, also=None):
+        nonlocal arrays, tangent
+        uses = sorted(map(tuple, np.argwhere(tris == v)), key=lambda rc: sorted(map(tuple, arrays[1][tris[rc[0]]])))
+        for c in range(copies):
+            arrays = [np.concatenate([x, x[v:v + 1]]) for x in arrays]
+            tangent = np.concatenate([tangent, [[np.cos(0.5 * (c + 1)), np.sin(0.5 * (c + 1)), 0.0, 1.0]]])
+            new = len(tangent) - 1
+            if also == 'weights':
+                arrays[5][new, :2] = [0.5, 0.5]
+            elif also == 'uv1':
+                arrays[2][new, 0] += 0.001
+            r, col = uses[c + 1]
+            tris[r, col] = new
+    if seam:
+        split(where(grid_vertex(1, 1)), 1)
+    if tangent_copies:
+        split(where(grid_vertex(2, 2)), tangent_copies, copy_also)
     pos, uv0, uv1, normals, joints, weights, deltas = arrays
     names = ['root', 'spine'] + ([extra_joint] if extra_joint else [])
     jpos = [[0.0, 0.0, 0.0], [0.0, 0.5 * scale, 0.0]] + ([[0.1 * scale, 0.5 * scale, 0.0]] if extra_joint else [])
@@ -693,6 +813,8 @@ def write_grid_glb(file, name, scale=1.0, permute=False, flip=(), reverse_flip=F
     chunks = [pos.astype('<f4').tobytes(), uv0.astype('<f4').tobytes(), uv1.astype('<f4').tobytes(),
               normals.astype('<f4').tobytes(), joints.astype('u1').tobytes(), weights.astype('<f4').tobytes(),
               deltas.astype('<f4').tobytes(), tris.astype('<u2').tobytes(), ibm.transpose(0, 2, 1).tobytes()]
+    if tangents:
+        chunks.append(tangent.astype('<f4').tobytes())
     views, offset = [], 0
     for c in chunks:
         views.append({'buffer': 0, 'byteOffset': offset, 'byteLength': len(c)})
@@ -700,7 +822,7 @@ def write_grid_glb(file, name, scale=1.0, permute=False, flip=(), reverse_flip=F
     body = b''.join(c + b'\0' * (-len(c) % 4) for c in chunks)
     types = [('VEC3', 5126, count), ('VEC2', 5126, count), ('VEC2', 5126, count), ('VEC3', 5126, count),
              ('VEC4', 5121, count), ('VEC4', 5126, count), ('VEC3', 5126, count), ('SCALAR', 5123, tris.size),
-             ('MAT4', 5126, len(names))]
+             ('MAT4', 5126, len(names))] + ([('VEC4', 5126, count)] if tangents else [])
     nodes = [{'name': nm, 'translation': p} for nm, p in zip(names, jpos)] + [{'name': name, 'mesh': 0, 'skin': 0}]
     j = {'asset': {'version': '2.0'}, 'extras': {'source': tool.package_of(path(name))},
          'buffers': [{'byteLength': offset}], 'bufferViews': views,
@@ -709,7 +831,8 @@ def write_grid_glb(file, name, scale=1.0, permute=False, flip=(), reverse_flip=F
          'materials': [{'extras': {'sourceSlot': {'MaterialSlotName': slot}, 'sourceMaterial': 'MI_Main'}}],
          'meshes': [{'extras': {'targetNames': ['bandolier_squeeze']}, 'primitives': [
              {'attributes': {'POSITION': 0, 'TEXCOORD_0': 1, 'TEXCOORD_1': 2, 'NORMAL': 3, 'JOINTS_0': 4,
-                             'WEIGHTS_0': 5}, 'indices': 7, 'material': 0, 'targets': [{'POSITION': 6}]}]}],
+                             'WEIGHTS_0': 5, **({'TANGENT': 9} if tangents else {})}, 'indices': 7, 'material': 0,
+              'targets': [{'POSITION': 6}]}]}],
          'nodes': nodes, 'skins': [{'joints': list(range(len(names))), 'inverseBindMatrices': 8}]}
     js = json.dumps(j).encode()
     js += b' ' * (-len(js) % 4)
@@ -860,6 +983,133 @@ class SameSurfacePermutedInTheBuilder(unittest.TestCase):
         tsv = (out / 'proof3-prime.tsv').read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(tsv), 1 + 3)
         self.assertEqual(report['proof3PrimeRules']['bodyBones'], 2)
+
+
+class TangentSplitRule(unittest.TestCase):
+    """The tangent-split merge as the coordinator approved it (30 Nov 2026): a class vertex without a full Medium twin
+    that equals a twinned class vertex in everything but TANGENT merges into it, at most 2 per row, and proof 3' must
+    then pass with the Medium's triangle set exactly; a copy that differs in anything else, or a third copy, fails; a
+    tangent seam the Medium carries too is a full twin, not a copy."""
+    BODY_BONES = {'root', 'spine'}
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def merge(self, medium_seam=False, **light):
+        m, c = self.tmp / 'SK_Grid_M.glb', self.tmp / 'SK_Grid_L.glb'
+        write_grid_glb(m, 'SK_Grid_M', tangents=True, seam=medium_seam)
+        write_grid_glb(c, 'SK_Grid_L', scale=SCALES['L'], permute=True, tangents=True, **light)
+        merged, why, detail = tool.tangent_split_weld(m, c, SCALES['L'])
+        if merged is None:
+            return why, detail, None
+        return why, detail, tool.surface_permuted(m, c, SCALES['L'], self.BODY_BONES, cls_data=merged)
+
+    def test_two_tangent_only_copies_merge_and_proof_3_prime_passes_with_the_medium_triangles(self):
+        why, detail, (ok, why3, d3) = self.merge(tangent_copies=2)
+        self.assertIsNone(why)
+        self.assertTrue(ok, (why3, d3))
+        self.assertEqual((d3['flippedTriangles'], d3['triangles']), (0, 50))
+        copies = detail['copies']
+        self.assertEqual(len(copies), 2)
+        self.assertEqual({c['mediumTwin'] for c in copies}, {grid_vertex(2, 2)})
+        self.assertEqual(len({c['mergedInto'] for c in copies}), 1)
+        self.assertTrue(all(c['tangentAngleDeg'] > 0 for c in copies))
+
+    def test_without_the_merge_proof_3_prime_refuses_the_same_mesh(self):
+        m, c = self.tmp / 'SK_Grid_M.glb', self.tmp / 'SK_Grid_L.glb'
+        write_grid_glb(m, 'SK_Grid_M', tangents=True)
+        write_grid_glb(c, 'SK_Grid_L', scale=SCALES['L'], permute=True, tangent_copies=1)
+        self.assertEqual(tool.surface_permuted(m, c, SCALES['L'], self.BODY_BONES)[:2],
+                         (False, 'primitives or vertex counts differ'))
+
+    def test_a_seam_both_meshes_carry_is_a_full_twin_not_a_copy(self):
+        why, detail, (ok, why3, _) = self.merge(medium_seam=True, seam=True, tangent_copies=1)
+        self.assertIsNone(why)
+        self.assertTrue(ok, why3)
+        self.assertEqual([c['mediumTwin'] for c in detail['copies']], [grid_vertex(2, 2)])
+
+    def test_three_copies_fail(self):
+        why, detail, _ = self.merge(tangent_copies=3)
+        self.assertEqual(why, '3 tangent-only copies (at most 2)')
+        self.assertEqual(len(detail['copies']), 3)
+
+    def test_a_copy_that_also_differs_in_its_weights_fails(self):
+        why, _, _ = self.merge(tangent_copies=1, copy_also='weights')
+        self.assertRegex(why, r'^primitive 0: vertex \d+ has no Medium twin and is not a tangent-only copy$')
+
+    def test_a_copy_that_also_differs_in_uv1_fails(self):
+        why, _, _ = self.merge(tangent_copies=1, copy_also='uv1')
+        self.assertRegex(why, r'^primitive 0: vertex \d+ has no Medium twin and is not a tangent-only copy$')
+
+    def test_a_mesh_with_nothing_to_merge_is_not_this_route(self):
+        why, _, _ = self.merge()
+        self.assertEqual(why, 'every vertex has a Medium twin: nothing to merge')
+
+
+class TangentSplitInTheBuilder(unittest.TestCase):
+    """--tangent-split end to end: a listed Light mesh with 2 tangent-only copies joins with each copy recorded; the same
+    mesh unlisted stays refused on its vertex count (as proof 3' refuses an extra vertex); a listed mesh with 3 copies
+    stays refused; a row listed for two routes stops the build."""
+
+    def setUp(self):
+        self.tmp = tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        self.models = models = tmp / 'models'
+        s11 = models / STAGING / 'source-glb'
+        meshes, parts = {}, []
+        meshes[path('SK_Body_M')] = {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/SK_Body_M.glb',
+                                     'sha256': write_glb(s11 / 'SK_Body_M.glb', 'SK_Body_M'), 'slots': [{'slot': 'Main'}]}
+        write_glb(s11 / 'SK_Body_L.glb', 'SK_Body_L', scale=SCALES['L'])
+        for medium, copies in (('SK_Tall_M', 2), ('SK_Many_M', 3)):
+            sha = write_grid_glb(s11 / f'{medium}.glb', medium, tangents=True)
+            write_grid_glb(s11 / f'{medium[:-2]}_L.glb', medium[:-2] + '_L', scale=SCALES['L'], permute=True,
+                           tangent_copies=copies)
+            meshes[path(medium)] = {'kind': 'skeletal', 'url': f'../{STAGING}/source-glb/{medium}.glb', 'sha256': sha,
+                                    'slots': [{'slot': 'Main'}]}
+        for medium in ('SK_Body_M', 'SK_Tall_M', 'SK_Many_M'):
+            parts.append({'SkeletalMesh': {'AssetPathName': path(medium)}, 'TagOverrides': [
+                {'MatchingTags': ['Customization.Archetype.Light'], 'bOverrideMesh': True,
+                 'ReplacementSkeletalMesh': {'AssetPathName': path(medium[:-2] + '_L')}}]})
+        index = models / 'reconstructed-assemblies-v1'
+        index.mkdir(parents=True)
+        (index / 'assets.json').write_text(json.dumps({'attachmentBody': {'source': path('SK_Body_M')},
+                                                       'meshes': meshes}), encoding='utf-8')
+        pairs = {'items': {'Face_1': {'body': {'sourceMesh': path('SK_Body_M'), 'boundsOrigin': [0.0, 0.0, 1.0]}}}}
+        (index / 'skin-pairs.json').write_text(json.dumps(pairs), encoding='utf-8')
+        items = models / 'reconstructed-assembly-v2' / 'items'
+        items.mkdir(parents=True)
+        (items / 'DA_Test.json').write_text(json.dumps({'properties': {'VisualParts': parts}}), encoding='utf-8')
+
+    def build(self, *flags):
+        out = self.tmp / f'out-{len(list(self.tmp.glob("out-*")))}'
+        with mock.patch.object(sys, 'argv', ['build', '--models', str(self.models), '--out', str(out), *flags]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            tool.main()
+        return out, json.loads((out / 'report.json').read_text(encoding='utf-8'))
+
+    def test_unlisted_the_copies_keep_the_row_refused_on_its_vertex_count(self):
+        _, report = self.build('--same-surface-permuted')
+        self.assertEqual(report['refused'][path('SK_Tall_L')], ['primitive 0: vertex count differs'])
+        self.assertEqual(report['tangentSplit'], {})
+
+    def test_listed_it_joins_with_each_copy_recorded_and_three_copies_stay_refused(self):
+        out, report = self.build('--same-surface-permuted', '--tangent-split', 'SK_Tall_L,SK_Many_L')
+        self.assertIn(path('SK_Tall_L'), report['added']['light'])
+        row = report['meshes'][path('SK_Tall_L')]
+        self.assertEqual((row['proof3'], row['inOrderProblems']),
+                         ('permuted, tangent split', ['primitive 0: vertex count differs']))
+        self.assertEqual(len(row['tangentSplit']['copies']), 2)
+        self.assertEqual(row['file'], f'{STAGING}/source-glb/SK_Tall_L.glb', 'the game file is served, copies and all')
+        self.assertEqual(report['refused'][path('SK_Many_L')][-1],
+                         'tangent-split route: 3 tangent-only copies (at most 2)')
+        self.assertEqual(report['tangentSplitRules']['listed'], ['SK_Many_L', 'SK_Tall_L'])
+        tsv = (out / 'tangent-split.tsv').read_text(encoding='utf-8').splitlines()
+        self.assertEqual(len(tsv), 1 + 2)
+
+    def test_a_row_listed_for_two_routes_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self.build('--tangent-split', 'SK_Tall_L', '--own-weights', 'SK_Tall_L')
 
 
 class ReshapedRouteRule(unittest.TestCase):

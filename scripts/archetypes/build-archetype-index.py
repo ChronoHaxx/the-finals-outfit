@@ -69,6 +69,16 @@ never reads allowed and recorded (the game's own class UVs). Where the class dro
 (their manifests' requiredUvSets) are recorded: the runtime aliases a missing UV1 to UV0. The row keeps the Medium's body
 masks. report.json "classUvSets" and class-uv-sets.tsv record every attempt.
 
+The tangent-split route (--tangent-split NAME[,NAME], approved by the coordinator 30 Nov 2026 for
+SK_Casual_TallSneakers_H): a class mesh that is its Medium sibling at the class scale, except that the game split up to
+TANGENT_SPLIT_MAX vertices into copies that differ only in TANGENT, fails proof 3 on its vertex count, and proof 3' never
+sees it. Only listed rows, never automatically. In the comparison only, tangent_split_weld merges each class vertex
+without a full Medium twin into a vertex that has one and equals it bit for bit in every other attribute the GLB carries
+(morph targets included); proof 3' must then pass unchanged on the merged mesh, with no triangle split the other way. The GLB is served as the game's bytes,
+tangents included, and the row keeps the Medium's body masks, as proof 3' rows do. report.json "tangentSplit" and
+tangent-split.tsv record every attempt, with each copy, the vertex it merged into, its Medium twin and the angle between
+their tangents.
+
 A class mesh joins the index only with proof, never by approximation:
   1. Same build: its Medium sibling's staged GLB is byte-identical (sha256) to the mesh the active index serves, so the
      staged Light/Heavy GLBs come from the same extraction as the live Medium mesh.
@@ -352,6 +362,8 @@ SIDE_REGISTRY_SECTIONS = ("attachmentBody", "attachmentFrames", "glitchOverlayMe
 SIDE_REGISTRY_FILES = ("head-wraps.json", "face-cosmetics.json", "derived-coverage.json")
 # Proof 3 failures that only a reordering can explain; any other problem keeps the row refused without trying 3'.
 PERMUTABLE = ("indices differ", "UVs differ", "skin joints differ")
+# The tangent-split route (approved by the coordinator 30 Nov 2026): at most this many tangent-only copies per row.
+TANGENT_SPLIT_MAX = 2
 # The reshaped route (approved by the coordinator 26 Nov 2026): "the materials apply" in place of proof 3, and the mesh's
 # own body mask in place of proof 5. Positions, triangles and weights are the game's own: recorded, not gated.
 RESHAPED = {
@@ -640,7 +652,7 @@ def _flipped_quads(only_cls, only_med, pos_med, pos_cls):
     return True, None, gap, quads
 
 
-def surface_permuted(medium_path, cls_path, scale, body_bones):
+def surface_permuted(medium_path, cls_path, scale, body_bones, cls_data=None):
     """Proof 3' ("same surface up to vertex order", approved 26 Nov 2026), used where proof 3 fails only on indices,
     UVs or the skin's joint list. Under a deterministic vertex bijection (UV0, then the class-scaled position: ties are
     identical vertices) the class mesh must be its Medium sibling at the class scale (tolerances: SURFACE_PERMUTED):
@@ -651,10 +663,11 @@ def surface_permuted(medium_path, cls_path, scale, body_bones):
       (_flipped_quads), at most 5% of all, each diagonal gap at most 0.1 mm.
     Fitting-morph deltas are compared under the mapping and recorded, never refused (as in proof 1'). The caller refuses
     a mesh any side registry names. Returns (ok, reason, detail); detail records the permutation hash, UV1, the
-    flipped fraction and the largest quad gap."""
+    flipped fraction and the largest quad gap. `cls_data` (mesh_data, skin_detail) stands in for the class file's own
+    (the tangent-split route's merged mesh)."""
     T = SURFACE_PERMUTED
-    a, c = mesh_data(medium_path), mesh_data(cls_path)
-    da, dc = skin_detail(medium_path), skin_detail(cls_path)
+    a, da = mesh_data(medium_path), skin_detail(medium_path)
+    c, dc = cls_data if cls_data is not None else (mesh_data(cls_path), skin_detail(cls_path))
     detail = {"uv1MaxDiff": 0.0, "positionMaxM": 0.0, "normalMax": 0.0, "triangles": 0, "flippedTriangles": 0,
               "flippedQuads": 0, "flippedFraction": 0.0, "quadGapMaxM": 0.0}
 
@@ -746,6 +759,83 @@ def surface_permuted(medium_path, cls_path, scale, body_bones):
     detail.update({"permutationSha256": digest.hexdigest(), "jointResidualMaxM": residual,
                    "unweightedJointsOneSide": one_side, "morphs": dict(sorted(morphs.items()))})
     return True, None, detail
+
+
+def tangent_split_weld(medium_path, cls_path, scale):
+    """The tangent-split route's merge (approved by the coordinator 30 Nov 2026), in the comparison only. Per primitive:
+    a class vertex has a full twin when a Medium vertex carries the same bytes in every attribute but POSITION (TANGENT
+    included) at the class-scaled position (SURFACE_PERMUTED positionM). A class vertex without one is a copy only if it
+    equals, bit for bit, a class vertex that has a full twin in every attribute the GLB carries except TANGENT (POSITION
+    and morph target deltas included); its triangle corners move to that vertex (the lowest index) and the copy is
+    dropped. Tangent seams the Medium has too are full twins and stay. Returns ((mesh_data, skin_detail) merged, or None;
+    why it fails, or None; detail with every copy: its index, the vertex it merged into, that vertex's Medium twin, the
+    angle between their tangents)."""
+    jm, bm = glb(medium_path)
+    j, bin_ = glb(cls_path)
+    c, dc = mesh_data(cls_path), skin_detail(cls_path)
+    pm = [p for m in jm["meshes"] for p in m["primitives"]]
+    pc = [p for m in j["meshes"] for p in m["primitives"]]
+    detail = {"copies": []}
+    if len(pm) != len(pc):
+        return None, "primitive count differs", detail
+    raw = lambda x: np.ascontiguousarray(x).view(np.uint8).reshape(len(x), -1)
+    tol = SURFACE_PERMUTED["positionM"]
+    for k, (p_m, p_c) in enumerate(zip(pm, pc)):
+        am, ac = p_m["attributes"], p_c["attributes"]
+        if sorted(am) != sorted(ac) or "TANGENT" not in ac:
+            return None, f"primitive {k}: the meshes carry different attributes, or no TANGENT", detail
+        formats = lambda jj, at: [(jj["accessors"][at[a]]["componentType"], jj["accessors"][at[a]]["type"]) for a in sorted(at)]
+        if formats(jm, am) != formats(j, ac):
+            return None, f"primitive {k}: attribute formats differ", detail
+        others = [a for a in sorted(ac) if a != "POSITION"]
+        key_m = np.concatenate([raw(accessor(jm, bm, am[a])) for a in others], axis=1)
+        key_c = np.concatenate([raw(accessor(j, bin_, ac[a])) for a in others], axis=1)
+        pos_m = accessor(jm, bm, am["POSITION"]).astype(np.float64) * scale
+        pos_c = accessor(j, bin_, ac["POSITION"]).astype(np.float64)
+        by_key = {}
+        for v in range(len(key_m)):
+            by_key.setdefault(key_m[v].tobytes(), []).append(v)
+        twin = np.full(len(key_c), -1)
+        for v in range(len(key_c)):
+            cands = by_key.get(key_c[v].tobytes(), [])
+            if cands:
+                d = np.linalg.norm(pos_m[cands] - pos_c[v], axis=1)
+                if d.min() <= tol:
+                    twin[v] = cands[int(np.argmin(d))]
+        # Every attribute but TANGENT, class side (POSITION and morph target deltas included): what a copy must match.
+        cols = [raw(accessor(j, bin_, ac[a])) for a in sorted(ac) if a != "TANGENT"]
+        cols += [raw(accessor(j, bin_, t[a])) for t in p_c.get("targets", []) for a in sorted(t) if a != "TANGENT"]
+        key_t = np.concatenate(cols, axis=1)
+        anchors = {}
+        for v in np.flatnonzero(twin >= 0):
+            anchors.setdefault(key_t[v].tobytes(), int(v))
+        tangent = accessor(j, bin_, ac["TANGENT"]).astype(np.float64)
+        keep = np.arange(len(key_c))
+        for v in np.flatnonzero(twin < 0):
+            into = anchors.get(key_t[v].tobytes())
+            if into is None:
+                return None, f"primitive {k}: vertex {v} has no Medium twin and is not a tangent-only copy", detail
+            keep[v] = into
+            a, b = tangent[v][:3], tangent[into][:3]
+            cos = float(np.dot(a, b) / max(1e-12, np.linalg.norm(a) * np.linalg.norm(b)))
+            detail["copies"].append({"primitive": k, "vertex": int(v), "mergedInto": into, "mediumTwin": int(twin[into]),
+                                     "tangentAngleDeg": round(float(np.degrees(np.arccos(np.clip(cos, -1, 1)))), 3),
+                                     "tangentW": [float(tangent[v][3]), float(tangent[into][3])]})
+        if (keep != np.arange(len(keep))).any():
+            stays = keep == np.arange(len(keep))
+            new = np.cumsum(stays) - 1
+            cp, dp = c["prims"][k], dc["prims"][k]
+            cp["pos"], cp["uvs"] = cp["pos"][stays], [u[stays] for u in cp["uvs"]]
+            cp["idx"] = new[keep[cp["idx"].astype(np.int64)]]
+            if dp["normals"] is not None:
+                dp["normals"] = dp["normals"][stays]
+            dp["joints"], dp["weights"] = [x[stays] for x in dp["joints"]], [x[stays] for x in dp["weights"]]
+            dp["morphs"] = {name: d[stays] for name, d in dp["morphs"].items()}
+    if not detail["copies"]:
+        return None, "every vertex has a Medium twin: nothing to merge", detail
+    if len(detail["copies"]) > TANGENT_SPLIT_MAX:
+        return None, f"{len(detail['copies'])} tangent-only copies (at most {TANGENT_SPLIT_MAX})", detail
+    return (c, dc), None, detail
 
 
 def _uv_order(prim, pos):
@@ -924,6 +1014,10 @@ def main():
     # class_uv_sets_surface; proposed 28 Nov 2026 for the Light wave 2 G1 rows). Never automatic: listing a row is the
     # user's yes for it. They keep the Medium's body masks, as proof 3 and 3' rows do.
     ap.add_argument("--class-uv-sets", action="append", default=[])
+    # --tangent-split NAME[,NAME] (repeatable): class meshes (short names) that may take the tangent-split route (see
+    # tangent_split_weld; approved by the coordinator 30 Nov 2026 for SK_Casual_TallSneakers_H). Never automatic: only
+    # listed rows. They keep the Medium's body masks, as proof 3' rows do.
+    ap.add_argument("--tangent-split", action="append", default=[])
     # --classes NAME[,NAME]: build only these classes (default: every class); see the module docstring.
     ap.add_argument("--classes")
     args = ap.parse_args()
@@ -933,6 +1027,11 @@ def main():
     reshaped_names = {n.strip() for arg in args.reshaped for n in arg.split(",") if n.strip()}
     own_weights_names = {n.strip() for arg in args.own_weights for n in arg.split(",") if n.strip()}
     class_uv_sets_names = {n.strip() for arg in args.class_uv_sets for n in arg.split(",") if n.strip()}
+    tangent_split_names = {n.strip() for arg in args.tangent_split for n in arg.split(",") if n.strip()}
+    for other_name, other in (("reshaped", reshaped_names), ("own-weights", own_weights_names),
+                              ("class-UV-sets", class_uv_sets_names)):
+        if tangent_split_names & other:
+            sys.exit(f"listed for both the {other_name} and the tangent-split route: {sorted(tangent_split_names & other)}")
     if reshaped_names & own_weights_names:
         sys.exit(f"listed for both the reshaped and the own-weights route: {sorted(reshaped_names & own_weights_names)}")
     for other_name, other in (("reshaped", reshaped_names), ("own-weights", own_weights_names)):
@@ -963,7 +1062,7 @@ def main():
     report = {"activeSha256": sha256(index_dir / "assets.json"), "skinPairsSha256": sha256(index_dir / "skin-pairs.json"),
               "currentProof": {k: current[k] for k in ("file", "sha256", "containers")} if current else None,
               "classes": {}, "meshes": {}, "refused": {}, "skipped": {}, "proof1Prime": {}, "proof3Prime": {},
-              "reshaped": {}, "freshPair": {}, "ownWeights": {}, "classUvSets": {}}
+              "reshaped": {}, "freshPair": {}, "ownWeights": {}, "classUvSets": {}, "tangentSplit": {}}
 
     # The Archetype mesh swaps the definitions author: Medium skeletal mesh -> class mesh. Every class mesh named here
     # ends in exactly one of report["meshes"] (added), report["refused"] (a proof failed) or report["skipped"] (never
@@ -1089,7 +1188,7 @@ def main():
     masks_added, preview = {}, {}  # reshaped rows: their own mask (png, publish path, sha); preview entries (no mask yet)
     medium_body = assets["attachmentBody"]["source"]
     body_bones, registries = set(), {}
-    if args.same_surface_permuted or reshaped_names or own_weights_names:
+    if args.same_surface_permuted or reshaped_names or own_weights_names or tangent_split_names:
         # Proof 3', the reshaped and the own-weights route need the body skeleton's bone names (joints a skin lists on one side only must
         # be among them) and the side registries (a mesh they name is refused).
         body_glb = [f for f in staged.get(medium_body.rsplit(".", 1)[-1] + ".glb", [])
@@ -1187,6 +1286,36 @@ def main():
                     proof["inOrderProblems"], proof["problems"] = proof["problems"], []
                 else:
                     proof["problems"] = proof["problems"] + [f"proof 3': {why3}"]
+            if not ok and target.rsplit(".", 1)[-1] in tangent_split_names:
+                # The tangent-split route (approved by the coordinator 30 Nov 2026), only for listed rows: proof 3 failed
+                # on the vertex count alone; merge the tangent-only copies (in the comparison only) and require proof 3'
+                # unchanged, with the Medium's triangle set exactly. Anything else keeps the row refused.
+                other = [p for p in proof["problems"] if not p.endswith("vertex count differs")]
+                names = re.compile("|".join(rf"(?<![\w/]){re.escape(p.rsplit('.', 1)[-1])}(?![\w])"
+                                            for p in (medium_path, target)))
+                named_in = sorted(r for r, text in registries.items() if names.search(text))
+                detail_t = {}
+                if other or not proof["problems"]:
+                    why_t = "; ".join(other) or "proof 3 did not fail on the vertex count"
+                elif named_in:
+                    why_t = f"named in a side registry: {', '.join(named_in)}"
+                else:
+                    merged, why_t, detail_t = tangent_split_weld(pair_glb, file, scale)
+                    if merged is not None:
+                        ok_t, why3, detail3 = surface_permuted(pair_glb, file, scale, body_bones, cls_data=merged)
+                        detail_t = {**detail3, **detail_t}
+                        if not ok_t:
+                            why_t = f"proof 3' after the merge: {why3}"
+                        elif detail3["flippedTriangles"]:
+                            why_t = (f"after the merge {detail3['flippedTriangles']} triangles are not the Medium's"
+                                     " (the route needs its triangle set exactly)")
+                report["tangentSplit"][target] = {"verdict": why_t or "pass", "class": cls, "medium": medium_path,
+                                                  "inOrderProblems": proof["problems"], **detail_t}
+                if why_t is None:
+                    ok, proof["proof3"], proof["tangentSplit"] = True, "permuted, tangent split", detail_t
+                    proof["inOrderProblems"], proof["problems"] = proof["problems"], []
+                else:
+                    proof["problems"] = proof["problems"] + [f"tangent-split route: {why_t}"]
             if not ok and target.rsplit(".", 1)[-1] in own_weights_names:
                 # The own-weights route (the user's yes, 28 Nov 2026), only for listed rows: the Medium surface in the
                 # same vertex order with UV0 islands whole tiles away and the game's own weights (own_weights_surface).
@@ -1349,6 +1478,20 @@ def main():
             staged_body = medium_body_glb[0].parent / (target.rsplit(".", 1)[-1] + ".glb")
             if staged_body.exists() and staged_sha(staged_body) == assets["meshes"][target].get("sha256"):
                 body_file = staged_body
+            elif (args.live_equal_medium and current is not None and staged_body.exists()
+                  and staged_body not in fresh and target not in current["proven"]):
+                # Applied through the fresh pair (30 Nov 2026: Heavy, applied 29 Nov). The sibling beside the
+                # byte-matched Medium is the stale read, so re-prove the body the way it was first proven: a fresh read
+                # of the Medium body, live-equal to the one the index serves, with the served class body's bytes beside
+                # it. Anything else leaves the class unproven, as before.
+                used, record = fresh_pair(medium_body, assets["meshes"][medium_body],
+                                          staged.get(medium_body.rsplit(".", 1)[-1] + ".glb", []), target, staged_body)
+                fresh_body = used.parent / staged_body.name if used is not None else None
+                if fresh_body is not None and staged_sha(fresh_body) != assets["meshes"][target].get("sha256"):
+                    record = {**record, "verdict": "the fresh class body is not the bytes the index serves"}
+                    fresh_body = None
+                report["freshPair"][target] = {**record, "appliedBody": True}
+                body_file = fresh_body
         if not target or body_file is None or not medium_body_glb:
             report["classes"][cls] = {"refused": "class body not proven"}
             continue
@@ -1421,6 +1564,11 @@ def main():
                                       "listed": sorted(class_uv_sets_names),
                                       "notTried": sorted(class_uv_sets_names
                                                          - {k.rsplit(".", 1)[-1] for k in report["classUvSets"]})}
+    if tangent_split_names:
+        report["tangentSplitRules"] = {"maxCopies": TANGENT_SPLIT_MAX, "then": "proof 3' unchanged, no flipped triangles",
+                                       "listed": sorted(tangent_split_names),
+                                       "notTried": sorted(tangent_split_names
+                                                          - {k.rsplit(".", 1)[-1] for k in report["tangentSplit"]})}
     if args.classes is not None:
         report["classesBuilt"] = sorted(build_classes)
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
@@ -1511,6 +1659,22 @@ def main():
         if report["classUvSetsRules"]["notTried"]:
             print("  class-UV-sets route: not tried (no failing proof row reached it): "
                   + ", ".join(report["classUvSetsRules"]["notTried"]))
+    # Every tangent-split attempt: each copy merged, its Medium twin and the angle between the tangents.
+    if tangent_split_names:
+        cols = ["copies", "positionMaxM", "normalMax", "uv1MaxDiff", "triangles", "flippedTriangles", "permutationSha256"]
+        (out / "tangent-split.tsv").write_text(
+            tab.join(["class mesh", "class", "medium", "verdict", *cols]) + "\n" + "".join(
+                tab.join([k, v["class"], v["medium"], v["verdict"],
+                          *(json.dumps(v.get(c, "")) if c == "copies" else str(v.get(c, "")) for c in cols)]) + "\n"
+                for k, v in sorted(report["tangentSplit"].items())), encoding="utf-8")
+        for k, v in sorted(report["tangentSplit"].items()):
+            print(f"  tangent-split route: {k.rsplit('.', 1)[-1]}: {v['verdict']}"
+                  + (f" ({len(v['copies'])} copies merged: "
+                     + ", ".join(f"{x['vertex']}->{x['mergedInto']} (Medium {x.get('mediumTwin')}, {x['tangentAngleDeg']} deg)"
+                                 for x in v["copies"]) + ")" if v["verdict"] == "pass" else ""))
+        if report["tangentSplitRules"]["notTried"]:
+            print("  tangent-split route: not tried (no failing proof row reached it): "
+                  + ", ".join(report["tangentSplitRules"]["notTried"]))
     # Every fresh-pair attempt: which stale sibling it replaced, and whether the fresh Medium stood in.
     if report["freshPair"]:
         cols = ["verdict", "byteMatchedMedium", "staleSibling", "freshMedium", "freshMediumSha256", "liveSha256"]
@@ -1519,7 +1683,9 @@ def main():
         (out / "fresh-pair.tsv").write_text(
             tab.join(["class mesh", *cols, "liveEqualMargins", "outcome"]) + "\n" + "".join(
                 tab.join([k, *(str(v.get(c, "")) for c in cols), margins(v),
-                          "added" if k in report["meshes"] else "refused" if k in report["refused"] else "skipped"])
+                          "added" if k in report["meshes"] else "refused" if k in report["refused"]
+                          else ("re-proved (applied body)" if v["verdict"] == "used" else "applied body not re-proved")
+                          if v.get("appliedBody") else "skipped"])
                 + "\n" for k, v in sorted(report["freshPair"].items())), encoding="utf-8")
         used = sum(v["verdict"] == "used" for v in report["freshPair"].values())
         print(f"  fresh pair: {used} of {len(report['freshPair'])} stale siblings replaced by a fresh live-equal read")
