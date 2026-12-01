@@ -10,8 +10,15 @@ ranking, dry runs and a builder fix. **Local only:** nothing is applied, merged,
   "A: all 15 (54 presets)". So S3 and S4 join S1 and S2, and the kit carries all 19 rows (54 whole Heavy presets).
 - **That tap is not** a go for the builder PRs (#145, #147, with #142), for the credits page (#150), or for Heavy on the
   public site (#144). Each still needs the user's typed yes in chat.
-- **The kit waits on #145 and #147.** Once they merge, it's built with main's builder, `--classes heavy`, with the expected
-  hashes, and goes to 602 with the coordinator on copy. Then it needs a GPU slot from the steward.
+- **The builder PRs merged** on the user's typed yes ("also yes merge them"): #145 → `5833996`, #147 (retargeted to main)
+  → `8fe5e25`, #142 → `9f80feb`.
+- **The kit** `$M/heavy-kit-on-0382` (built from `9f80feb`'s builder, `a8ce7513…`, the same bytes the slot ran; active
+  `03822381…`; the slot's flags and T-shirt masks):
+  - assets `3d495267…` and publish list `efa92b05…`, both equal to the reviewed final build;
+  - every other file is the same except report.json, whose only change is `/` instead of `\` in 3 mask paths;
+  - compare-apply-delta ok: +136/0/0, 19 meshes;
+  - publish list: 20 files (19 GLBs and the T-shirt's Heavy mask), 10.83 MB, every sha checked, none already live.
+  - Sent to 602 with the coordinator on copy. The apply takes a GPU place from the steward.
 - **The 3 fresh rows** (ski pants, chain necklace, tech console) are not in this choice: they get shots in the next slot.
 
 ## Status (1 Dec, 03:30 UTC)
