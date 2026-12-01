@@ -75,6 +75,39 @@ ready item):
 A v1 control is not possible on v2's folders: v1's 8 held items are not in v2's source plan. v1's refusals (4 unbuilt
 materials) are exactly A's "not built / unresolved / build error / not accepted" rows.
 
+### Every index refusal from :1102 on (coordinator's list)
+Classes:
+- (a) checked: by A against v2's resolver output, or run by the real stage in B;
+- (b) cannot fail for v3;
+- (c) cannot be checked offline.
+
+Line numbers refer to `prepare-accessory-defaults.py` (root copy) unless named. Nothing after `stage_index` in
+`prepare-attached-batch.py index()` raises.
+
+| Line | Refusal | Class | Evidence |
+|---|---|---|---|
+| :1102 | rebindKeptMaterials names a material the batch did not stage | (a) | A: 0 rebound names unneeded or variant-bound. B: 179 staged and 179 rebound. |
+| :1109 | A rebound material URL does not resolve | (a) | B: all 179 resolve |
+| :1114 | Conflicting meshes / materials | (a), (b) | B ran it. The only additions are the 179 rebound materials (0 meshes, 0 variants), and rebound conflicts are allowed. |
+| :1118–1119 | the resolver subprocess (`check-assembly-coverage.mjs`, active and preview) | (a) | B ran both |
+| :1132 | The batch changed readiness outside its declared cohort | (a) | B; supportedItems 2955, equal to live |
+| :1147 | Existing source assembly changed | (a) | B: every changed ready row differs only by rebound material URLs |
+| :1150 | A re-advertised cohort id does not bind a rebound material | (a) | A: 0 ids. B: readvertised 190. |
+| :1151 | Preview differs from candidate readiness | (a) | A: no gated items, no face variants. B: implemented 190, equal to the cohort. |
+| :1181 | Missing runtime dependency | (a), (b) | B, with the preview in the worktree. In the real run the preview is in the root's `public/models`, beside the active index, as in C0–C2, and every reference resolves the same way. |
+
+Named as (c), not blocking:
+1. **The real run's own outputs.** The pre-flight used v2's source, build and GPU outputs; v3 makes its own.
+   - The build is deterministic: v1 and v2 staged byte-identical results. That covers all 249 shared material
+     manifests and all 260 shaders, and every v2 texture exists in v1 under the same content hash.
+   - The GPU stage is a fresh browser run, so it cannot be repeated offline. It passed with 0 failed and max error
+     1.53e-05 in both v1 and v2. `run-v3.sh` retries only a page-load timeout, at most 3 times.
+2. **`ready_source()` at index.** If the active index, the catalog or any recorded source input changes between
+   v3's source stage and its index stage, the index stops with "Source input changed since the source stage". That
+   depends on no apply landing during the run.
+3. **The three widened location guards.** They are relaxed only in the sandbox. The real folders sit where the guards
+   expect them (the root's `public/models`, as in C0–C2), so in practice this is (b).
+
 ## Commands (Git Bash, from `E:\Coding\the-finals-outfit`)
 
 ```bash
