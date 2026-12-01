@@ -10,6 +10,8 @@ import { parseReconstructionRoutes } from "./src/lib/asset-routing.mjs";
 import { loadRoadmap } from "./src/lib/roadmap";
 import { lintPublicText, parseDenylist } from "./src/lib/public-text";
 import { featureGuideStrings } from "./src/data/feature-guide";
+import { THIRD_PARTY_NOTICES_PATH } from "./src/data/credits";
+import { collectNotices, cssImportedPackages, packageOf, renderNotices } from "./scripts/lib/third-party-notices";
 
 const CATALOG_MODULE = "virtual:catalog-assets";
 const ROADMAP_MODULE = "virtual:roadmap";
@@ -50,6 +52,44 @@ function featureGuideText(): Plugin {
       const privateTerms = parseDenylist(process.env.PUBLIC_TEXT_DENYLIST);
       const problems = featureGuideStrings().flatMap(({ text, where }) => lintPublicText(text, where, privateTerms));
       if (problems.length) this.error(["Public text problems:", ...problems].join("\n"));
+    },
+  };
+}
+
+// third-party-licenses.txt (the Credits page links to it): every npm package whose code or files ship in this build,
+// with its licence text (scripts/lib/third-party-notices.ts). Packages come from the output chunks' modules that render
+// code (this.getModuleIds() also lists every module tree-shaking removed: 23 packages more, none of them shipped, on
+// 1 Dec 2026), from stylesheets, from the source files of assets (the font files a stylesheet pulls in) and from the
+// bare @imports of the app's own stylesheets, which Tailwind inlines so the bundle never sees them as modules. A shipped
+// package with no licence fails the build.
+function thirdPartyNotices(): Plugin {
+  let root = process.cwd(), base = "/";
+  return {
+    name: "third-party-notices",
+    configResolved(config) { ({ root, base } = config); },
+    // The dev server bundles nothing, so there is nothing to list: say so instead of serving the app.
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split("?")[0] !== `${base}${THIRD_PARTY_NOTICES_PATH}`) return next();
+        res.setHeader("content-type", "text/plain; charset=utf-8");
+        res.end("The licence texts are collected when the site is built (npm run build).\n");
+      });
+    },
+    generateBundle(_options, bundle) {
+      const dirs = new Set<string>();
+      const add = (id: string) => { const found = packageOf(id); if (found) dirs.add(found.dir); };
+      const isCss = (id: string) => id.split("?")[0].endsWith(".css");
+      for (const file of Object.values(bundle)) {
+        if (file.type === "asset") file.originalFileNames.forEach(add);
+        else for (const [id, module] of Object.entries(file.modules)) if (module.renderedLength > 0 || isCss(id)) add(id);
+      }
+      for (const id of this.getModuleIds()) {
+        if (id.startsWith("\0") || !isCss(id) || packageOf(id)) continue;
+        for (const name of cssImportedPackages(readFileSync(id.split("?")[0], "utf8"))) dirs.add(`node_modules/${name}`);
+      }
+      const { notices, problems } = collectNotices(dirs, root);
+      if (problems.length) this.error(["Third-party licence problems:", ...problems].join("\n"));
+      this.emitFile({ type: "asset", fileName: THIRD_PARTY_NOTICES_PATH, source: renderNotices(notices) });
     },
   };
 }
@@ -124,7 +164,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: env.VITE_BASE ?? "/",
     define: reconstructionRoutesDefine(env),
-    plugins: [react(), tailwindcss(), catalogAssets(), roadmap(), featureGuideText(), {
+    plugins: [react(), tailwindcss(), catalogAssets(), roadmap(), featureGuideText(), thirdPartyNotices(), {
       name: "developer-catalog-entry",
       enforce: "post",
       generateBundle(_options, bundle) {
