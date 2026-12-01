@@ -25,8 +25,8 @@ developer-only tools such as the 3D export. Comments like this one are not shown
 
 # Roadmap
 
-Last reviewed: 2026-11-30
-Reviewed after patch note: 2026-11-30-heavy-contestants
+Last reviewed: 2026-12-01
+Reviewed after patch note: 2026-12-01-heavy-contestants
 
 The goal is every cosmetic in THE FINALS looking right in the 3D preview, in any outfit. Medium came first and Light is in; Heavy follows.
 
@@ -71,7 +71,7 @@ An item that looks right alone can break another: a helmet that hides a beard, o
 The builder dresses the Light, the Medium and the Heavy contestant. Masculine can be picked on all three and Androgynous on Medium only, as in the game. A piece without its Light or Heavy version yet is left off that contestant and named. Feminine follows once the Season 12 clothing has been refitted.
 
 - Refit clothing that changed in Season 12, so it fits the body it was made for.
-- Bring the remaining pieces to Light and Heavy in their own versions, starting with the Heavy starting outfit.
+- Bring the remaining pieces to Light and Heavy in their own versions. The starting outfit is whole on all three.
 - Report each item's status per body, so blue on Medium does not imply blue on Heavy.
 
 ## Waiting on a decision

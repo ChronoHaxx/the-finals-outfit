@@ -73,9 +73,9 @@ export function bodyTypeSupportsArchetype(bodyType: string, archetype: Archetype
 }
 
 // Which classes the picker offers. Light is public since 28 Nov 2026: its starting outfit is whole on Light, and the user
-// said yes to showing it. Heavy is public too (30 Nov 2026, the user's yes to offering it in the next release), although
-// its starting outfit is not whole yet: the T-shirt and the tall sneakers have no Heavy version, so they are left off
-// and named. A visitor can change that in their own browser, which remembers it:
+// said yes to showing it. Heavy is public too (30 Nov 2026, the user's yes to offering it in the next release); its
+// starting outfit is whole on Heavy since 1 Dec 2026, when the T-shirt and the tall sneakers got their Heavy versions.
+// A visitor can change that in their own browser, which remembers it:
 // - `?archetypes=on` is the preview: every class (development builds start here). It now offers what the public default
 //   offers; it stays for a class that is built before it is public;
 // - `?archetypes=off` offers Medium only, and every outfit renders as Medium, as the site did before archetypes;

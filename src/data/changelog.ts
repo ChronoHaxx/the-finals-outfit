@@ -14,12 +14,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    id: "2026-11-30-heavy-contestants",
-    date: "2026-11-30",
+    id: "2026-12-01-heavy-contestants",
+    date: "2026-12-01",
     title: "Heavy contestants",
     notes: [
       "Pick Heavy under Class to dress the game's biggest contestant. Each garment takes the shape the game made for Heavy, not a stretched Medium one, while the head and hair scale with the body, as they do in the game.",
-      "Fewer outfits are whole on Heavy than on Light so far, and the starting outfit is not one of them yet: its T-shirt and sneakers are left off, and the builder names them. The outfit keeps them, so they are back when you switch class. Androgynous stays Medium only, as in the game.",
+      "The starting outfit is whole on Heavy, and so are many more. A piece without its Heavy version yet is left off, and the builder names it. The outfit keeps it, so it is back when you switch class. Androgynous stays Medium only, as in the game.",
     ],
     items: ["light-heavy"],
   },
