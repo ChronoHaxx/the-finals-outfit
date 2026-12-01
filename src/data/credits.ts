@@ -27,9 +27,10 @@ export const THIRD_PARTY_NOTICES_PATH = "third-party-licenses.txt";
 
 /** Whether the page names the community tools that read the game's files (FModel, CUE4Parse, UEFormat) and the
  *  Discord where that work is shared. src/lib/public-text.ts keeps those names off public pages, so naming them here
- *  is the owner's decision, asked on 1 Dec 2026. Until they answer, the page credits that work without the names, and
- *  CREDITS.md in the repository names them. */
-export const NAME_GAME_FILE_TOOLS = false;
+ *  is the owner's decision. Asked on 1 Dec 2026; the owner chose "Name them and what they're for" (Steward Board,
+ *  22:32Z), so each tool is named with what it is used for. Only the game-data rule is exempted (creditsLintExempt);
+ *  the private-word check still covers the whole page. */
+export const NAME_GAME_FILE_TOOLS = true;
 
 /** The public-text rules the page may break: naming the game-file tools, once the owner has chosen to. */
 export const creditsLintExempt = (nameGameFileTools = NAME_GAME_FILE_TOOLS): string[] =>

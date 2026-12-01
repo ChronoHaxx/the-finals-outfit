@@ -57,9 +57,9 @@ footer and the roadmap's footer. In short:
   [Blender](https://www.blender.org/) (GPL-2.0-or-later),
   [glTF-Transform](https://gltf-transform.dev/) (MIT),
   [sharp](https://sharp.pixelplumbing.com/) (Apache-2.0) and
-  [Playwright](https://playwright.dev/) (Apache-2.0). The site's page names the
-  first three only once the owner chooses to (`NAME_GAME_FILE_TOOLS` in
-  `src/data/credits.ts`).
+  [Playwright](https://playwright.dev/) (Apache-2.0). The site's Credits page
+  names them too, each with what it is used for (`NAME_GAME_FILE_TOOLS` in
+  `src/data/credits.ts`, the owner's choice of 1 Dec 2026).
 - **Inspiration and related projects** (no code from them is used here):
   JeremyHedgehog's [Finals Texturer](https://github.com/JeremyHedgehog/finals-texturer)
   (GPL-3.0), a Blender add-on whose documented material rules were a useful
