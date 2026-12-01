@@ -52,9 +52,18 @@ const m=JSON.parse(fs.readFileSync(p+'stage-$V-shard-000.json','utf8')).manifest
 h.shards={'reconstruction-000':{immutable:true,baseUrl:'$H0',manifestSha256:m,recordedAt:new Date().toISOString()},...h.shards};
 fs.writeFileSync(p+'hosts-$V.json', JSON.stringify(h,null,2)+'\n');" || { log "FAIL hosts json"; exit 8; }
 log "verify hosts"; sleep 20
-node scripts/validate-asset-shards.mjs "$D\\shard-plan-$V.json" "$D\\hosts-$V.json" "$D\\shard-validation-$V.json" > $G/shard-validation-$V.log 2>&1 && log "repo verifier PASS" || log "repo verifier FAIL"
-node -e "const d=require('./$G/plan-diff-$V.json'); console.log([...d.added,...d.changed].join('\n'))" > $G/verify-list-$V.txt
-node $T/verify-hosted-files.mjs "$WT" "$D\\shard-plan-$V.json" "$D\\hosts-$V.json" "$D\\verify-list-$V.txt" "$D\\hosted-files-$V.json" > $G/hosted-files-$V.log 2>&1 && log "hosted files PASS" || log "hosted files FAIL"
-for n in 0 1 2; do b=$(node -e "console.log(require('./$G/hosts-$V.json').shards['reconstruction-00$n'].baseUrl)"); s=$(node -e "console.log(require('./$G/hosts-$V.json').shards['reconstruction-00$n'].manifestSha256)"); node $T/check-deployment.mjs "$b" "$s" > $G/check-deployment-$V-00$n.json 2>&1 && log "deployment $n PASS" || log "deployment $n FAIL"; done
-node scripts/asset-shard-config.mjs "$D\\shard-plan-$V.json" "$D\\hosts-$V.json" > $G/settings-$V.json 2> $G/settings-$V.err && log "settings ok" || log "FAIL settings"
-log "done: next, on #144, write settings build.VITE_RECONSTRUCTION_ROUTES into src/data/reconstruction-routes.json and the RECONSTRUCTION_BASE line in deploy.yml, then the checks"
+# Every check below must pass. Any FAIL ends the script with exit 1 and NO "done" line, so nobody bumps
+# RECONSTRUCTION_BASE onto hosts that don't serve every file (the steward's review, 1 Dec). The uploads stay; they are
+# immutable preview deployments that nothing points at until the bump.
+FAILED=""
+fail() { log "FAIL $1"; FAILED="$FAILED $1;"; }
+node scripts/validate-asset-shards.mjs "$D\\shard-plan-$V.json" "$D\\hosts-$V.json" "$D\\shard-validation-$V.json" > $G/shard-validation-$V.log 2>&1 && log "repo verifier PASS" || fail "repo verifier"
+node -e "const d=require('./$G/plan-diff-$V.json'); console.log([...d.added,...d.changed].join('\n'))" > $G/verify-list-$V.txt || fail "verify list"
+node $T/verify-hosted-files.mjs "$WT" "$D\\shard-plan-$V.json" "$D\\hosts-$V.json" "$D\\verify-list-$V.txt" "$D\\hosted-files-$V.json" > $G/hosted-files-$V.log 2>&1 && log "hosted files PASS" || fail "hosted files"
+for n in 0 1 2; do b=$(node -e "console.log(require('./$G/hosts-$V.json').shards['reconstruction-00$n'].baseUrl)"); s=$(node -e "console.log(require('./$G/hosts-$V.json').shards['reconstruction-00$n'].manifestSha256)"); node $T/check-deployment.mjs "$b" "$s" > $G/check-deployment-$V-00$n.json 2>&1 && log "deployment $n PASS" || fail "deployment $n"; done
+node scripts/asset-shard-config.mjs "$D\\shard-plan-$V.json" "$D\\hosts-$V.json" > $G/settings-$V.json 2> $G/settings-$V.err && log "settings ok" || fail "settings"
+if [ -n "$FAILED" ]; then
+  log "STOPPED: checks failed:$FAILED do NOT bump RECONSTRUCTION_BASE; #144 stays out (see the logs above)"
+  exit 1
+fi
+log "done: every check passed. Next, on #144, write settings build.VITE_RECONSTRUCTION_ROUTES into src/data/reconstruction-routes.json and the RECONSTRUCTION_BASE line in deploy.yml, then the checks"
