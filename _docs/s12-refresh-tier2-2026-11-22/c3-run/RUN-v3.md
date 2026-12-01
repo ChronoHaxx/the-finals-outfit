@@ -37,6 +37,44 @@ ready item):
   check (:1150), which v2 never reached.
 - No v3 item is parameter-gated, so `implemented` should equal the cohort.
 
+## Index pre-flight: passed on the CPU before any slot (the PC steward's request)
+`preflight-index.py` runs the real index stage before the GPU slot. The reports are in `preflight/`.
+
+**Setup.**
+- Inputs: copies of v2's work folder and runtime `staging/` (v3's 190 items are a subset of v2's 197).
+- The sandbox is in the tier-2 worktree, never the root:
+  - `scripts/generated/shader-probe/s12-c3-v3-preflight`;
+  - `public/models/reconstructed-s12-c3-v3-preflight`;
+  - `public/models/reconstructed-s12-c3-preview-v3-preflight`.
+
+**A. Independent checks.** These list every failure at once:
+- each rebound name was built by the batch, is bound by the active index, resolved at source, has no build error, and
+  is CPU/GPU accepted and not audit-blocked;
+- each rebound name is needed by an implemented item, so it gets staged;
+- no item is parameter-gated or has face variants;
+- no rebound material is bound through a parameter variant;
+- every cohort id binds a rebound material plainly;
+- every other binding is kept or validated;
+- no held-mesh part binds a rebound material;
+- the keep-live manifests exist and are not rebound.
+
+**B. The real `prepare-attached-batch` index stage** (`stage_index`), on the sandbox.
+- `ready_source()` is narrowed to v3's items. Each must equal v2's planned item exactly, apart from paths into the
+  sandbox copy.
+- v2's parameter variants are narrowed to v3's overlay slots. v3 has none.
+- Only three location guards are widened, to the worktree's `public/`; every content check is unchanged:
+  - stage-validated-materials' public/models check;
+  - build-assembly-assets' public check;
+  - the Rebaser's public check.
+
+| Batch | A | B |
+|---|---|---|
+| v3 (190 / 179) | **0 failures** | **ok**: candidates 190, implemented 190, addedMeshes 0, addedMaterials 179, reboundMaterials 179, readvertised 190, deferred none; supportedItems 2955, equal to live |
+| v2 (197 / 180), as a control | 20 failures: 7 LongCurly items gated; MI_LongCurly_Black variant-bound ×6 and never needed (:1102); 6 ids bind no rebound plainly (:1150, the next check v2 would have hit) | the same error v2 hit in its slot: "rebindKeptMaterials names a material the batch did not stage: MI_LongCurly_Black" |
+
+A v1 control is not possible on v2's folders: v1's 8 held items are not in v2's source plan. v1's refusals (4 unbuilt
+materials) are exactly A's "not built / unresolved / build error / not accepted" rows.
+
 ## Commands (Git Bash, from `E:\Coding\the-finals-outfit`)
 
 ```bash
@@ -62,7 +100,7 @@ $cmd = '"C:\Program Files\Git\bin\bash.exe" -lc "bash /e/Coding/the-finals-outfi
 | source | exit 0 |
 | build | exit 0. `cpuPassed` equals `built`. buildErrors and auditBlockers name at most `mi-characterattachment-redglow` (kept live). |
 | gpu | exit 0; 0 failed |
-| index | exit 0. It stages 179 materials. `public/models/reconstructed-s12-c3-preview-v3/preview.json` lists 179 `reboundMaterials`, 190 implemented, `addedMeshes` 0. |
+| index | exit 0. It stages 179 materials. `public/models/reconstructed-s12-c3-preview-v3/preview.json` lists 179 `reboundMaterials`, 190 implemented, 190 readvertised, `addedMeshes` 0, nothing deferred, and `supportedItems` 2955. This is the pre-flight's result. |
 
 - If the active index has moved since 3d495267, send `v3/prepare-cohort.out` before going on.
 - If anything else differs, stop and send the tier-2 session the step's `.out` file.
