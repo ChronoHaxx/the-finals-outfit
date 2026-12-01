@@ -97,7 +97,8 @@ export default function Builder() {
           className="flex items-center gap-3 border-b border-kept/25 bg-kept/10 px-4 py-2 text-xs text-kept">
           <p className="flex-1">{[
             linkError ? "This outfit link could not be read. Your current selection has been kept."
-              : omittedItems ? "Some items in this link aren’t available in this catalog and were left out." : null,
+              // Missing covers pieces this catalog lacks and pieces that can't be worn together: the outfit panel names each.
+              : omittedItems ? "Some items in this link can’t be shown with it. The outfit panel lists which and why." : null,
             chinalsUnavailable ? "Chinals mode isn’t available on this site right now, so its emotes can’t be shown. The outfit opens as usual." : null,
           ].filter(Boolean).join(" ")}</p>
           <button type="button" onClick={dismissNotice} aria-label="Dismiss" className="grid size-6 place-items-center hover:text-fg">

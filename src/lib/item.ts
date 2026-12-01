@@ -250,6 +250,10 @@ const DecalLayerSchema = z.object({
   // Source BodyColorMultiplyNonMasked as the multiply before that blend: "masked" for 0,
   // "nonMasked" for 1. Absent keeps the earlier mix-only composite — see RigDecalLayer.colorMultiply.
   colorMultiply: z.enum(["masked", "nonMasked"]).optional(),
+  // The compiled branch of a body/head paint layer: "tattoo" when its MI binds TattooColor
+  // (scripts/shader-probe/annotate-paint-branches.py); absent is the body-paint branch. The compiled skin and face lerp
+  // the tattoo before the body paint, whatever the equip order — see RigDecalLayer.branch.
+  branch: z.literal("tattoo").optional(),
   // M_Face FaceShadowMask (asm:236-239, 475-476) on a head layer: the colour layer mixes the base toward
   // FaceShadowColor and roughness toward this value, by the same coverage, after every paint layer —
   // see RigDecalLayer.faceShadowRoughness.

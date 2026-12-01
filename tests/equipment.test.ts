@@ -121,3 +121,37 @@ test('full-body extras use exact game slot occupancy, not category or names', ()
   assert.deepEqual(resolveEquipmentSlots({ upperBody: suit, lowerBack: hip }, 'lowerBack').slots, { lowerBack: hip });
 });
 
+
+// Texturer cross-check finding 1 (1 Dec 2026, policy v3): a paint is OverrideParameters on the body/head material, so two
+// items sharing a game paint slot cannot both show. Full body paints take BodyPaint + FacePaint; one body paint
+// (techwear symbols, a TattooColor MI) takes Tattoos.
+test('body cosmetics follow the game paint slots, not the site slots', () => {
+  const fullPaint = 'bodycosmetics-bodypaint-bodytight-01', bodyOnlyPaint = 'bodycosmetics-bodypaint-armsblack-01';
+  const faceMakeup = 'bodycosmetics-makeup-americanfootball-01', bodyMakeup = 'bodycosmetics-makeup-skull-01';
+  const tattoo = 'bodycosmetics-tattoos-axolotl-01', tattooPaint = 'bodycosmetics-bodypaint-techwearsymbols-01';
+  assert.equal(evidence.spansPaint.length, 36);
+  for (const id of evidence.spansPaint) assert.ok(['bodyPaint', 'blush', 'tattoo'].includes(getItemById(id)!.slot), id);
+  assert.ok(equipmentConflicts('bodyPaint', fullPaint, 'blush', faceMakeup));
+  assert.ok(equipmentConflicts('blush', bodyMakeup, 'bodyPaint', bodyOnlyPaint));
+  assert.ok(equipmentConflicts('bodyPaint', tattooPaint, 'tattoo', tattoo));
+  assert.equal(equipmentConflicts('bodyPaint', bodyOnlyPaint, 'blush', faceMakeup), false);
+  assert.equal(equipmentConflicts('bodyPaint', fullPaint, 'tattoo', tattoo), false);
+  assert.equal(equipmentConflicts('bodyPaint', tattooPaint, 'blush', faceMakeup), false);
+  assert.deepEqual(resolveEquipmentSlots({ bodyPaint: fullPaint, blush: faceMakeup }, 'blush').slots, { blush: faceMakeup });
+  assert.deepEqual(resolveEquipmentSlots({ bodyPaint: bodyOnlyPaint, blush: faceMakeup, tattoo }).slots,
+    { bodyPaint: bodyOnlyPaint, blush: faceMakeup, tattoo });
+  try {
+    store().load({ ...companions, blush: faceMakeup, tattoo });
+    store().equip(getItemById(fullPaint)!);
+    assert.equal(store().build.bodyPaint, fullPaint);
+    assert.equal(store().build.blush, null);
+    assert.equal(store().build.tattoo, tattoo);
+    store().equip(getItemById(faceMakeup)!);
+    assert.equal(store().build.blush, faceMakeup);
+    assert.equal(store().build.bodyPaint, null);
+    store().equip(getItemById(tattooPaint)!);
+    assert.equal(store().build.bodyPaint, tattooPaint);
+    assert.equal(store().build.tattoo, null);
+    assert.equal(store().build.blush, faceMakeup);
+  } finally { store().reset(); }
+});

@@ -102,11 +102,12 @@ function inserted(fragment: string, anchor: string): string {
 function execute(glsl: string, set: 'vDecalUv1' | 'vMapUv', uv: { x: number; y: number }, colour: Texel,
   base = ORACLE.baseLinear, baseSurface = ORACLE.baseSurface) {
   const js = glsl
-    .replace(/\b(?:vec2|vec4|float)\s+(\w+)\s*=/g, 'var $1 =')
+    .replace(/\b(?:vec2|vec3|vec4|float)\s+(\w+)\s*=/g, 'var $1 =')
     .replace(/\.rgb\b/g, '.c')
     .replace(/\buDecal([CMS])\d+\b/g, "'$1'");
   const helpers = {
     vec2: (x: number, y: number) => ({ x, y }),
+    vec3: (x: number) => x, // per-channel scalar run: a splat vec3 is its one value
     fract: (x: number) => x - Math.floor(x),
     clamp,
     ceil: Math.ceil,

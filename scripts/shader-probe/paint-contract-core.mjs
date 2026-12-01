@@ -193,3 +193,24 @@ export function paintContract(mi, spec, evaluated) {
     },
   };
 }
+
+// The layer fields prepare-paint-contracts.mjs derives from a contract. A rerun replaces exactly these on the item's
+// existing layer for the same target; any other field there belongs to another writer (normalOverride from
+// w55-paint-normals, say) and is kept. Rebuilding the layer from this list alone dropped them (review of #152).
+export const CONTRACT_LAYER_FIELDS = Object.freeze(["target", "colorPath", "uv", "uvScale", "uvOffsetX", "uvLayout",
+  "colorOverride", "colorMultiply", "surfacePath", "surfaceOverride", "branch"]);
+
+/** Read, change, write back: the existing layer's fields and key order, with the derived fields replaced (or removed
+ *  where the fresh contract no longer has them) and new ones appended. */
+export function mergeContractLayer(previous, fresh) {
+  const owned = new Set(CONTRACT_LAYER_FIELDS);
+  for (const key of Object.keys(fresh)) if (!owned.has(key)) throw new Error(`${key} is not a contract layer field`);
+  if (previous && previous.target !== fresh.target) throw new Error(`a ${fresh.target} layer cannot replace a ${previous.target} layer`);
+  const merged = {};
+  for (const [key, value] of Object.entries(previous ?? {})) {
+    if (!owned.has(key)) merged[key] = value;
+    else if (Object.hasOwn(fresh, key)) merged[key] = fresh[key];
+  }
+  for (const [key, value] of Object.entries(fresh)) if (!Object.hasOwn(merged, key)) merged[key] = value;
+  return merged;
+}

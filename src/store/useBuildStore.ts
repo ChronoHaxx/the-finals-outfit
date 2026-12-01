@@ -63,6 +63,28 @@ export function withRenderableFace(build: Build, renderable: (id: string) => boo
   return build.face && build.face !== FALLBACK_FACE && !renderable(build.face) ? { ...build, face: FALLBACK_FACE } : build;
 }
 
+/** An equip that took pieces off because they cannot be worn with the new one (src/lib/equipment.ts). The saved outfits
+ *  name them in an undoable notice (src/store/useSavedOutfits.ts), so a hand edit never loses a piece unannounced. */
+export interface Displaced {
+  /** The item put on. */
+  by: string;
+  /** What it took off, in slot order. */
+  removed: { slot: Slot; id: string }[];
+  /** The pieces worn before the equip, for Undo (BuildState.load). */
+  before: Partial<Record<Slot, string>>;
+}
+
+// Put `item` on: the pieces it cannot be worn with come off, and are reported (see Displaced).
+function wear(build: Build, item: Item): { build: Build; displaced: Displaced | null } {
+  const { slots, removed } = resolveEquipmentSlots({ ...build, [item.slot]: item.id }, item.slot);
+  const gone = removed.flatMap((slot) => {
+    const id = build[slot];
+    return id && slot !== item.slot ? [{ slot, id }] : [];
+  });
+  const before = Object.fromEntries(Object.entries(build).filter(([, id]) => id)) as Partial<Record<Slot, string>>;
+  return { build: { ...blankBuild(), ...slots }, displaced: gone.length ? { by: item.id, removed: gone, before } : null };
+}
+
 interface BuildState {
   build: Build;
   /** The outfit's body type exactly as it was chosen or stored (src/lib/body-type.ts). A value this site cannot name
@@ -75,6 +97,8 @@ interface BuildState {
   /** The outfit's archetype (src/lib/archetype.ts: light, medium or heavy) exactly as it was chosen or stored. A value
    *  this site cannot name is kept as it is and renders as Medium. */
   archetype: string;
+  /** Set by the equip that last took pieces off; any other change to the build clears it. */
+  displaced: Displaced | null;
   equip: (item: Item) => void;
   unequip: (slot: Slot) => void;
   toggle: (item: Item) => void;
@@ -92,19 +116,16 @@ export const useBuildStore = create<BuildState>((set) => ({
   bodyType: DEFAULT_BODY_TYPE,
   playerNumber: null,
   archetype: DEFAULT_ARCHETYPE,
-  equip: (item) => set((s) => ({ build: { ...blankBuild(),
-    ...resolveEquipmentSlots({ ...s.build, [item.slot]: item.id }, item.slot).slots } })),
-  unequip: (slot) => set((s) => ({ build: { ...s.build, [slot]: null } })),
+  displaced: null,
+  equip: (item) => set((s) => wear(s.build, item)),
+  unequip: (slot) => set((s) => ({ build: { ...s.build, [slot]: null }, displaced: null })),
   toggle: (item) =>
-    set((s) => ({
-      build: s.build[item.slot] === item.id ? { ...s.build, [item.slot]: null }
-        : { ...blankBuild(), ...resolveEquipmentSlots({ ...s.build, [item.slot]: item.id }, item.slot).slots },
-    })),
+    set((s) => s.build[item.slot] === item.id ? { build: { ...s.build, [item.slot]: null }, displaced: null } : wear(s.build, item)),
   // Share links describe the EXACT build — blank base, not defaults, so an absent slot in
   // the link stays empty (and the visual-diff harness renders items in isolation).
   // Slot maps written down before a catalog slot correction are migrated here as well as
   // in the share-link path, so loading a build directly can't disagree with loading its URL.
-  load: (slots, bodyType, playerNumber, archetype) => set({ build: { ...blankBuild(), ...migrateBuildSlots(slots) },
+  load: (slots, bodyType, playerNumber, archetype) => set({ build: { ...blankBuild(), ...migrateBuildSlots(slots) }, displaced: null,
     ...(bodyType === undefined ? {} : { bodyType }),
     ...(archetype === undefined ? {} : { archetype }),
     ...(playerNumber === undefined ? {} : { playerNumber: storedPlayerNumber(playerNumber) }) }),
@@ -112,5 +133,5 @@ export const useBuildStore = create<BuildState>((set) => ({
   setArchetype: (archetype) => set(s => s.archetype === archetype ? s : { archetype }),
   setPlayerNumber: (playerNumber) => set(s => s.playerNumber === playerNumber ? s : { playerNumber: storedPlayerNumber(playerNumber) }),
   // The starting look; the body type, the archetype and the player number are the user's choices and stay.
-  reset: () => set({ build: defaultBuild() }),
+  reset: () => set({ build: defaultBuild(), displaced: null }),
 }));

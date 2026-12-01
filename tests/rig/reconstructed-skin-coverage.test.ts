@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import * as THREE from "three";
-import { loadReconstructedMaterial } from "../../src/rig/ReconstructedMaterial";
+import { loadReconstructedMaterial, M_FACE_NECK_TAIL, neckFadeKeptFraction, neckFadeKeptGlsl } from "../../src/rig/ReconstructedMaterial";
 
 // The scalp-stubble skin coverage (w61): a manifest may now carry
 // skinCoverage: "neck-fade-stubble" exactly as the w53 space-brain manifest does (it keeps
@@ -82,4 +82,45 @@ test("an unknown coverage spelling, or a coverage without a skin surface, is ref
     /Unsupported recovered skin coverage/);
   await assert.rejects(apply(serve(t, { "a.json": coverageManifest("neck-fade-stubble", false) })),
     /Unsupported recovered skin coverage/);
+});
+
+// Texturer cross-check finding 3 (1 Dec 2026): the plain M_Face neck fade's coverage is the kept fraction of its compiled
+// dithered tail (M_Face asm:504-578), not the fade itself.
+test("the M_Face neck-fade kept fraction matches a direct run of the compiled dither and discard", () => {
+  const { ditherStep, ditherLevels, bias, offset, gain, clip } = M_FACE_NECK_TAIL;
+  for (const f of [0, 0.002, 0.1, 0.2, 0.35, 0.5, 0.7, 0.83, 0.9, 1]) {
+    // Every pixel class (2y + x) mod 5, and a fine uniform grid of blue-noise values in [0, 1).
+    let kept = 0, total = 0;
+    for (let k = 0; k < ditherLevels; k++)
+      for (let n = 0; n < 2000; n++) {
+        const d = (k + (n + 0.5) / 2000) * ditherStep;
+        const x = f + d + bias + offset;
+        if (!(gain * x - clip < 0)) kept++;
+        total++;
+      }
+    assert.ok(Math.abs(kept / total - neckFadeKeptFraction(f)) < 1e-3, `f=${f}: ${kept / total} vs ${neckFadeKeptFraction(f)}`);
+  }
+  // About 1.2x the fade across the band: what the earlier preview under-kept.
+  assert.ok(Math.abs(neckFadeKeptFraction(0.5) - 0.596) < 0.002);
+});
+
+function compiledFragment(material: THREE.Material): string {
+  const shader = { uniforms: {}, defines: {}, vertexShader: THREE.ShaderLib.physical.vertexShader,
+    fragmentShader: THREE.ShaderLib.physical.fragmentShader };
+  material.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+  return shader.fragmentShader;
+}
+
+test("only the plain M_Face neck fade takes the dithered kept fraction", async (t) => {
+  const face = await apply(serve(t, { "a.json": { ...coverageManifest("neck-fade"), sourceRoot: "M_Face" } }));
+  assert.match(face.userData.skinOpacityPolicy, /compiled dithered clip/);
+  assert.ok(compiledFragment(face).includes(`diffuseColor.a *= ${neckFadeKeptGlsl("recovered.opacity")};`));
+  assert.match(face.customProgramCacheKey(), /:true-tail:/);
+  t.mock.restoreAll();
+  for (const manifest of [coverageManifest("neck-fade"), { ...coverageManifest("neck-fade-stubble"), sourceRoot: "M_Face" }]) {
+    const other = await apply(serve(t, { "a.json": manifest }));
+    assert.ok(compiledFragment(other).includes("diffuseColor.a *= clamp(recovered.opacity, 0.0, 1.0);"));
+    assert.doesNotMatch(other.userData.skinOpacityPolicy, /compiled dithered clip/);
+    t.mock.restoreAll();
+  }
 });

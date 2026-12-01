@@ -380,3 +380,54 @@ test('an unreadable link keeps the current outfit', async () => {
   assert.deepEqual(openFromUrl(`${SITE}#/?o=9.zz`), { omitted: false, error: true });
   assert.equal(build().headwear, HAT);
 });
+
+// Review of #152 (1 Dec 2026): Invasion Tint paints the face-paint slot too, so it cannot be worn with a makeup.
+const SUIT_PAINT = 'bodycosmetics-bodypaint-bodytight-01';
+const EYE_BLACK = 'bodycosmetics-makeup-americanfootball-01';
+const draftSlots = () => (current() as { kind: 'draft'; draft: { slots: Record<string, string> } }).draft.slots;
+
+test('a link with two pieces that cannot be worn together shows one and keeps the other as a named clash', async () => {
+  await visit();
+  openFromUrl(SITE);
+  const result = openFromUrl(linkTo({ face: FALLBACK_FACE, bodyPaint: SUIT_PAINT, blush: EYE_BLACK }));
+  assert.equal(result.omitted, true, 'the viewer is told a piece is not shown');
+  assert.equal(build().bodyPaint, SUIT_PAINT);
+  assert.equal(build().blush, null);
+  assert.deepEqual(state().missing.map(p => [p.slot, p.id, p.reason]), [['blush', EYE_BLACK, 'clash']]);
+  assert.equal(draftSlots().blush, EYE_BLACK, "the draft keeps the link's piece");
+  equip(GLASSES); // the edit saves the link as an outfit, with the piece it could not show
+  assert.equal(currentRecord()?.slots.blush, EYE_BLACK);
+  assert.equal(currentRecord()?.slots.bodyPaint, SUIT_PAINT);
+});
+
+test('putting on a piece that takes another off names it, and Undo puts it back in the saved outfit', async () => {
+  await visit();
+  openFromUrl(SITE);
+  equip(SUIT_PAINT);
+  assert.equal(state().toast, null, 'an equip that takes nothing off says nothing');
+  const record = currentRecord()!;
+  equip(EYE_BLACK);
+  assert.equal(build().bodyPaint, null, 'the paint comes off, as in the game');
+  assert.equal(currentRecord()?.slots.bodyPaint, undefined, 'and the edit is saved');
+  assert.equal(state().toast?.message, 'Removed “INVASION TINT”: it can’t be worn with “ARENA EYE-BLACK”.');
+  state().toast!.undo!();
+  assert.equal(state().toast, null);
+  assert.equal(build().bodyPaint, SUIT_PAINT);
+  assert.equal(build().blush, null);
+  assert.equal(currentRecord()?.id, record.id);
+  assert.equal(currentRecord()?.slots.bodyPaint, SUIT_PAINT, 'Undo saves the paint back into the outfit');
+  assert.equal(currentRecord()?.slots.blush, undefined);
+
+  equip(EYE_BLACK);
+  equip(GLASSES);
+  assert.equal(state().toast, null, 'a later edit retires the notice: undoing then would undo that edit too');
+
+  equip(SUIT_PAINT);
+  const undo = state().toast!.undo!;
+  newOutfit();
+  const fresh = currentRecord()!;
+  undo();
+  assert.equal(currentRecord()?.id, fresh.id);
+  assert.equal(build().blush, null, 'a stale Undo changes nothing on another outfit');
+  assert.equal(outfits().find(r => r.id === record.id)?.slots.bodyPaint, SUIT_PAINT);
+});
