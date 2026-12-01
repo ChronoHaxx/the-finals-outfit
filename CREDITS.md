@@ -37,9 +37,44 @@ curated layer is committed.
 
 Almost none of the extraction technique in `scripts/` is original work here. It
 was worked out in public, over months, by the people in the FModel Discord's
-`#the-finals` and `#arc-raiders` threads — packed texture channel layouts, the
+`#the-finals` thread and its sister threads — packed texture channel layouts, the
 bone-binding and rig discoveries, decal placement maths, and the independent
 `.ucas` extractor that made any of it possible.
+
+## Tools, data and inspiration
+
+The site's own [Credits & licences page](https://chronohaxx.github.io/the-finals-outfit/#/credits)
+(`src/data/credits.ts`) is the up-to-date list. It is linked from the builder's
+footer and the roadmap's footer. In short:
+
+- **Community research:** the FModel Discord's THE FINALS thread
+  ([fmodel.app/discord](https://fmodel.app/discord)), and dogecore's type
+  mappings for the Season 12 game files.
+- **Tools** (used offline to prepare the models; none of their code runs on the
+  site): [FModel](https://github.com/4sval/FModel) (GPL-3.0),
+  [CUE4Parse](https://github.com/FabianFG/CUE4Parse) (Apache-2.0),
+  [UEFormat](https://github.com/h4lfheart/UEFormat) (GPL-3.0),
+  [Blender](https://www.blender.org/) (GPL-2.0-or-later),
+  [glTF-Transform](https://gltf-transform.dev/) (MIT),
+  [sharp](https://sharp.pixelplumbing.com/) (Apache-2.0) and
+  [Playwright](https://playwright.dev/) (Apache-2.0). The site's Credits page
+  names them too, each with what it is used for (`NAME_GAME_FILE_TOOLS` in
+  `src/data/credits.ts`, the owner's choice of 1 Dec 2026).
+- **Inspiration and related projects** (no code from them is used here):
+  JeremyHedgehog's [Finals Texturer](https://github.com/JeremyHedgehog/finals-texturer)
+  (GPL-3.0), a Blender add-on whose documented material rules were a useful
+  cross-check, and Teralix42's ARC Texturer Revamped (GPL-3.0), a Blender add-on
+  for another Embark game whose outfit assembly and labelled fallbacks for
+  unfinished materials informed ideas here.
+- **Open-source libraries in the site:** React, three.js, zeux's
+  [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder (MIT; it comes
+  with three.js and unpacks the compressed 3D files, and meshoptimizer also
+  compresses them offline), 101arrowz's [fflate](https://github.com/101arrowz/fflate)
+  (MIT; also inside three.js), React Three Fiber, Drei, Zustand, React Router, Zod
+  and the Saira typeface, built with Vite, Tailwind CSS and TypeScript. Every
+  build writes the licence text of each bundled package, of the code three.js
+  copies in and of Vite's runtime helpers to `third-party-licenses.txt` at the
+  site's root, and fails if anything it ships has none.
 
 ## What the deployed site serves
 
