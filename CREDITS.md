@@ -37,7 +37,7 @@ curated layer is committed.
 
 Almost none of the extraction technique in `scripts/` is original work here. It
 was worked out in public, over months, by the people in the FModel Discord's
-`#the-finals` and `#arc-raiders` threads — packed texture channel layouts, the
+`#the-finals` thread and its sister threads — packed texture channel layouts, the
 bone-binding and rig discoveries, decal placement maths, and the independent
 `.ucas` extractor that made any of it possible.
 
@@ -56,19 +56,25 @@ footer and the roadmap's footer. In short:
   [UEFormat](https://github.com/h4lfheart/UEFormat) (GPL-3.0),
   [Blender](https://www.blender.org/) (GPL-2.0-or-later),
   [glTF-Transform](https://gltf-transform.dev/) (MIT),
-  [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT),
   [sharp](https://sharp.pixelplumbing.com/) (Apache-2.0) and
-  [Playwright](https://playwright.dev/) (Apache-2.0).
+  [Playwright](https://playwright.dev/) (Apache-2.0). The site's page names the
+  first three only once the owner chooses to (`NAME_GAME_FILE_TOOLS` in
+  `src/data/credits.ts`).
 - **Inspiration and related projects** (no code from them is used here):
   JeremyHedgehog's [Finals Texturer](https://github.com/JeremyHedgehog/finals-texturer)
   (GPL-3.0), a Blender add-on whose documented material rules were a useful
   cross-check, and Teralix42's ARC Texturer Revamped (GPL-3.0), a Blender add-on
-  for ARC Raiders whose outfit assembly and labelled fallbacks for unfinished
-  materials informed ideas here.
-- **Open-source libraries in the site:** React, three.js, React Three Fiber,
-  Drei, Zustand, React Router, Zod and the Saira typeface, built with Vite,
-  Tailwind CSS and TypeScript. Every build writes the licence text of each
-  bundled package to `third-party-licenses.txt` at the site's root.
+  for another Embark game whose outfit assembly and labelled fallbacks for
+  unfinished materials informed ideas here.
+- **Open-source libraries in the site:** React, three.js, zeux's
+  [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder (MIT; it comes
+  with three.js and unpacks the compressed 3D files, and meshoptimizer also
+  compresses them offline), 101arrowz's [fflate](https://github.com/101arrowz/fflate)
+  (MIT; also inside three.js), React Three Fiber, Drei, Zustand, React Router, Zod
+  and the Saira typeface, built with Vite, Tailwind CSS and TypeScript. Every
+  build writes the licence text of each bundled package, of the code three.js
+  copies in and of Vite's runtime helpers to `third-party-licenses.txt` at the
+  site's root, and fails if anything it ships has none.
 
 ## What the deployed site serves
 

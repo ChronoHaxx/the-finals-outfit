@@ -10,8 +10,9 @@ import { parseReconstructionRoutes } from "./src/lib/asset-routing.mjs";
 import { loadRoadmap } from "./src/lib/roadmap";
 import { lintPublicText, parseDenylist } from "./src/lib/public-text";
 import { featureGuideStrings } from "./src/data/feature-guide";
-import { THIRD_PARTY_NOTICES_PATH } from "./src/data/credits";
-import { collectNotices, cssImportedPackages, packageOf, renderNotices } from "./scripts/lib/third-party-notices";
+import { CREDIT_SECTIONS, THIRD_PARTY_NOTICES_PATH, creditStrings, creditsLintExempt } from "./src/data/credits";
+import { collectNotices, cssImportedPackages, packageOf, renderNotices, sortNotices, vendoredNotice, vendoredOf, viteNotice,
+  type VendoredLib } from "./scripts/lib/third-party-notices";
 
 const CATALOG_MODULE = "virtual:catalog-assets";
 const ROADMAP_MODULE = "virtual:roadmap";
@@ -56,12 +57,37 @@ function featureGuideText(): Plugin {
   };
 }
 
+// The Credits page (src/data/credits.ts) is public text too: the same rules and private denylist as the roadmap, except
+// that it may name the tools that read the game's files when the owner has chosen to (NAME_GAME_FILE_TOOLS). Its links
+// and CREDITS.md (in the public repository) are checked against the private denylist only; CREDITS.md as one text, so a
+// term wrapped across two lines is still found.
+function creditsText(): Plugin {
+  let root = process.cwd();
+  return {
+    name: "credits-text",
+    configResolved(config) { root = config.root; },
+    buildStart() {
+      const privateTerms = parseDenylist(process.env.PUBLIC_TEXT_DENYLIST);
+      const privateOnly = (problems: string[]) => problems.filter(problem => /private denylist/.test(problem));
+      const problems = [
+        ...creditStrings(CREDIT_SECTIONS).flatMap(({ text, where }) => lintPublicText(text, where, privateTerms, creditsLintExempt())),
+        ...CREDIT_SECTIONS.flatMap(section => section.credits).flatMap(credit =>
+          credit.url ? privateOnly(lintPublicText(credit.url, `credits "${credit.name}" link`, privateTerms)) : []),
+        ...privateOnly(lintPublicText(readFileSync(resolve(root, "CREDITS.md"), "utf8"), "CREDITS.md", privateTerms)),
+      ];
+      if (problems.length) this.error(["Public text problems:", ...problems].join("\n"));
+    },
+  };
+}
+
 // third-party-licenses.txt (the Credits page links to it): every npm package whose code or files ship in this build,
 // with its licence text (scripts/lib/third-party-notices.ts). Packages come from the output chunks' modules that render
 // code (this.getModuleIds() also lists every module tree-shaking removed: 23 packages more, none of them shipped, on
 // 1 Dec 2026), from stylesheets, from the source files of assets (the font files a stylesheet pulls in) and from the
-// bare @imports of the app's own stylesheets, which Tailwind inlines so the bundle never sees them as modules. A shipped
-// package with no licence fails the build.
+// bare @imports of the app's own stylesheets, which Tailwind inlines so the bundle never sees them as modules. Files a
+// package copied in from another project (three.js's examples/jsm/libs/) get their own notice, and so do Vite's runtime
+// helpers. The build fails on anything shipped that it cannot credit: a package with no licence text, an unlisted libs/
+// file, or a virtual module it does not recognise. The app's own virtual modules are named "virtual:…".
 function thirdPartyNotices(): Plugin {
   let root = process.cwd(), base = "/";
   return {
@@ -77,18 +103,36 @@ function thirdPartyNotices(): Plugin {
     },
     generateBundle(_options, bundle) {
       const dirs = new Set<string>();
+      const vendored = new Map<VendoredLib, string>(), helpers = new Set<"vite" | "commonjs">();
+      const problems: string[] = [];
       const add = (id: string) => { const found = packageOf(id); if (found) dirs.add(found.dir); };
       const isCss = (id: string) => id.split("?")[0].endsWith(".css");
       for (const file of Object.values(bundle)) {
-        if (file.type === "asset") file.originalFileNames.forEach(add);
-        else for (const [id, module] of Object.entries(file.modules)) if (module.renderedLength > 0 || isCss(id)) add(id);
+        if (file.type === "asset") { file.originalFileNames.forEach(add); continue; }
+        for (const [id, module] of Object.entries(file.modules)) {
+          if (!(module.renderedLength > 0 || isCss(id))) continue;
+          const copied = vendoredOf(id);
+          if (copied === "unlisted") problems.push(`${id} is code copied into a package from another project: credit it in VENDORED_LIBS`);
+          else if (copied) vendored.set(copied, id.split("?")[0]);
+          if (id.startsWith("\0") && !packageOf(id)) {
+            const virtual = id.slice(1);
+            if (virtual.startsWith("vite/")) helpers.add("vite");
+            else if (virtual === "commonjsHelpers.js") helpers.add("commonjs");
+            else if (!virtual.startsWith("virtual:")) problems.push(`virtual module ${virtual} ships, and nothing says whose code it is`);
+          }
+          add(id);
+        }
       }
       for (const id of this.getModuleIds()) {
         if (id.startsWith("\0") || !isCss(id) || packageOf(id)) continue;
         for (const name of cssImportedPackages(readFileSync(id.split("?")[0], "utf8"))) dirs.add(`node_modules/${name}`);
       }
-      const { notices, problems } = collectNotices(dirs, root);
+      const collected = collectNotices(dirs, root);
+      const extra = [...[...vendored].map(([lib, path]) => vendoredNotice(lib, path)),
+        ...(helpers.size ? [viteNotice(resolve(root, "node_modules/vite"), helpers.has("commonjs"))] : [])];
+      problems.push(...collected.problems, ...extra.flatMap(({ problem }) => problem ? [problem] : []));
       if (problems.length) this.error(["Third-party licence problems:", ...problems].join("\n"));
+      const notices = sortNotices([...collected.notices, ...extra.flatMap(({ notice }) => notice ? [notice] : [])]);
       this.emitFile({ type: "asset", fileName: THIRD_PARTY_NOTICES_PATH, source: renderNotices(notices) });
     },
   };
@@ -164,7 +208,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: env.VITE_BASE ?? "/",
     define: reconstructionRoutesDefine(env),
-    plugins: [react(), tailwindcss(), catalogAssets(), roadmap(), featureGuideText(), thirdPartyNotices(), {
+    plugins: [react(), tailwindcss(), catalogAssets(), roadmap(), featureGuideText(), creditsText(), thirdPartyNotices(), {
       name: "developer-catalog-entry",
       enforce: "post",
       generateBundle(_options, bundle) {

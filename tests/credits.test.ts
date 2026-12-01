@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CREDIT_SECTIONS, LIBRARY_PACKAGES, THIRD_PARTY_NOTICES_PATH } from "../src/data/credits";
+import { CREDIT_SECTIONS, LIBRARY_PACKAGES, NAME_GAME_FILE_TOOLS, THIRD_PARTY_NOTICES_PATH, creditSections, creditStrings,
+  creditsLintExempt } from "../src/data/credits";
 import { builderHashParams, creditsPath, modeOfPath } from "../src/lib/site-mode";
+import { lintPublicText, parseDenylist } from "../src/lib/public-text";
+import { VENDORED_LIBS } from "../scripts/lib/third-party-notices";
 
 // The Credits page (#/credits, 1 Dec 2026), following the owner's rule of 30 Nov 2026: everyone the site builds on gets
 // credit, and every open-source library that runs in it is named. These checks keep the list from falling behind.
@@ -20,6 +23,27 @@ test("every runtime dependency is credited in the libraries section", () => {
     const credit = Object.entries(LIBRARY_PACKAGES).find(([, packages]) => packages.includes(dependency))?.[0];
     assert.ok(credit, `package.json depends on ${dependency}, but no library credit lists it (src/data/credits.ts)`);
   }
+});
+
+test("code that three.js copies in from other projects is credited in the libraries section too", () => {
+  const credited = new Set(libraries?.credits.map(credit => credit.name));
+  for (const lib of VENDORED_LIBS) assert.ok(credited.has(lib.credit), `${lib.file}: no "${lib.credit}" library credit`);
+});
+
+// The page is public text. With the game-file tools named it may break only that one rule; without them it passes every
+// rule. CI sets PUBLIC_TEXT_DENYLIST, so the private denylist is checked there with no exemption.
+test("both forms of the page pass the public-text check, and only the named form names the game-file tools", () => {
+  const privateTerms = parseDenylist(process.env.PUBLIC_TEXT_DENYLIST);
+  const toolNames = /FModel|CUE4Parse|UEFormat|fmodel\.app/i;
+  for (const named of [false, true]) {
+    const sections = creditSections(named);
+    const problems = creditStrings(sections).flatMap(({ text, where }) => lintPublicText(text, where, privateTerms, creditsLintExempt(named)));
+    assert.deepEqual(problems, [], `named=${named}`);
+    assert.equal(toolNames.test(JSON.stringify(sections)), named, `named=${named}: tool names, links included`);
+  }
+
+  assert.deepEqual(CREDIT_SECTIONS, creditSections(NAME_GAME_FILE_TOOLS));
+  assert.deepEqual(creditsLintExempt(false), []);
 });
 
 test("every credit says what it is for, and links only over https", () => {

@@ -9,7 +9,8 @@
 // own local copy. A match against it is reported by number, never by the term itself, because build
 // logs are public.
 
-export interface PublicTextRule { re: RegExp; why: string }
+/** `id` names a rule a page may be exempted from (lintPublicText's `exempt`). */
+export interface PublicTextRule { re: RegExp; why: string; id?: string }
 
 export const PUBLIC_TEXT_RULES: readonly PublicTextRule[] = [
   { re: /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/i, why: "looks like a commit hash" },
@@ -18,7 +19,7 @@ export const PUBLIC_TEXT_RULES: readonly PublicTextRule[] = [
   { re: /\bPR\s*#?\d+|\bpull request\s*#?\d+|(?:^|[\s(])#\d+\b/i, why: "names a pull request or issue number" },
   { re: /\b(?:M|MI|MF|MPC|MSM|T|TA|SK|SKM|SM|ABP|AM|AS|BP|DA|DT|NS|PA|PHYS|CT)_[A-Za-z0-9]/, why: "looks like a game asset name" },
   { re: /\bcb\d+\[|\bUV[0-3]\b|\bOCM\b|ShadeAsCloth|HeadMaster|BaseColorOverlay|\bLOCAL_VF\b/, why: "names a shader internal; describe what a visitor sees" },
-  { re: /\bFModel\b|CUE4Parse|\busmap\b|IoStore|pakchunk|\bpaks?\b|\bAES\b|Oodle|\bdump(?:s|ed|ing)?\b|\bextract(?:s|ed|ing|ion|or)?\b|\brip(?:s|ped|ping)?\b|decompil|disassembl|compiled shader|reverse[- ]engineer/i, why: "describes how game data is read; keep that off the public page" },
+  { re: /\bFModel\b|CUE4Parse|\busmap\b|IoStore|pakchunk|\bpaks?\b|\bAES\b|Oodle|\bdump(?:s|ed|ing)?\b|\bextract(?:s|ed|ing|ion|or)?\b|\brip(?:s|ped|ping)?\b|decompil|disassembl|compiled shader|reverse[- ]engineer/i, why: "describes how game data is read; keep that off the public page", id: "game-data" },
   { re: /\binject(?:s|ed|ing|ion|or)?\b|anti-?cheat|live game read/i, why: "mentions touching the running game" },
   { re: /\bCloudflare\b|workers\.dev|pages\.dev|GitHub Pages|\bKV\b|rate[- ]limit|\bbans?\b|\bbanned\b|lockdown|asset protection|private repo|repository access|\badmin\b|analytics|dashboard|\b3D export\b|\bexport 3D\b|source zip|dev catalog|dev mode/i, why: "names internal work (hosting, asset protection, admin or developer-only tools), which stays off the public roadmap" },
   { re: /\bclaude\b|\bcodex\b|\bfable\b|\bagents?\b|\bsub-?agents?\b|\bsessions?\b|worktree/i, why: "names the tooling behind the project" },
@@ -35,10 +36,14 @@ function normaliseWords(text: string): string {
   return text.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-/** Problems with one piece of public text; `where` prefixes each message. */
-export function lintPublicText(text: string, where: string, privateTerms: readonly string[] = []): string[] {
+/** Problems with one piece of public text; `where` prefixes each message. `exempt` lists rule ids this text may break
+ *  (the Credits page may name the tools that read the game's files, once the owner has chosen to). The private denylist
+ *  has no exemption. */
+export function lintPublicText(text: string, where: string, privateTerms: readonly string[] = [],
+  exempt: readonly string[] = []): string[] {
   const problems: string[] = [];
   for (const rule of PUBLIC_TEXT_RULES) {
+    if (rule.id && exempt.includes(rule.id)) continue;
     const match = text.match(rule.re);
     if (match) problems.push(`${where}: public text ${rule.why} ("${match[0].trim()}")`);
   }
