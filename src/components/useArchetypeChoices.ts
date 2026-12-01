@@ -1,5 +1,5 @@
 // The archetypes the picker offers (lib/archetype.ts): Medium always; another class only when this visitor's access allows
-// it (Light by default since 28 Nov 2026, Heavy in the preview) AND the index the site loads carries that class's body
+// it (Light by default since 28 Nov 2026, Heavy since 30 Nov 2026) AND the index the site loads carries that class's body
 // (rig/Archetype.ts indexClass). An index from before archetypes, or one that fails to load, offers Medium only, so the
 // picker never offers a body the viewer cannot build.
 import { useEffect, useState } from "react";
