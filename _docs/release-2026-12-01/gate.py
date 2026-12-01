@@ -26,6 +26,16 @@ LISTS = [  # (name, path, sha256 prefix, kind)
 EXPECTED_ROWS = 754
 # Rewritten in place by every apply (the active index). Its expected sha after the Heavy kit: 3d495267...
 NAMED_REWRITES = {"models/reconstructed-assemblies-v1/assets.json": "3d4952676d27c5d9"}
+# Files that leave the plan because an apply re-pointed the index away from them (as v20's 9 re-pointed S12 files).
+# The tiger apply (29 Nov, tiger-patch-on-d99554ca.json "materials") moved both tiger TeamLTM materials from the S12
+# C1/C2 folders to reconstructed-tiger-teamcolour-v1. Checked 1 Dec: 0 references in the active index 3d495267 or in
+# src at 49782a9; the files stay on disk, and the v20 hosts keep serving them to any old cached index.
+NAMED_REMOVALS = {
+    "models/reconstructed-s12-c1-v1/materials/mi-streetwear-hoodie-tiger-teamltm.json": "tiger re-point",
+    "models/reconstructed-s12-c1-v1/materials/mi-streetwear-hoodie-tiger-teamltm.glsl": "tiger re-point",
+    "models/reconstructed-s12-c2-v1/materials/mi-starterset-pants-tiger-teamltm.json": "tiger re-point",
+    "models/reconstructed-s12-c2-v1/materials/mi-starterset-pants-tiger-teamltm.glsl": "tiger re-point",
+}
 
 
 def read_lists():
@@ -67,8 +77,11 @@ def gate(rows, plan_path, diff_path):
         problems.append(f"unexplained {'added' if p in diff['added'] else 'changed'}: {p}")
     for p in sorted(expected - touched):
         problems.append(f"listed but not in the diff: {p}")
-    for p in diff.get("removed", []):
+    removed = set(diff["removed"])
+    for p in sorted(removed - set(NAMED_REMOVALS)):
         problems.append(f"removed: {p}")
+    for p in sorted(set(NAMED_REMOVALS) - removed):
+        problems.append(f"named removal not in the diff: {p}")
     for p, (name, sha) in sorted(rows.items()):
         node = plan["nodes"].get(p)
         if node and sha and node["sha256"] != sha:
@@ -78,7 +91,8 @@ def gate(rows, plan_path, diff_path):
         if not node or not node["sha256"].startswith(want):
             problems.append(f"named rewrite {p}: plan {node and node['sha256'][:16]}, expected {want}")
     print(f"plan {plan.get('version')}: added {len(diff['added'])}, changed {len(diff['changed'])}, "
-          f"removed {len(diff.get('removed', []))}; expected {len(expected)} ({len(rows)} listed + {len(NAMED_REWRITES)} named)")
+          f"removed {len(diff['removed'])}; expected {len(expected)} ({len(rows)} listed + {len(NAMED_REWRITES)} named) "
+          f"and {len(NAMED_REMOVALS)} named removals")
     if problems:
         print("GATE FAIL")
         for line in problems:

@@ -14,8 +14,8 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    id: "2026-12-01-heavy-contestants",
-    date: "2026-12-01",
+    id: "2026-12-02-heavy-contestants",
+    date: "2026-12-02",
     title: "Heavy contestants",
     notes: [
       "Pick Heavy under Class to dress the game's biggest contestant. Each garment takes the shape the game made for Heavy, not a stretched Medium one, while the head and hair scale with the body, as they do in the game.",
