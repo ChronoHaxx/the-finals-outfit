@@ -48,9 +48,26 @@ const ALL_CAMERAS = { front: "0,1.25,1.9,0,1.25,0", side: "1.9,1.25,0,0,1.25,0",
   // The right foot's outer side (C0b review, 25 Nov 2026): sneaker prints sit on both outer sides.
   feetright: "1.3,0.45,0,0,0.2,0",
   // Close on the right shoe's outer side, a little from the front and above, like the feet icons.
-  shoeright: "-0.86,0.35,0.25,-0.11,0.1,0.05" };
+  shoeright: "-0.86,0.35,0.25,-0.11,0.1,0.05",
+  // Hand close-ups (S12 tier 2 C3, 1 Dec 2026). r = the character's right hand (mesh −x; the character faces +z).
+  // The still pose (anim=0) is not the bind pose: the arms sweep down and back, and triangulating the front and side
+  // shots puts each hand near (±0.47, 0.99, −0.30) and the wrist near (±0.45, 1.05, −0.27), with the palm facing in
+  // and back. Each camera aims at (±0.45, 1.05, −0.26) from 1.0 m (a 0.5 × 0.68 m view at fov 28, so a 10 cm error
+  // stays in frame): front from the front; out from the outer side (the back of the hand); in from behind on the
+  // inner side, below the shoulder line (the palm).
+  handrfront: "-0.45,1.15,0.74,-0.45,1.05,-0.26", handrout: "-1.43,1.15,-0.46,-0.45,1.05,-0.26", handrin: "0.15,1.15,-1.06,-0.45,1.05,-0.26",
+  handlfront: "0.45,1.15,0.74,0.45,1.05,-0.26", handlout: "1.43,1.15,-0.46,0.45,1.05,-0.26", handlin: "-0.15,1.15,-1.06,0.45,1.05,-0.26",
+  // Head close-ups (re-convert Mohawk check, 1 Dec 2026): about 0.95 m from the head (a 0.47 m view, y 1.52 to 2.0:
+  // the chin is near 1.6 and Mohawk spikes reach about 1.96 in the still shots), front, and a three-quarter view
+  // from the character's right front like the hair icons (T_UI_Hairs_*).
+  head: "0,1.78,0.95,0,1.76,0", head34r: "-0.55,1.82,0.75,0,1.76,0" };
+// --camera-scale s (S12 tier 2 C3, 1 Dec 2026): multiply every camera's position and target by s. The Light and Heavy
+// archetypes scale the whole character about the origin (skeletonScale 0.85 / 1.15), so the close cameras need it.
+const CAMERA_SCALE = Number(option("--camera-scale") ?? 1);
+if (!(CAMERA_SCALE > 0)) throw new Error("--camera-scale must be a positive number");
 const CAMERAS = Object.fromEntries(Object.entries(ALL_CAMERAS)
-  .filter(([name]) => (option("--cameras") ?? "front,side,full").split(",").includes(name)));
+  .filter(([name]) => (option("--cameras") ?? "front,side,full").split(",").includes(name))
+  .map(([name, cam]) => [name, CAMERA_SCALE === 1 ? cam : cam.split(",").map(v => +(Number(v) * CAMERA_SCALE).toFixed(4)).join(",")]));
 // --query "anim=outfit-idle&animTime=6&sway=0": extra viewer switches for every shot. Main plays the outfit idle by
 // default but holds still in automated browsers; ?anim=<clip>&animTime=<s> holds a clip paused at that time, so two
 // servers capture the same frame (AnimationControls.tsx).
