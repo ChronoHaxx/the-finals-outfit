@@ -1,0 +1,43 @@
+{
+ "policy": "archetypes-light-bulk-run-v1",
+ "usmap": "E:\\Coding\\the-finals-outfit\\_docs\\goal-100-2026-10-11\\w177-panning-contract\\usmap-patch-2026-11-23\\mapping\\5.7.4-1432394+discovery_12.03.x-Discovery-w177patch-v1.usmap",
+ "usmapSha256": "f36b7c4f27182664ee0ff6dd175d1ed854f3e00b4184607c8599d319502c0c3c",
+ "probeSha256": "57948870eeff4244002c244598a91860d62781e24356e39210f325b96ed87948",
+ "batches": {
+  "b01": {
+   "requests": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\archetypes\\heavy-fresh-plan-v1\\requests\\b01.json",
+   "requestsSha256": "a1afec7fa9021db52cb1c630e6e5d9311b7974d54fa6d6c194b3832d44c7155e",
+   "requested": 21,
+   "probeExit": 0,
+   "notInGame": {},
+   "missing": [],
+   "mappingSha256": "f36b7c4f27182664ee0ff6dd175d1ed854f3e00b4184607c8599d319502c0c3c",
+   "parserVersion": "1.2.2.0",
+   "containersNewest": "2026-11-17T14:41:44.0875193Z",
+   "guard": {
+    "exitCode": 0,
+    "folders": 1,
+    "output": "{\n \"materialsChecked\": 0,\n \"refused\": []\n}\n"
+   },
+   "glb": {
+    "exit": 0,
+    "jobs": 21,
+    "failed": []
+   }
+  }
+ },
+ "control": {
+  "ok": true,
+  "probeExit": 0,
+  "checked": 24,
+  "differ": [],
+  "guard": {
+   "exitCode": 0,
+   "folders": 1,
+   "output": "{\n \"materialsChecked\": 0,\n \"refused\": []\n}\n"
+  },
+  "mappingSha256": "f36b7c4f27182664ee0ff6dd175d1ed854f3e00b4184607c8599d319502c0c3c",
+  "parserVersion": "1.2.2.0",
+  "containersNewest": "2026-11-17T14:41:44.0875193Z"
+ }
+}
