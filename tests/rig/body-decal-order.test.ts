@@ -28,7 +28,7 @@ const TEXELS: Record<string, { rgb: number[]; a: number }> = {
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 
-async function render(slots: [string, RigDecalLayer][]) {
+async function compose(slots: [string, RigDecalLayer][]) {
   const decals = new BodyDecalManager(loader, 'models/decals/_shared/nailmask.webp');
   const material = new THREE.MeshStandardMaterial();
   material.map = new THREE.Texture();
@@ -42,7 +42,11 @@ async function render(slots: [string, RigDecalLayer][]) {
   material.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
   const fragment = shader.fragmentShader;
   const start = fragment.indexOf('#include <map_fragment>') + '#include <map_fragment>'.length;
-  const glsl = fragment.slice(start, start + fragment.slice(start).indexOf('#include <'));
+  return { shader, glsl: fragment.slice(start, start + fragment.slice(start).indexOf('#include <')) };
+}
+
+async function render(slots: [string, RigDecalLayer][]) {
+  const { shader, glsl } = await compose(slots);
   const js = glsl
     .replace(/\b(?:vec2|vec3|vec4|float)\s+(\w+)\s*=/g, 'var $1 =')
     .replace(/\.rgb\b/g, '.c')
@@ -84,9 +88,33 @@ test('a single layer emits exactly multiply then blend', async () => {
   rgb.forEach((v, k) => assert.ok(Math.abs(v - mix(BASE[k] * clamp(p.rgb[k] + 1 - p.a, 0, 1), p.rgb[k], p.a)) < 1e-9));
 });
 
-test('orderLayers puts tattoo blends first and face shadows last, keeping equip order within each group', () => {
-  const layer = (name: string, branch: 'tattoo' | 'paint', shadow = false) => ({ name, branch, faceShadowRoughness: shadow ? 0.75 : null });
-  const order = orderLayers([layer('shadow', 'paint', true), layer('paint1', 'paint'), layer('tattoo1', 'tattoo'),
-    layer('paint2', 'paint'), layer('tattoo2', 'tattoo')]).map((l) => l.name);
-  assert.deepEqual(order, ['tattoo1', 'tattoo2', 'paint1', 'paint2', 'shadow']);
+test('orderLayers: tattoo blends, then paint, then nail polish, then face shadows, keeping equip order within each', () => {
+  const layer = (name: string, branch: 'tattoo' | 'paint', target: 'body' | 'head' | 'nails' = 'body', shadow = false) =>
+    ({ name, target, branch, faceShadowRoughness: shadow ? 0.75 : null });
+  const order = orderLayers([layer('nails', 'paint', 'nails'), layer('shadow', 'paint', 'head', true), layer('paint1', 'paint'),
+    layer('tattoo1', 'tattoo'), layer('paint2', 'paint'), layer('tattoo2', 'tattoo')]).map((l) => l.name);
+  assert.deepEqual(order, ['tattoo1', 'tattoo2', 'paint1', 'paint2', 'nails', 'shadow']);
+});
+
+// Review of #152 (1 Dec 2026): the game draws nail polish as the body's own Nails material section, which no paint or
+// tattoo rule reaches, so the polish shows over any paint and does not take on the paint's shade.
+const nails: RigDecalLayer = { target: 'nails', tint: '#c03040' };
+
+test('nail polish composites the same whichever was equipped first, after the paint, from the unpainted skin', async () => {
+  const paintFirst = await compose([['bodyPaint', paint], ['tattoo', tattoo], ['nailPolish', nails]]);
+  const nailsFirst = await compose([['nailPolish', nails], ['tattoo', tattoo], ['bodyPaint', paint]]);
+  assert.equal(nailsFirst.glsl, paintFirst.glsl, 'one program for either equip order');
+  const glsl = paintFirst.glsl;
+  const base = glsl.indexOf('vec3 decalNailBase = diffuseColor.rgb;');
+  assert.ok(base >= 0 && base < glsl.indexOf('diffuseColor.rgb *='), 'the base is taken before any paint multiply');
+  assert.match(glsl, /float bl = clamp\( dot\( decalNailBase,/);
+  const nailMix = glsl.indexOf('diffuseColor.rgb = mix( diffuseColor.rgb, rec, a );');
+  const paintMix = glsl.lastIndexOf('diffuseColor.rgb = mix( diffuseColor.rgb, decalBlendC');
+  assert.ok(paintMix >= 0 && nailMix > paintMix, 'the polish blends after every paint and tattoo');
+});
+
+test('a lone nail polish keeps its earlier statements', async () => {
+  const { glsl } = await compose([['nailPolish', nails]]);
+  assert.ok(!glsl.includes('decalNailBase'));
+  assert.match(glsl, /float bl = clamp\( dot\( diffuseColor\.rgb,/);
 });

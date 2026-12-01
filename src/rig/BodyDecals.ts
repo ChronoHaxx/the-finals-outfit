@@ -145,11 +145,15 @@ export function faceShadowApplies(mat: THREE.Material): boolean {
 
 /** The blend order on one target material. Tattoo-branch layers blend before every other layer (the compiled M_Skin and
  *  M_Face lerp the tattoo at asm:224-226 / 228-231, then the body paint at asm:227-230 / 234-235), and the face shadow
- *  follows the paint branch in the compiled face (asm:236-239). Each group keeps its equip order. */
-export function orderLayers<T extends { branch: "tattoo" | "paint"; faceShadowRoughness: number | null }>(layers: T[]): T[] {
-  const shadow = (l: T) => l.faceShadowRoughness !== null;
-  return [...layers.filter((l) => !shadow(l) && l.branch === "tattoo"),
-    ...layers.filter((l) => !shadow(l) && l.branch !== "tattoo"), ...layers.filter(shadow)];
+ *  follows the paint branch in the compiled face (asm:236-239). Nail polish blends after both branches: the game draws
+ *  it as the body's own Nails material section (MaterialOverrides key "Nails" on all 132 nail items), which no paint
+ *  or tattoo rule names (their ActivatesMaterialParameters reach BaseBody only), so no paint ever covers it. Each group
+ *  keeps its equip order. */
+export function orderLayers<T extends { target: DecalTarget; branch: "tattoo" | "paint"; faceShadowRoughness: number | null }>(
+  layers: T[],
+): T[] {
+  const rank = (l: T) => l.faceShadowRoughness !== null ? 3 : l.target === "nails" ? 2 : l.branch === "tattoo" ? 0 : 1;
+  return [0, 1, 2, 3].flatMap((r) => layers.filter((l) => rank(l) === r));
 }
 
 export class BodyDecalManager {
@@ -527,6 +531,9 @@ export class BodyDecalManager {
       let glow = "";
       let blends = "";
       const deferBlends = resolved.length > 1;
+      // A nail tint recolours the skin as it was before any paint or tattoo on this material (see orderLayers: in the
+      // game the nails are their own material section, which no paint reaches). A lone layer sees that base anyway.
+      const nailBase = deferBlends && resolved.some((l) => l.target === "nails");
       // Body paints are authored against the body's SECOND UV set: UV0 overlaps the left and right
       // halves on one mirrored layout (which is why the base skin texture can be half the size),
       // while UV1 unwraps them separately so a paint can differ per side. three only declares a UV1
@@ -575,6 +582,7 @@ export class BodyDecalManager {
           if (all(greaterThanEqual(coverageUv, vec2(0.0))) && all(lessThan(coverageUv, vec2(1.0))) &&
               ((vBodyBindX < 0.04 && bodyHide.r > 0.5) || (vBodyBindX > -0.04 && bodyHide.g > 0.5))) discard;\n`;
       }
+      if (nailBase) body += "  vec3 decalNailBase = diffuseColor.rgb;\n";
       resolved.forEach((l, i) => {
         if (l.colorTex) {
           shader.uniforms[`uDecalC${i}`] = { value: l.colorTex };
@@ -645,7 +653,8 @@ export class BodyDecalManager {
           block += `    float a = 1.0;\n`;
           if (l.maskTex) block += `    a = texture2D( uDecalM${i}, duv ).r;\n`;
           if (gate) block += `    a *= ins;\n`;
-          block += `    float bl = clamp( dot( diffuseColor.rgb, vec3(0.299,0.587,0.114) ), 0.0, 1.0 );\n`;
+          const lit = nailBase && l.target === "nails" ? "decalNailBase" : "diffuseColor.rgb";
+          block += `    float bl = clamp( dot( ${lit}, vec3(0.299,0.587,0.114) ), 0.0, 1.0 );\n`;
           // No mask (eye color): gate to the darker iris so the bright sclera stays white.
           if (!l.maskTex) block += `    a *= 1.0 - smoothstep( 0.45, 0.75, bl );\n`;
           block += `    vec3 t = uDecalT${i};\n`;
