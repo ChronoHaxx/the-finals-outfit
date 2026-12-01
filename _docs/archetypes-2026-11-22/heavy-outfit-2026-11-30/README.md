@@ -4,6 +4,16 @@
 public with a shirtless, barefoot starting outfit, and 32 of 352 presets whole (Light has 63). This is the CPU part:
 ranking, dry runs and a builder fix. **Local only:** nothing is applied, merged, released or deployed.
 
+## Status (1 Dec, 04:45 UTC)
+
+- **The user chose A on the Steward Board** (`d-finals-heavy-more`, tapped 04:37:37 UTC, relayed by the steward):
+  "A: all 15 (54 presets)". So S3 and S4 join S1 and S2, and the kit carries all 19 rows (54 whole Heavy presets).
+- **That tap is not** a go for the builder PRs (#145, #147, with #142), for the credits page (#150), or for Heavy on the
+  public site (#144). Each still needs the user's typed yes in chat.
+- **The kit waits on #145 and #147.** Once they merge, it's built with main's builder, `--classes heavy`, with the expected
+  hashes, and goes to 602 with the coordinator on copy. Then it needs a GPU slot from the steward.
+- **The 3 fresh rows** (ski pants, chain necklace, tech console) are not in this choice: they get shots in the next slot.
+
 ## Status (1 Dec, 03:30 UTC)
 
 - **The GPU slot ran** 1 Dec 02:34–02:59 UTC, on the steward's go, with status ok, on active `03822381`.
