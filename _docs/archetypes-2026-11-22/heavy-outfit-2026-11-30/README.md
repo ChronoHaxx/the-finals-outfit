@@ -17,6 +17,9 @@ ranking, dry runs and a builder fix. **Local only:** nothing is applied, merged,
   - assets `3d495267…` and publish list `efa92b05…`, both equal to the reviewed final build;
   - every other file is the same except report.json, whose only change is `/` instead of `\` in 3 mask paths;
   - compare-apply-delta ok: +136/0/0, 19 meshes;
+  - leaf diff against the active index ([kit/leaf-diff-03822381.tsv](kit/leaf-diff-03822381.tsv)): 112 leaves under the
+    19 meshes, and 24 under itemBodyMasks for 11 skin DAs (12 DA-and-mesh pairs: the RedPanda sneakers DA carries both
+    `Sneakers_H` and `Socks_Quarter_H`). The coordinator's own diff matches path for path and value for value;
   - publish list: 20 files (19 GLBs and the T-shirt's Heavy mask), 10.83 MB, every sha checked, none already live.
   - Sent to 602 with the coordinator on copy. The apply takes a GPU place from the steward.
 - **The 3 fresh rows** (ski pants, chain necklace, tech console) are not in this choice: they get shots in the next slot.
