@@ -51,13 +51,15 @@ function otherOpen() {
   for (const f of fs.readdirSync(SLOT)) {
     if (!f.endsWith(".started") || f === `${JOB}.started`) continue;
     const j = f.slice(0, -8), s = mtime(f), d = mtime(`${j}.done`);
-    if (s === null || (d !== null && d > s) || Date.now() - s > STALE_MS) continue;
+    if (s === null || (d !== null && d > s)) continue;
+    if (Date.now() - s > STALE_MS) continue;          // crashed (a future-dated pause.started is never stale)
     open.push(j);
   }
   return open;
 }
+// The steward's pause (slot\pause-all.ps1, 1 Dec) writes slot\pause.started dated 7 days ahead: an open .started that
+// otherOpen() already treats as busy. (A PAUSE* filename rule matched pause-all.ps1 itself, so it was removed.)
 function paused() {
-  if (fs.readdirSync(SLOT).some(f => /^pause/i.test(f))) return true;
   let cmd = PAUSE_CHECK;
   try { cmd = fs.readFileSync(PAUSE_FILE, "utf8").trim() || cmd; } catch {}
   if (!cmd) return false;
