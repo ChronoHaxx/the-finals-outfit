@@ -225,12 +225,12 @@ const DecalLayerSchema = z.object({
   surfacePath: z.string().regex(/^[\w./-]+\.png$/, {
     message: "surfacePath must be a base-relative .png path",
   }).optional(),
-  // Source BodySurfaceOverride: the traced B/A surface weight a*BodySurfaceOverride (M_Skin asm:401-423;
-  // M_Face asm:405-406, 473-474), so any value in [0,1] follows the same mix (w55-paint-normals).
-  surfaceOverride: z.number().min(0).max(1).optional(),
-  // Source BodyNormalOverride: the traced flatten weight of the pack RG paint normal (reoriented normal
-  // map; M_Skin asm:153-177 / M_Face asm:151-175, w55-paint-normals). Only a sourceBodyPaint layer that
-  // carries a surfacePath composites it — see RigDecalLayer.normalOverride.
+  // Source BodySurfaceOverride: the traced B/A surface weight a*BodySurfaceOverride (M_Skin asm:401-423;
+  // M_Face asm:405-406, 473-474), so any value in [0,1] follows the same mix (w55-paint-normals).
+  surfaceOverride: z.number().min(0).max(1).optional(),
+  // Source BodyNormalOverride: the traced flatten weight of the pack RG paint normal (reoriented normal
+  // map; M_Skin asm:153-177 / M_Face asm:151-175, w55-paint-normals). Only a sourceBodyPaint layer that
+  // carries a surfacePath composites it — see RigDecalLayer.normalOverride.
   normalOverride: z.number().min(0).max(1).optional(),
   uv: z.union([z.literal(0), z.literal(1)]).optional(), // body UV channel (default 0)
   // Per-axis scale on the selected UV set: for a body paint, BodyPaintTiles as 1/tiles on X and 1
@@ -250,6 +250,10 @@ const DecalLayerSchema = z.object({
   // Source BodyColorMultiplyNonMasked as the multiply before that blend: "masked" for 0,
   // "nonMasked" for 1. Absent keeps the earlier mix-only composite — see RigDecalLayer.colorMultiply.
   colorMultiply: z.enum(["masked", "nonMasked"]).optional(),
+  // The compiled branch of a body/head paint layer: "tattoo" when its MI binds TattooColor
+  // (scripts/shader-probe/annotate-paint-branches.py); absent is the body-paint branch. The compiled skin and face lerp
+  // the tattoo before the body paint, whatever the equip order — see RigDecalLayer.branch.
+  branch: z.literal("tattoo").optional(),
   // M_Face FaceShadowMask (asm:236-239, 475-476) on a head layer: the colour layer mixes the base toward
   // FaceShadowColor and roughness toward this value, by the same coverage, after every paint layer —
   // see RigDecalLayer.faceShadowRoughness.

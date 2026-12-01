@@ -70,6 +70,12 @@ export interface RigDecalLayer {
   // Absent keeps the mix-only composite accepted for the earlier source paints and every legacy
   // overlay. Honoured only on a sourceBodyPaint layer with a colour texture, which define G and C.
   colorMultiply?: "masked" | "nonMasked";
+  // The compiled branch of this layer (Texturer cross-check finding 2, 1 Dec 2026). The compiled M_Skin (asm:196-230)
+  // and M_Face (asm:193-235) apply every colour multiply first, then lerp toward the tattoo, then toward the body paint
+  // last, so the paint covers the tattoo whatever order they were equipped in. "tattoo" marks a layer whose MI binds
+  // TattooColor; absent is the body-paint branch. The composite emits all multiplies, then the blends with tattoo
+  // layers ahead of the rest (layersFor).
+  branch?: "tattoo";
   // Optional packed surface data for a source body paint, linear RGBA: B = roughness, A = metalness,
   // RG = normals. B/A compose with the traced surface weight below; RG are the paint's tangent-space
   // normal, composited by the reoriented-normal-map path when the layer opts in (normalOverride).
@@ -116,6 +122,7 @@ interface ResolvedLayer {
   uvOffsetX: number; // 0 unless a source layout honours it
   colorOverride: number | null;
   colorMultiply: "masked" | "nonMasked" | null;
+  branch: "tattoo" | "paint";
   tint: THREE.Color | null;
   emissive: boolean;
   faceShadowRoughness: number | null;
@@ -134,6 +141,15 @@ export const FACE_SHADOW_ROOTS: ReadonlySet<string> = new Set(["M_Face", "M_Face
 export function faceShadowApplies(mat: THREE.Material): boolean {
   const root = mat.userData.sourceRoot;
   return typeof root !== "string" || FACE_SHADOW_ROOTS.has(root);
+}
+
+/** The blend order on one target material. Tattoo-branch layers blend before every other layer (the compiled M_Skin and
+ *  M_Face lerp the tattoo at asm:224-226 / 228-231, then the body paint at asm:227-230 / 234-235), and the face shadow
+ *  follows the paint branch in the compiled face (asm:236-239). Each group keeps its equip order. */
+export function orderLayers<T extends { branch: "tattoo" | "paint"; faceShadowRoughness: number | null }>(layers: T[]): T[] {
+  const shadow = (l: T) => l.faceShadowRoughness !== null;
+  return [...layers.filter((l) => !shadow(l) && l.branch === "tattoo"),
+    ...layers.filter((l) => !shadow(l) && l.branch !== "tattoo"), ...layers.filter(shadow)];
 }
 
 export class BodyDecalManager {
@@ -312,6 +328,7 @@ export class BodyDecalManager {
         uvOffsetX: sourceLayout ? l.uvOffsetX ?? 0 : 0,
         colorOverride: l.colorOverride ?? null,
         colorMultiply: sourceLayout && colorTex ? l.colorMultiply ?? null : null,
+        branch: l.branch === "tattoo" ? "tattoo" : "paint",
         tint: l.tint ? new THREE.Color(l.tint) : null,
         emissive: !!l.emissive,
         // Only a plain head colour layer (no source paint layout) can be a face-shadow layer.
@@ -436,8 +453,7 @@ export class BodyDecalManager {
         if (target === "body" ? l.target === "body" || l.target === "nails" : l.target === target)
           out.push(l);
       }
-    // The face shadow follows the paint branch in the compiled face, whichever slot was equipped last.
-    return [...out.filter((l) => l.faceShadowRoughness === null), ...out.filter((l) => l.faceShadowRoughness !== null)];
+    return orderLayers(out);
   }
 
   private rebuildTarget(name: DecalTarget): void {
@@ -491,6 +507,7 @@ export class BodyDecalManager {
             `${l.uvOffsetX ? `x${l.uvOffsetX}` : ""}` +
             `${l.colorOverride === null ? "" : `o${l.colorOverride}`}` +
             `${l.colorMultiply ? `*${l.colorMultiply === "nonMasked" ? "n" : "m"}` : ""}` +
+            `${l.branch === "tattoo" ? "T" : ""}` +
             `${l.faceShadowRoughness === null ? "" : `f${l.faceShadowRoughness}`}` +
             // The traced B/A weight (a fractional value is a different program from 1) and the RG
             // paint-normal weight both emit GLSL, so they belong to the program identity too.
@@ -508,6 +525,8 @@ export class BodyDecalManager {
       let decl = "";
       let body = "";
       let glow = "";
+      let blends = "";
+      const deferBlends = resolved.length > 1;
       // Body paints are authored against the body's SECOND UV set: UV0 overlaps the left and right
       // halves on one mirrored layout (which is why the base skin texture can be half the size),
       // while UV1 unwraps them separately so a paint can differ per side. three only declares a UV1
@@ -580,34 +599,40 @@ export class BodyDecalManager {
         // in the shader, hence a statement-level local rather than a value scoped to this block.
         if (l.surfaceTex && l.colorTex) body += `  float decalSurfCoverage${i} = 0.0;\n`;
         if (l.faceShadowRoughness !== null) body += `  float decalShadowCoverage${i} = 0.0;\n`;
-        body += "  {\n";
-        body += `    vec2 duv = ${uv};\n`;
-        if (gate) body += `    float ins = ${gate};\n`;
+        // With more than one layer, a colour layer's blend runs after every layer's multiply (see `blends` below), so its
+        // colour and final weight outlive this block. A lone layer keeps its exact earlier statements.
+        if (l.colorTex && deferBlends) body += `  vec3 decalBlendC${i} = vec3( 0.0 );\n  float decalBlendA${i} = 0.0;\n`;
+        let block = "  {\n";
+        block += `    vec2 duv = ${uv};\n`;
+        if (gate) block += `    float ins = ${gate};\n`;
         if (l.colorTex) {
           // Absolute overlay: the ink/color texture's own alpha is the coverage.
-          body += `    vec4 dc = texture2D( uDecalC${i}, duv );\n`;
-          body += `    float a = dc.a;\n`;
-          if (gate) body += `    a *= ins;\n`;
+          block += `    vec4 dc = texture2D( uDecalC${i}, duv );\n`;
+          block += `    float a = dc.a;\n`;
+          if (gate) block += `    a *= ins;\n`;
           // Surface weight is exactly gate × colour alpha: taken before the colour override weight
           // and the neutral-mask decode below, both of which belong to the colour path only. The
           // packed texture's own alpha is its metalness value, never a coverage weight.
-          if (l.surfaceTex) body += `    decalSurfCoverage${i} = dc.a${gate ? " * ins" : ""};\n`;
-          if (l.faceShadowRoughness !== null) body += `    decalShadowCoverage${i} = a;\n`;
+          if (l.surfaceTex) block += `    decalSurfCoverage${i} = dc.a${gate ? " * ins" : ""};\n`;
+          if (l.faceShadowRoughness !== null) block += `    decalShadowCoverage${i} = a;\n`;
           // The source multiply (see colorMultiply) precedes the override blend and is weighted by
           // gate × alpha alone, so it too is emitted before the override and the mask decode.
-          if (l.colorMultiply === "masked") body += `    diffuseColor.rgb *= clamp( dc.rgb + ( 1.0 - a ), 0.0, 1.0 );\n`;
+          if (l.colorMultiply === "masked") block += `    diffuseColor.rgb *= clamp( dc.rgb + ( 1.0 - a ), 0.0, 1.0 );\n`;
           else if (l.colorMultiply === "nonMasked")
-            body += `    diffuseColor.rgb *= clamp( dc.rgb + ( 1.0 - clamp( a + ins, 0.0, 1.0 ) ), 0.0, 1.0 );\n`;
+            block += `    diffuseColor.rgb *= clamp( dc.rgb + ( 1.0 - clamp( a + ins, 0.0, 1.0 ) ), 0.0, 1.0 );\n`;
           // BodyColorOverride weights the blend toward the paint colour (asm:232-235). The converters
           // accept only 0 or 1; at 0 a colorMultiply layer's multiply is its whole colour change.
-          if (l.colorOverride !== null) body += `    a *= ${l.colorOverride.toFixed(6)};\n`;
+          if (l.colorOverride !== null) block += `    a *= ${l.colorOverride.toFixed(6)};\n`;
           // The game's `_M` masks come in TWO encodings: true coverage (black outside / white
           // inside) and NEUTRAL-CENTERED modifiers (~128 = x1.0, the UE convention — every head
           // makeup mask hovers at mean ~123). Reading a neutral mask as raw coverage halved the
           // makeup's opacity and it clipped away on the overexposed head. clamp(r*2) decodes
           // both: neutral -> ~1, coverage black -> 0 / white -> 1.
-          if (l.maskTex) body += `    a *= clamp( texture2D( uDecalM${i}, duv ).r * 2.0, 0.0, 1.0 );\n`;
-          body += `    diffuseColor.rgb = mix( diffuseColor.rgb, dc.rgb, a );\n`;
+          if (l.maskTex) block += `    a *= clamp( texture2D( uDecalM${i}, duv ).r * 2.0, 0.0, 1.0 );\n`;
+          if (deferBlends) {
+            block += `    decalBlendC${i} = dc.rgb;\n    decalBlendA${i} = a;\n`;
+            blends += `  diffuseColor.rgb = mix( diffuseColor.rgb, decalBlendC${i}, decalBlendA${i} );\n`;
+          } else block += `    diffuseColor.rgb = mix( diffuseColor.rgb, dc.rgb, a );\n`;
           if (l.emissive) {
             // glow colour layers (emissive eyeballs): the BRIGHT regions emit (the glowing
             // iris/pupil), the dark sclera stays dark — luminance-gated radiance.
@@ -617,24 +642,30 @@ export class BodyDecalManager {
           }
         } else if (l.tint) {
           // Luminance-preserving recolor: keep base skin shading, change hue (nails/paint/eyes).
-          body += `    float a = 1.0;\n`;
-          if (l.maskTex) body += `    a = texture2D( uDecalM${i}, duv ).r;\n`;
-          if (gate) body += `    a *= ins;\n`;
-          body += `    float bl = clamp( dot( diffuseColor.rgb, vec3(0.299,0.587,0.114) ), 0.0, 1.0 );\n`;
+          block += `    float a = 1.0;\n`;
+          if (l.maskTex) block += `    a = texture2D( uDecalM${i}, duv ).r;\n`;
+          if (gate) block += `    a *= ins;\n`;
+          block += `    float bl = clamp( dot( diffuseColor.rgb, vec3(0.299,0.587,0.114) ), 0.0, 1.0 );\n`;
           // No mask (eye color): gate to the darker iris so the bright sclera stays white.
-          if (!l.maskTex) body += `    a *= 1.0 - smoothstep( 0.45, 0.75, bl );\n`;
-          body += `    vec3 t = uDecalT${i};\n`;
-          body += `    float tl = max( dot( t, vec3(0.299,0.587,0.114) ), 0.04 );\n`;
-          body += `    vec3 rec = clamp( t * ( bl / tl ), 0.0, 1.0 );\n`;
-          body += `    diffuseColor.rgb = mix( diffuseColor.rgb, rec, a );\n`;
+          if (!l.maskTex) block += `    a *= 1.0 - smoothstep( 0.45, 0.75, bl );\n`;
+          block += `    vec3 t = uDecalT${i};\n`;
+          block += `    float tl = max( dot( t, vec3(0.299,0.587,0.114) ), 0.04 );\n`;
+          block += `    vec3 rec = clamp( t * ( bl / tl ), 0.0, 1.0 );\n`;
+          block += `    diffuseColor.rgb = mix( diffuseColor.rgb, rec, a );\n`;
           if (l.emissive) {
             // glow items (emissive eye colors): the tint also emits, gated by the mask
             glow += `  { float ea = ${l.maskTex ? `texture2D( uDecalM${i}, ${uv} ).r` : "1.0"};\n`;
             glow += `    totalEmissiveRadiance += uDecalT${i} * ea * 1.5; }\n`;
           }
         }
-        body += "  }\n";
+        block += "  }\n";
+        // A tint layer has no multiply: its whole block is a blend, taken in blend order.
+        if (l.colorTex || !deferBlends) body += block;
+        else blends += block;
       });
+      // The game order (Texturer cross-check finding 2): every colour multiply above, then the blends, tattoo-branch
+      // layers first (orderLayers). For a single layer this is exactly the earlier multiply-then-mix.
+      body += blends;
       // Packed surface composition, applied where roughnessFactor/metalnessFactor exist and are not
       // overwritten again (three's lights_physical_fragment only reads them). The base callback has
       // already run: a reconstructed skin has replaced the standard roughness/metalness chunks with
