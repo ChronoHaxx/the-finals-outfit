@@ -41,6 +41,35 @@ was worked out in public, over months, by the people in the FModel Discord's
 bone-binding and rig discoveries, decal placement maths, and the independent
 `.ucas` extractor that made any of it possible.
 
+## Tools, data and inspiration
+
+The site's own [Credits & licences page](https://chronohaxx.github.io/the-finals-outfit/#/credits)
+(`src/data/credits.ts`) is the up-to-date list. It is linked from the builder's
+footer and the roadmap's footer. In short:
+
+- **Community research:** the FModel Discord's THE FINALS thread
+  ([fmodel.app/discord](https://fmodel.app/discord)), and dogecore's type
+  mappings for the Season 12 game files.
+- **Tools** (used offline to prepare the models; none of their code runs on the
+  site): [FModel](https://github.com/4sval/FModel) (GPL-3.0),
+  [CUE4Parse](https://github.com/FabianFG/CUE4Parse) (Apache-2.0),
+  [UEFormat](https://github.com/h4lfheart/UEFormat) (GPL-3.0),
+  [Blender](https://www.blender.org/) (GPL-2.0-or-later),
+  [glTF-Transform](https://gltf-transform.dev/) (MIT),
+  [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT),
+  [sharp](https://sharp.pixelplumbing.com/) (Apache-2.0) and
+  [Playwright](https://playwright.dev/) (Apache-2.0).
+- **Inspiration and related projects** (no code from them is used here):
+  JeremyHedgehog's [Finals Texturer](https://github.com/JeremyHedgehog/finals-texturer)
+  (GPL-3.0), a Blender add-on whose documented material rules were a useful
+  cross-check, and Teralix42's ARC Texturer Revamped (GPL-3.0), a Blender add-on
+  for ARC Raiders whose outfit assembly and labelled fallbacks for unfinished
+  materials informed ideas here.
+- **Open-source libraries in the site:** React, three.js, React Three Fiber,
+  Drei, Zustand, React Router, Zod and the Saira typeface, built with Vite,
+  Tailwind CSS and TypeScript. Every build writes the licence text of each
+  bundled package to `third-party-licenses.txt` at the site's root.
+
 ## What the deployed site serves
 
 The repository holds no artwork, but a deployed build points `VITE_ASSETS_BASE`
