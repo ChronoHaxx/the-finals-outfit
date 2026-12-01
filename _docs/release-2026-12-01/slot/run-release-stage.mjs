@@ -68,7 +68,7 @@ function blockers() {
   if (!doneAfterStart("heavy-kit-apply")) b.push("heavy-kit-apply not done");
   const ok = (() => { try { return fs.statSync(COORD_OK).mtimeMs; } catch { return null; } })();
   if (ok === null || ok <= (mtime("heavy-kit-apply.done") ?? Infinity)) b.push("no coordinator check of the apply yet");
-  if (!doneAfterStart("wuwa-design-measure") && Date.now() < WUWA_GIVE_UP) b.push("wuwa-design-measure not done (before 10:30Z)");
+  if (!doneAfterStart("wuwa-design-measure") && Date.now() < WUWA_GIVE_UP) b.push(`wuwa-design-measure not done (gives up ${new Date(WUWA_GIVE_UP).toISOString().slice(11, 16)}Z)`);
   const open = otherOpen(); if (open.length) b.push("open: " + open.join(","));
   if (paused()) b.push("slot paused");
   return b;
