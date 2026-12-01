@@ -1349,6 +1349,20 @@ def main():
             staged_body = medium_body_glb[0].parent / (target.rsplit(".", 1)[-1] + ".glb")
             if staged_body.exists() and staged_sha(staged_body) == assets["meshes"][target].get("sha256"):
                 body_file = staged_body
+            elif (args.live_equal_medium and current is not None and staged_body.exists()
+                  and staged_body not in fresh and target not in current["proven"]):
+                # Applied through the fresh pair (30 Nov 2026: Heavy, applied 29 Nov). The sibling beside the
+                # byte-matched Medium is the stale read, so re-prove the body the way it was first proven: a fresh read
+                # of the Medium body, live-equal to the one the index serves, with the served class body's bytes beside
+                # it. Anything else leaves the class unproven, as before.
+                used, record = fresh_pair(medium_body, assets["meshes"][medium_body],
+                                          staged.get(medium_body.rsplit(".", 1)[-1] + ".glb", []), target, staged_body)
+                fresh_body = used.parent / staged_body.name if used is not None else None
+                if fresh_body is not None and staged_sha(fresh_body) != assets["meshes"][target].get("sha256"):
+                    record = {**record, "verdict": "the fresh class body is not the bytes the index serves"}
+                    fresh_body = None
+                report["freshPair"][target] = {**record, "appliedBody": True}
+                body_file = fresh_body
         if not target or body_file is None or not medium_body_glb:
             report["classes"][cls] = {"refused": "class body not proven"}
             continue
@@ -1519,7 +1533,9 @@ def main():
         (out / "fresh-pair.tsv").write_text(
             tab.join(["class mesh", *cols, "liveEqualMargins", "outcome"]) + "\n" + "".join(
                 tab.join([k, *(str(v.get(c, "")) for c in cols), margins(v),
-                          "added" if k in report["meshes"] else "refused" if k in report["refused"] else "skipped"])
+                          "added" if k in report["meshes"] else "refused" if k in report["refused"]
+                          else ("re-proved (applied body)" if v["verdict"] == "used" else "applied body not re-proved")
+                          if v.get("appliedBody") else "skipped"])
                 + "\n" for k, v in sorted(report["freshPair"].items())), encoding="utf-8")
         used = sum(v["verdict"] == "used" for v in report["freshPair"].values())
         print(f"  fresh pair: {used} of {len(report['freshPair'])} stale siblings replaced by a fresh live-equal read")
