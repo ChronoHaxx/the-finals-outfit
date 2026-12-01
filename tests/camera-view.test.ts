@@ -6,9 +6,10 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers/load-catalog';
 import {
-  DEFAULT_VIEW, VIEW_CAP, formatView, hasDeletedView, isDefaultView, liveViews, parseView, pendingView, readViewLink,
-  roundView, takePendingView, viewsWritable, withViewAdded, withViewDeleted, withViewRenamed, withViewRestored,
-  withoutView, wrapRoll, type CameraView,
+  DEFAULT_VIEW, VIEW_CAP, currentDefaultView, defaultViewFor, formatView, hasDeletedView, isDefaultView, liveViews,
+  parseView, pendingView, readViewLink, reframe, roundView, sameView, setCameraHandle, setFramingClass, shareableView,
+  takePendingView, viewsWritable, withViewAdded, withViewDeleted, withViewRenamed, withViewRestored, withoutView, wrapRoll,
+  type CameraView,
 } from '../src/lib/camera-view';
 import { buildShareUrl, readOutfitLink } from '../src/lib/share-url';
 import { readPoseLink } from '../src/lib/share-pose';
@@ -98,6 +99,54 @@ test('the mode switch drops the view (the router re-reads the address); the prev
   assert.equal(uploadQuery('2.12a', null, 'a', undefined, tilted), 'o=2.12a&bt=a&view=0.621_1.42_3.1_0_0.95_0_-8');
   assert.equal(uploadQuery('2.12a', null), 'o=2.12a', 'without a view the upload is as before');
   assert.ok(isDefaultView({ position: [0.0004, 1, 3.6], target: [0, 0.9, 0], roll: 0 }));
+});
+
+// The opening framing per class (2 Dec 2026): the review of #151 run 6 found Heavy's head cut off at the default camera.
+// The viewer's field of view is 35° (CharacterViewer); at the body the picture reaches up to about target.y +
+// distance * tan(17.5°) (the views look nearly level, so their tilt barely matters).
+const pictureTop = (view: CameraView) => view.target[1]
+  + Math.hypot(...view.position.map((p, i) => p - view.target[i])) * Math.tan((17.5 * Math.PI) / 180);
+// Standing heights with shoes, metres: Heavy measured in the viewer (1 Dec 2026), the other two by the skeleton scales.
+const HEIGHTS = { light: 2.114 / 1.15 * 0.85, medium: 2.114 / 1.15, heavy: 2.114 };
+
+test('each class opens on a framing its whole body fits, with room above the head', () => {
+  assert.ok(pictureTop(DEFAULT_VIEW) < HEIGHTS.heavy, 'the bug: Medium framing cuts off Heavy’s head');
+  for (const archetype of ['light', 'medium', 'heavy'] as const) {
+    const view = defaultViewFor(archetype);
+    assert.ok(pictureTop(view) > HEIGHTS[archetype] * 1.08, `${archetype}: ${pictureTop(view).toFixed(3)} m`);
+    assert.equal(parseView(formatView(view)) !== null, true, `${archetype}: a valid link view`);
+  }
+  assert.deepEqual(defaultViewFor('medium'), roundView(DEFAULT_VIEW), 'Medium as before');
+  assert.deepEqual(defaultViewFor('light'), roundView(DEFAULT_VIEW), 'Light as it shipped');
+  assert.equal(formatView(defaultViewFor('heavy')), '0_1.15_4.14_0_1.035_0', 'Medium’s scaled about the feet');
+});
+
+test('the default view follows the class built: Reset camera and shares mean that class’s framing', () => {
+  const camera = { view: DEFAULT_VIEW };
+  setCameraHandle({ get: () => camera.view, set: view => { camera.view = view; return true; }, locked: () => false });
+  try {
+    assert.equal(shareableView(), null, 'Medium at its own framing: the link carries no view');
+    setFramingClass('heavy');
+    assert.ok(sameView(currentDefaultView(), defaultViewFor('heavy')));
+    assert.deepEqual(shareableView(), DEFAULT_VIEW, 'on Heavy, Medium’s framing is a view of its own and is kept');
+    camera.view = defaultViewFor('heavy');
+    assert.equal(shareableView(), null, 'Heavy at its own framing: the link opens on it without a view');
+  } finally {
+    setFramingClass('medium');
+    setCameraHandle(null);
+  }
+  assert.ok(isDefaultView(DEFAULT_VIEW));
+});
+
+test('a class change moves the camera only while it is still on the old class’s framing', () => {
+  assert.deepEqual(reframe(DEFAULT_VIEW, 'medium', 'heavy'), defaultViewFor('heavy'));
+  assert.deepEqual(reframe(defaultViewFor('heavy'), 'heavy', 'medium'), defaultViewFor('medium'));
+  assert.deepEqual(reframe({ ...DEFAULT_VIEW, position: [0.0004, 1, 3.6] }, 'medium', 'heavy'), defaultViewFor('heavy'),
+    'within link precision');
+  assert.equal(reframe(tilted, 'medium', 'heavy'), null, 'a link’s or a hand-moved view stays');
+  assert.equal(reframe({ ...DEFAULT_VIEW, roll: 5 }, 'medium', 'heavy'), null, 'a rolled view stays');
+  assert.equal(reframe(DEFAULT_VIEW, 'medium', 'light'), null, 'Light shares Medium’s framing: nothing to move');
+  assert.equal(reframe(DEFAULT_VIEW, 'medium', 'medium'), null);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

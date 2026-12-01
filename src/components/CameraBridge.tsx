@@ -2,8 +2,10 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
-  notifyCamera, pendingView, roundView, setCameraHandle, takePendingView, type CameraView, type Vec3,
+  getFramingClass, notifyCamera, pendingView, reframe, roundView, setCameraHandle, takePendingView, type CameraView,
+  type Vec3,
 } from "../lib/camera-view";
+import type { ArchetypeId } from "../lib/archetype";
 import { anyPointerClaimed } from "../lib/pointer-claims";
 
 /**
@@ -23,6 +25,11 @@ import { anyPointerClaimed } from "../lib/pointer-claims";
  * stays exact. Dragging a light marker (PR #61) also switches the controls off, but only for the drag and while it holds
  * the pointer (lib/pointer-claims.ts): the camera keeps the state it had, so a rolled view stays rolled and a scene
  * stays level.
+ *
+ * Class framing (2 Dec 2026). The opening framing depends on the class (lib/camera-view.ts defaultViewFor: Heavy's is
+ * Medium's scaled x1.15, so its head stays in the picture). When the body's class changes, the camera moves to the new
+ * class's framing only while it is still exactly on the old one: a view from a link, a recalled view or any move by
+ * hand stays where it is. A link's view is placed first in the same frame, so a link always wins.
  */
 
 interface Controls {
@@ -37,6 +44,13 @@ interface Controls {
 // Degrees. Module state, so a Canvas remount (Retry after a lost graphics context) keeps the tilt.
 let roll = 0;
 let fixed = false;
+// The class whose opening framing the camera was created at or last moved to by a class change.
+let framedFor: ArchetypeId = "medium";
+
+/** Call when the Canvas creates its camera at `defaultViewFor(archetype)` (CharacterViewer's camera and target props). */
+export function cameraCreatedFor(archetype: ArchetypeId): void {
+  framedFor = archetype;
+}
 
 /** Whether the camera is held still (a scene). Re-read whenever no tool holds the pointer; during a marker drag the
  *  controls are off for the drag only, so the answer from before the drag stands. */
@@ -102,6 +116,13 @@ export function CameraBridge() {
     if (isFixed) return;
     // A link's view (lib/camera-view.ts) waits for a camera that can move.
     if (pendingView()) place(camera, controls, takePendingView()!);
+    // The body's class changed: follow its framing if the camera is still on the old class's (see above).
+    const wanted = getFramingClass();
+    if (wanted !== framedFor) {
+      const next = reframe(liveView(camera, controls), framedFor, wanted);
+      if (next) place(camera, controls, next);
+      framedFor = wanted;
+    }
     if (!roll) return;
     camera.lookAt(controls.target);
     camera.rotateZ(-THREE.MathUtils.degToRad(roll)); // positive roll tilts the camera clockwise

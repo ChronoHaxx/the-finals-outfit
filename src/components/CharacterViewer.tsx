@@ -45,7 +45,8 @@ import type { TakeProbe } from "../lib/take-recorder";
 import type { ScreenshotContext } from "../rig/ViewerScreenshot";
 import { LightingPanel, SunShortcut } from "./LightingPanel";
 import { CameraPanel } from "./CameraPanel";
-import { CameraBridge } from "./CameraBridge";
+import { CameraBridge, cameraCreatedFor } from "./CameraBridge";
+import { defaultViewFor, getFramingClass, setFramingClass } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
 import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
@@ -237,6 +238,13 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // The graphics context was lost (driver reset, out of graphics memory): say so, and remount the canvas on request.
   const [contextLost, setContextLost] = useState(false);
   const [canvasGeneration, setCanvasGeneration] = useState(0);
+  // Where each Canvas creates its camera: the current class's opening framing (a Retry after a lost context keeps it).
+  // Fixed for the Canvas's life, so a re-render never moves the orbit target under a camera the visitor has moved.
+  const opening = useMemo(() => {
+    const archetype = getFramingClass();
+    cameraCreatedFor(archetype);
+    return defaultViewFor(archetype);
+  }, [canvasGeneration]); // eslint-disable-line react-hooks/exhaustive-deps
   const exportContext = useRef<ExportContext | null>(null);
   const screenshotContext = useRef<ScreenshotContext | null>(null);
   const uiHidden = !!hideUi?.hidden;
@@ -256,6 +264,8 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const requestedArchetype: ArchetypeId = ARCHETYPES.includes(archetypeOf(outfitArchetype))
     ? archetypeOf(outfitArchetype) : "medium";
   const [bodyArchetype, setBodyArchetype] = useState<ArchetypeId>("medium");
+  // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it).
+  useEffect(() => { setFramingClass(bodyArchetype); }, [bodyArchetype]);
   // A class the index lacks (the body load owns it) and the selected items the class cannot build yet (each outfit pass
   // owns it: rig/OutfitPass.ts classUnavailableItems). Two owners, two states, so neither clears the other.
   const [classFallbackNotice, setClassFallbackNotice] = useState<string | null>(null);
@@ -421,7 +431,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
         key={canvasGeneration}
         aria-busy={busy}
         camera={{
-          position: DEV.cam ? [DEV.cam[0], DEV.cam[1], DEV.cam[2]] : [0, 1.0, 3.6],
+          position: DEV.cam ? [DEV.cam[0], DEV.cam[1], DEV.cam[2]] : opening.position,
           fov: DEV.fov ?? 35,
         }}
         dpr={canvasDpr}
@@ -463,7 +473,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
             step runs after theirs by priority, whatever the order here. */}
         <CameraBridge />
         <OrbitControls
-          target={DEV.cam ? [DEV.cam[3], DEV.cam[4], DEV.cam[5]] : [0, 0.9, 0]}
+          target={DEV.cam ? [DEV.cam[3], DEV.cam[4], DEV.cam[5]] : opening.target}
           enablePan
           screenSpacePanning
           minDistance={0.05}

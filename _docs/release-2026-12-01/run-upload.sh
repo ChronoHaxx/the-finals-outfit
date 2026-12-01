@@ -20,6 +20,10 @@ NAME=v21-release-20261201
 log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a $G/run-upload.log; }
 host() { tr '\r' '\n' < "$1" | grep -ao 'https://[0-9a-f]\{8\}\.the-finals-outfit-assets\.pages\.dev' | head -1; }
 grep -q "local staging done" $G/stage-local.log || { log "FAIL stage-local.sh has not finished"; exit 1; }
+# Shard 0 is staged from the live public/models, so it must still be the index v21 was planned from. 602 holds the v22
+# applies (S12 C3, re-convert) until this script prints "done" (coordinator, 1 Dec); refuse if one landed early.
+ACTIVE=$(sha256sum "E:/Coding/the-finals-outfit/public/models/reconstructed-assemblies-v1/assets.json" | cut -c1-16)
+[ "$ACTIVE" = "3d4952676d27c5d9" ] || { log "FAIL active is $ACTIVE, not 3d4952676d27c5d9 (v21's index): stop, tell the coordinator"; exit 1; }
 upload() { # shard
   [ -e $G/wrangler-$V-shard-00$1.log ] && [ -n "$(host $G/wrangler-$V-shard-00$1.log)" ] && { log "shard $1 already uploaded"; return; }
   node "$W" pages deploy "$U\\$NAME-reconstruction-00$1" --project-name the-finals-outfit-assets --branch rel-1201-shard-00$1 \
@@ -66,4 +70,4 @@ if [ -n "$FAILED" ]; then
   log "STOPPED: checks failed:$FAILED do NOT bump RECONSTRUCTION_BASE; #144 stays out (see the logs above)"
   exit 1
 fi
-log "done: every check passed. Next, on #144, write settings build.VITE_RECONSTRUCTION_ROUTES into src/data/reconstruction-routes.json and the RECONSTRUCTION_BASE line in deploy.yml, then the checks"
+log "done: every check passed. Next: (1) message 602 and the coordinator that v21 is uploaded (their v22 applies may start); (2) once #150 is on main, merge main into #144, then write settings build.VITE_RECONSTRUCTION_ROUTES into src/data/reconstruction-routes.json and the RECONSTRUCTION_BASE line in deploy.yml, and merge #144 only when CLEAN with green CI on that head"
