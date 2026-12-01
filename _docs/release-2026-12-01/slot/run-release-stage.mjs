@@ -18,9 +18,15 @@ const JOB = "finals-release-stage";
 const SLOT = process.env.SLOT_DIR ?? "E:/Coding/_ops/pc-steward/slot";
 const WT = "E:/Coding/the-finals-outfit/.claude/worktrees/jovial-fermat-65dc6d";
 const GEN = `${WT}/scripts/generated/release-2026-12-01`;
-const COORD_OK = process.env.COORD_OK ?? `${GEN}/coordinator-ok.json`;
-const WUWA_GIVE_UP = Date.parse(process.env.WUWA_GIVE_UP ?? "2026-12-01T10:30:00Z");
-const GIVE_UP = Date.parse(process.env.GIVE_UP ?? "2026-12-02T06:00:00Z");
+// The coordinator's check of the Heavy kit apply: slot/heavy-kit-apply.checked, written by the coordinator (or by the
+// Light/Heavy session relaying its OK), and newer than heavy-kit-apply.done so a stale check never counts.
+const COORD_OK = process.env.COORD_OK ?? path.join(SLOT, "heavy-kit-apply.checked");
+// Re-armed after the 05:17Z shutdown (queue position 5, the steward 09:3xZ): the WuWa give-up is this session's choice.
+const WUWA_GIVE_UP = Date.parse(process.env.WUWA_GIVE_UP ?? "2026-12-01T16:00:00Z");
+const GIVE_UP = Date.parse(process.env.GIVE_UP ?? "2026-12-02T09:00:00Z");
+// The slot pause (slot-pause-resume, being built 1 Dec): any PAUSE* file in the slot dir, or the command in
+// PAUSE_FILE (read every loop, so the convention can be added without relaunching; exit 0 = paused).
+const PAUSE_FILE = path.join(GEN, "pause-check.txt");
 const HARD_STOP_MIN = Number(process.env.HARD_STOP_MIN ?? 150);
 const STALE_MS = 6 * 3600000;
 const POLL = TEST ? 100 : 30000, TIEBREAK = TEST ? 150 : 10000;
@@ -51,13 +57,17 @@ function otherOpen() {
   return open;
 }
 function paused() {
-  if (!PAUSE_CHECK) return false;
-  try { execSync(PAUSE_CHECK, { stdio: "ignore" }); return true; } catch { return false; }
+  if (fs.readdirSync(SLOT).some(f => /^pause/i.test(f))) return true;
+  let cmd = PAUSE_CHECK;
+  try { cmd = fs.readFileSync(PAUSE_FILE, "utf8").trim() || cmd; } catch {}
+  if (!cmd) return false;
+  try { execSync(cmd, { stdio: "ignore" }); return true; } catch { return false; }
 }
 function blockers() {
   const b = [];
   if (!doneAfterStart("heavy-kit-apply")) b.push("heavy-kit-apply not done");
-  if (!fs.existsSync(COORD_OK)) b.push("no coordinator check yet");
+  const ok = (() => { try { return fs.statSync(COORD_OK).mtimeMs; } catch { return null; } })();
+  if (ok === null || ok <= (mtime("heavy-kit-apply.done") ?? Infinity)) b.push("no coordinator check of the apply yet");
   if (!doneAfterStart("wuwa-design-measure") && Date.now() < WUWA_GIVE_UP) b.push("wuwa-design-measure not done (before 10:30Z)");
   const open = otherOpen(); if (open.length) b.push("open: " + open.join(","));
   if (paused()) b.push("slot paused");
