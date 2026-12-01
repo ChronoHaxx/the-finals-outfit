@@ -2,6 +2,9 @@
 
 Prepared 1 Dec 2026 by the S12 tier-2 session. **No apply here.** Like v1, it writes only new folders.
 
+> **v2 ran 13:04–13:16Z and failed at the index stage:** MI_LongCurly_Black was rebound but never staged. The re-run is
+> v3: see `RUN-v3.md`. This file stays as v2's record.
+
 ## What v1 did (1 Dec, 10:29:55–10:42:45Z, base 3d495267)
 - **Cohort, source, build and gpu passed.**
   - The cohort matched RUN.md exactly: 205 rows, 189 rebind.

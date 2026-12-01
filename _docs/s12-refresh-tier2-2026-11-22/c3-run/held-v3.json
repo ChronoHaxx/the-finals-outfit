@@ -1,0 +1,12 @@
+{
+ "about": "C3 v3 (1 Dec 2026): v2 plus SK_LongCurly_M. Read by prepare-cohort-v3.mjs. v1 and v2 records: held-v2.json, RUN-v2.md, RUN-v3.md. The 17 Nov build recompiled the first two meshes' programs and the builder refuses each recompile until it is qualified (source stage foreign-materials.json, build stage buildErrors); LongCurly is held because the attached route cannot rebuild its items at all (see its entry).",
+ "heldMeshes": {
+  "/Game/Discovery/Characters/Hologram/Assets/VaiiyaVestHologram/SK_Hologram_VaiiyaVestHologram_M.SK_Hologram_VaiiyaVestHologram_M": "Its only material, MI_FloatingHologram_SponsorTrackSeason5, cannot be rebuilt: 'Unqualified hologram program; do not borrow the root shader' (17 Nov recompile of M_FloatingHologram). Its UVs changed and the live material reads UV0, so the mesh stays live with its 2 items until the hologram program is qualified.",
+  "/Game/Discovery/Characters/Streetwear/Assets/PufferVest/SK_Streetwear_PufferVest_M.SK_Streetwear_PufferVest_M": "MI_Streetwear_PufferVest_Nylon_ApeSquad cannot be rebuilt: 'Unrecognized Layered emission program or material buffer' (17 Nov recompile). Its UVs changed and the live material reads UV0 and UV1, so moving the mesh would break ApeSquad; the mesh stays live with its 6 items until the layered emission program is qualified.",
+  "/Game/Discovery/Characters/Hairs/LongCurly/SK_LongCurly_M.SK_LongCurly_M": "All 7 LongCurly items are gated in this route: each activates scalp OverrideParameters on shader_head_shader (MI_Head_Scalp_LongCurly_Base and a colour scalp), which the attached route refuses (parameterBlockers; live admitted them through the hair face-overlay route). Their hair binds parameter variants (MI_LongCurly_Black + MI_Hair_01_<colour>, reconstructed-hair-neutral-batch-v1), which an effectiveMaterials batch keeps and cannot rebind. So v2's index never staged MI_LongCurly_Black. Its UVs changed, so the mesh stays live with its 7 items until the hair route rebuilds them."
+ },
+ "keepLiveMaterials": {
+  "/Game/Discovery/MaterialLibrary/Character/CustomMaterials/MI_CharacterEmpty.MI_CharacterEmpty": "Never drawn (the live manifest discards every fragment; requiredUvSets []), so the UV change cannot affect it. The 17 Nov recompile of M_CharacterEmpty is not the pinned program, so it is not rebuilt; the JesterHat mesh moves and this slot keeps its live binding.",
+  "/Game/Discovery/MaterialLibrary/Character/CustomMaterials/M_CharacterEmpty.M_CharacterEmpty": "As MI_CharacterEmpty: never drawn, no UV sets; keeps its live binding."
+ }
+}
