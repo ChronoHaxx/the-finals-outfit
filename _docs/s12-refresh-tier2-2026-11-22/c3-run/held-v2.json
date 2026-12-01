@@ -1,0 +1,11 @@
+{
+ "about": "C3 v2 (1 Dec 2026): what v1's index refused, and how v2 handles it. Read by prepare-cohort-v2.mjs. The 17 Nov build recompiled these programs, and the builder refuses each recompile until it is qualified (source stage foreign-materials.json, build stage buildErrors).",
+ "heldMeshes": {
+  "/Game/Discovery/Characters/Hologram/Assets/VaiiyaVestHologram/SK_Hologram_VaiiyaVestHologram_M.SK_Hologram_VaiiyaVestHologram_M": "Its only material, MI_FloatingHologram_SponsorTrackSeason5, cannot be rebuilt: 'Unqualified hologram program; do not borrow the root shader' (17 Nov recompile of M_FloatingHologram). Its UVs changed and the live material reads UV0, so the mesh stays live with its 2 items until the hologram program is qualified.",
+  "/Game/Discovery/Characters/Streetwear/Assets/PufferVest/SK_Streetwear_PufferVest_M.SK_Streetwear_PufferVest_M": "MI_Streetwear_PufferVest_Nylon_ApeSquad cannot be rebuilt: 'Unrecognized Layered emission program or material buffer' (17 Nov recompile). Its UVs changed and the live material reads UV0 and UV1, so moving the mesh would break ApeSquad; the mesh stays live with its 6 items until the layered emission program is qualified."
+ },
+ "keepLiveMaterials": {
+  "/Game/Discovery/MaterialLibrary/Character/CustomMaterials/MI_CharacterEmpty.MI_CharacterEmpty": "Never drawn (the live manifest discards every fragment; requiredUvSets []), so the UV change cannot affect it. The 17 Nov recompile of M_CharacterEmpty is not the pinned program, so it is not rebuilt; the JesterHat mesh moves and this slot keeps its live binding.",
+  "/Game/Discovery/MaterialLibrary/Character/CustomMaterials/M_CharacterEmpty.M_CharacterEmpty": "As MI_CharacterEmpty: never drawn, no UV sets; keeps its live binding."
+ }
+}
