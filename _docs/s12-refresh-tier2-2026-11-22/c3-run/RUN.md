@@ -81,11 +81,11 @@ bash $C/run-v1.sh > $C/run-v1.out 2>&1; echo "c3 v1 exit $?"; cat $C/run-v1.out
 
 ## Slot A: the detached waiter (PC steward's chain rule)
 
-After steps 1–2, launch `slot-a.sh` detached, so a session stop cannot kill it (PowerShell):
+After steps 1–2, launch `slot-a.sh` detached, with an absolute script path (`bash -lc` can start in `$HOME`), so a session stop cannot kill it (PowerShell):
 
 ```powershell
-$cmd = '"C:\Program Files\Gitinash.exe" -lc "bash _docs/s12-refresh-tier2-2026-11-22/c3-run/slot-a.sh"'
-(Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$cmd; CurrentDirectory='E:\Coding	he-finals-outfit'}).ProcessId
+$cmd = '"C:\Program Files\Git\bin\bash.exe" -lc "bash /e/Coding/the-finals-outfit/_docs/s12-refresh-tier2-2026-11-22/c3-run/slot-a.sh"'
+(Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$cmd; CurrentDirectory='E:\Coding\the-finals-outfit'}).ProcessId
 ```
 
 What the waiter does:
