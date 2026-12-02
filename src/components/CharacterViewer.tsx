@@ -4,9 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import * as THREE from "three";
 import { CharacterRig } from "../rig/CharacterRig";
 import { SURFACE_VIEWS } from "../rig/ReconstructedMaterial";
-import { loadSourceAssemblyAssets, type SourceOutfit } from "../rig/SourceAssembly";
-import { indexClass, type RigArchetype } from "../rig/Archetype";
-import { ARCHETYPE_LABELS, archetypeAccess, archetypeOf, archetypesFor, type ArchetypeId } from "../lib/archetype";
+import type { SourceOutfit } from "../rig/SourceAssembly";
+import { classRigFor, type RigArchetype } from "../rig/Archetype";
+import {
+  ARCHETYPE_LABELS, archetypeAccess, archetypesFor, classToBuild, classUnavailableNotice, missingOnClassNotice,
+  type ArchetypeId,
+} from "../lib/archetype";
 import { newOutfitPassState, runOutfitPass, type OutfitPassControl } from "../rig/OutfitPass";
 import { setPlayerNumber } from "../rig/PlayerNumber";
 import { DEV } from "../lib/viewer-dev-params";
@@ -257,8 +260,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // The outfit's archetype (lib/archetype.ts) as stored, and the class the body is built for: the stored one when this
   // visitor's access allows it, else Medium. A class the index cannot build falls back to Medium with a notice.
   const outfitArchetype = useBuildStore((s) => s.archetype);
-  const requestedArchetype: ArchetypeId = ARCHETYPES.includes(archetypeOf(outfitArchetype))
-    ? archetypeOf(outfitArchetype) : "medium";
+  const requestedArchetype: ArchetypeId = classToBuild(outfitArchetype, ARCHETYPES);
   const [bodyArchetype, setBodyArchetype] = useState<ArchetypeId>("medium");
   // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it),
   // reported only once that body is built. A viewer mounted again (Builder -> Credits -> Back) creates its camera at the
@@ -336,11 +338,8 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
     // with an index that has no such class, the body stays Medium and says so.
     const classOf = async (): Promise<RigArchetype | undefined> => {
       if (requestedArchetype === "medium") return undefined;
-      const assetsUrl = modelUrl("models/reconstructed-assemblies-v1");
-      const found = sourceBodies ? indexClass(await loadSourceAssemblyAssets(assetsUrl), requestedArchetype,
-        path => new URL(path, new URL(assetsUrl + "/", window.location.href)).href)?.rig : undefined;
-      if (!found && !cancelled)
-        setClassFallbackNotice(`${ARCHETYPE_LABELS[requestedArchetype]} contestants aren’t available here yet; showing Medium.`);
+      const found = await classRigFor(requestedArchetype, !!sourceBodies, modelUrl("models/reconstructed-assemblies-v1"));
+      if (!found && !cancelled) setClassFallbackNotice(classUnavailableNotice(requestedArchetype));
       return found;
     };
     setClassFallbackNotice(null);
@@ -385,9 +384,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       { cancelled: () => cancelled, signal: controller.signal, prepared },
       { setError, setMissingFittingData, setHasRecoveredPreview,
         onAssembly: assembly => { rigHarness().__sourceAssembly = assembly; },
-        setClassUnavailable: (archetype, names) => setClassItemsNotice(names.length
-          ? `Not on ${ARCHETYPE_LABELS[archetype]} yet: ${names.join(", ")}. Their ${ARCHETYPE_LABELS[archetype]} versions aren’t in the viewer yet, so they’re left off; your outfit keeps them.`
-          : null) }).catch((e) => {
+        setClassUnavailable: (archetype, names) => setClassItemsNotice(missingOnClassNotice(archetype, names)) }).catch((e) => {
       // Anything the pass's own per-step handlers did not anticipate: surface it so Retry works.
       if (cancelled) return;
       console.error(e);

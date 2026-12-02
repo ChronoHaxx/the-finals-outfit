@@ -47,6 +47,22 @@ export function archetypeOf(value: unknown): ArchetypeId {
   return isArchetypeId(value) ? value : DEFAULT_ARCHETYPE;
 }
 
+/** The class a viewer builds for an outfit's stored archetype: that class when this visitor's access allows it
+ *  (archetypesFor), else Medium. The builder and the squad both build by this rule. */
+export function classToBuild(stored: unknown, allowed: readonly ArchetypeId[]): ArchetypeId {
+  const archetype = archetypeOf(stored);
+  return allowed.includes(archetype) ? archetype : DEFAULT_ARCHETYPE;
+}
+
+/** What a viewer says when the index it loads cannot build a class (rig/Archetype.ts classRigFor), and so shows Medium. */
+export const classUnavailableNotice = (archetype: ArchetypeId) =>
+  `${ARCHETYPE_LABELS[archetype]} contestants aren’t available here yet; showing Medium.`;
+
+/** What a viewer says about the selected items a Light or Heavy body cannot build yet (rig/OutfitPass.ts), or null. */
+export const missingOnClassNotice = (archetype: ArchetypeId, names: readonly string[]) => names.length
+  ? `Not on ${ARCHETYPE_LABELS[archetype]} yet: ${names.join(", ")}. Their ${ARCHETYPE_LABELS[archetype]} versions aren’t in the viewer yet, so they’re left off; your outfit keeps them.`
+  : null;
+
 /** The `ar` value for an archetype, or undefined when the link needs none (Medium, or a value this site cannot name:
  *  it opens as Medium either way). */
 export function archetypeShareCode(value: unknown): string | undefined {
