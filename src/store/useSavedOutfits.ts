@@ -19,7 +19,6 @@ import { readOutfitLink } from "../lib/share-url";
 import { POSE_KEYS } from "../lib/share-pose";
 import { LIGHTING_PARAM } from "../lib/share-lighting";
 import { builderHashMode, builderHashParams, builderPath } from "../lib/site-mode";
-import { migrateOutfit } from "../lib/outfit-slots";
 import type { Slot } from "../lib/slots";
 import { BODY_TYPE_PARAM, DEFAULT_BODY_TYPE } from "../lib/body-type";
 import { DEFAULT_ARCHETYPE } from "../lib/archetype";
@@ -28,12 +27,15 @@ import {
   type CameraView,
 } from "../lib/camera-view";
 import { PLAYER_NUMBER_PARAM, samePlayerNumber, storedPlayerNumber } from "../lib/player-number";
-import { startingOutfit, useBuildStore } from "./useBuildStore";
+import { getBrowseItem } from "../lib/browse-catalog";
+import { getItemById } from "../lib/catalog";
+import { startingOutfit, useBuildStore, type Displaced } from "./useBuildStore";
 
 export interface Toast {
   id: number;
   message: string;
-  /** "roll" toasts (Randomise, Reset) expire on the next edit: undoing then would also undo that edit. */
+  /** "roll" toasts (Randomise, Reset, an equip that took pieces off) expire on the next edit: undoing then would also
+   *  undo that edit. */
   kind: "roll" | "info";
   undo?: () => void;
 }
@@ -82,7 +84,8 @@ export async function startSavedOutfits(options: StartOptions = {}): Promise<voi
   teardown.push(lib.subscribe(onLibraryChange));
   teardown.push(useBuildStore.subscribe((state, previous) => {
     if (!applying && (state.build !== previous.build || state.bodyType !== previous.bodyType
-      || state.playerNumber !== previous.playerNumber || state.archetype !== previous.archetype)) onHandEdit();
+      || state.playerNumber !== previous.playerNumber || state.archetype !== previous.archetype))
+      onHandEdit(state.displaced !== previous.displaced ? state.displaced : null);
   }));
   teardown.push(() => lib.close());
   if (typeof window !== "undefined" && typeof document !== "undefined") {
@@ -183,12 +186,13 @@ function onLibraryChange() {
   publish();
 }
 
-function onHandEdit() {
+function onHandEdit(displaced: Displaced | null = null) {
   const lib = library;
   if (!lib) return;
   const { build, bodyType, playerNumber, archetype } = useBuildStore.getState();
   const number = playerNumber ?? undefined; // a record or draft field: absent for each piece's own
-  const { slots, missing } = keepMissing(build, useSavedOutfits.getState().missing);
+  const missingBefore = useSavedOutfits.getState().missing;
+  const { slots, missing } = keepMissing(build, missingBefore);
   const current = lib.getCurrent();
   if (useSavedOutfits.getState().toast?.kind === "roll") useSavedOutfits.setState({ toast: null });
   if (current?.kind === "record") {
@@ -204,6 +208,25 @@ function onHandEdit() {
   }
   useSavedOutfits.setState({ missing });
   publish();
+  if (displaced) announceDisplaced(displaced, missingBefore);
+}
+
+/**
+ * Name the pieces an equip took off because they cannot be worn with the new one, with Undo. The edit is already saved
+ * (the outfit no longer holds them), so this is what keeps a hand edit from losing a piece unannounced. Undo puts the
+ * build and the unshown pieces back as they were and saves that, but only while that equip is still what is on screen.
+ */
+function announceDisplaced(displaced: Displaced, missing: MissingPiece[]) {
+  const name = (id: string) => `“${getBrowseItem(id)?.name ?? getItemById(id)?.name ?? id}”`; // the name the picker shows
+  const names = displaced.removed.map((piece) => name(piece.id));
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+  const after = useBuildStore.getState().build;
+  toast(`Removed ${list}: ${names.length > 1 ? "they" : "it"} can’t be worn with ${name(displaced.by)}.`, "roll", () => {
+    useSavedOutfits.setState({ toast: null });
+    if (useBuildStore.getState().build !== after) return; // something changed since: undoing would undo that too
+    useSavedOutfits.setState({ missing });
+    useBuildStore.getState().load(displaced.before); // a hand edit like any other: saved by onHandEdit
+  });
 }
 
 const nextName = (lib: OutfitLibrary, stem: string) => uniqueName(stem, lib.liveNames(), { numberFirst: true });
@@ -309,22 +332,23 @@ export function openFromUrl(href: string): LinkResult {
     ensureCurrent(true);
     return { omitted: false, error: false };
   }
-  const outfit = migrateOutfit(decoded);
-  const slots = outfit.slots as SlotMap;
-  const resolved = resolveSavedSlots(slots);
+  // The link's own pieces, through the same corrections and clash rule as a saved outfit (resolveSavedSlots runs
+  // migrateSlots and resolveEquipmentSlots itself). Resolving clashes before this (migrateOutfit) dropped the piece that
+  // cannot be worn with another before it could be named: the draft lost it and the viewer was never told.
+  const resolved = resolveSavedSlots(decoded.slots as SlotMap);
   // A link describes the exact look: without a body type it is Masculine, as every link made before body types was.
-  const bodyType = storedBodyType(outfit.bodyType);
+  const bodyType = storedBodyType(decoded.bodyType);
   // Likewise the player number: a link without one shows each piece's own number.
-  const playerNumber = storedPlayerNumber(outfit.playerNumber);
+  const playerNumber = storedPlayerNumber(decoded.playerNumber);
   // And the archetype: a link without one is Medium, as every link made before archetypes was.
-  const archetype = storedArchetype(outfit.archetype);
+  const archetype = storedArchetype(decoded.archetype);
   const result = { omitted: resolved.missing.length > 0, error: false };
   const lib = library;
   if (!lib) {
     useBuildStore.getState().load(resolved.build, bodyType, playerNumber, archetype);
     return result;
   }
-  const opened = openUnsaved(lib, outfit.presetName?.trim() || "Shared outfit", resolved.slots, resolved.build, bodyType,
+  const opened = openUnsaved(lib, decoded.presetName?.trim() || "Shared outfit", resolved.slots, resolved.build, bodyType,
     playerNumber, "link", "Open the link anyway?", archetype);
   return opened.kind === "declined" ? { ...result, declined: true } : result;
 }

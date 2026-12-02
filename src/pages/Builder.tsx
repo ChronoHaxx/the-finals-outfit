@@ -5,7 +5,7 @@ import SlotPicker from "../components/SlotPicker";
 import OutfitBar from "../components/OutfitBar";
 import { DEVELOPER_CATALOG } from "../lib/catalog-mode";
 import CatalogProgress from "../components/CatalogProgress";
-import TopBar from "../components/ProjectLinks";
+import TopBar, { CreditsLink } from "../components/ProjectLinks";
 import CatalogUpdateNote from "../components/CatalogUpdateNote";
 import { CloseIcon } from "../components/Icons";
 import { ItemsDrawer } from "../components/ItemsDrawer";
@@ -97,7 +97,8 @@ export default function Builder() {
           className="flex items-center gap-3 border-b border-kept/25 bg-kept/10 px-4 py-2 text-xs text-kept">
           <p className="flex-1">{[
             linkError ? "This outfit link could not be read. Your current selection has been kept."
-              : omittedItems ? "Some items in this link aren’t available in this catalog and were left out." : null,
+              // Missing covers pieces this catalog lacks and pieces that can't be worn together: the outfit panel names each.
+              : omittedItems ? "Some items in this link can’t be shown with it. The outfit panel lists which and why." : null,
             chinalsUnavailable ? "Chinals mode isn’t available on this site right now, so its emotes can’t be shown. The outfit opens as usual." : null,
           ].filter(Boolean).join(" ")}</p>
           <button type="button" onClick={dismissNotice} aria-label="Dismiss" className="grid size-6 place-items-center hover:text-fg">
@@ -133,10 +134,14 @@ export default function Builder() {
             <footer className="flex flex-col gap-3 border-t border-line px-3 py-4 lg:order-3 lg:shrink-0 lg:gap-1.5 lg:px-4 lg:py-2.5">
               <div className="xl:hidden"><CatalogUpdateNote /></div>
               <CatalogProgress compact />
-              <p className="text-[11px] leading-relaxed text-fg-dim lg:truncate"
+              {/* One line on desktop: the notice truncates first, so the two links at its end always show. */}
+              <p className="text-[11px] leading-relaxed text-fg-dim lg:flex lg:whitespace-nowrap"
                 title="Fan-made, not affiliated with Embark Studios. THE FINALS is a trademark of Embark Studios AB.">
-                Fan-made · THE FINALS is a trademark of Embark Studios AB ·
-                {" "}<a href="https://www.thefinals.wiki/wiki/All_Cosmetics" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-fg">Names: THE FINALS Wiki</a>
+                <span className="lg:min-w-0 lg:truncate">Fan-made · THE FINALS is a trademark of Embark Studios AB ·</span>
+                {" "}<span className="lg:ml-1 lg:shrink-0">
+                  <a href="https://www.thefinals.wiki/wiki/All_Cosmetics" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-fg">Names: THE FINALS Wiki</a>
+                  {" · "}<CreditsLink className="underline underline-offset-2 hover:text-fg" />
+                </span>
               </p>
             </footer>
           </ItemsDrawer>

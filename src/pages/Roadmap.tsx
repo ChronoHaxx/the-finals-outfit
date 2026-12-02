@@ -7,7 +7,7 @@ import TopBar, { REPOSITORY_URL } from "../components/ProjectLinks";
 import { useReconstructionProgress } from "../context/ReconstructionProgress";
 import { formatPatchDate } from "../data/changelog";
 import { fillRoadmapText, roadmapTokenValues, type RoadmapItem, type RoadmapSection } from "../lib/roadmap";
-import { builderPath, modeOfPath } from "../lib/site-mode";
+import { builderPath, creditsPath, modeOfPath } from "../lib/site-mode";
 
 // Everything this page says about plans comes from ROADMAP.md (see vite.config.ts); only the
 // layout and the live figures filled into its placeholders live here.
@@ -87,7 +87,10 @@ export default function Roadmap() {
 
       <footer className="space-y-2 border-t border-line pt-6 text-sm text-fg-muted">
         <p>Found something broken or want to help? <a href={`${REPOSITORY_URL}/issues`} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-fg">View or report an issue on GitHub</a>.</p>
-        <p className="text-xs text-fg-dim">Fan-made project, unaffiliated with Embark Studios. THE FINALS is a trademark of Embark Studios AB.</p>
+        <p className="text-xs text-fg-dim">
+          Fan-made project, unaffiliated with Embark Studios. THE FINALS is a trademark of Embark Studios AB.{" "}
+          <Link to={{ pathname: creditsPath(modeOfPath(location.pathname)), search: location.search }} className="underline underline-offset-2 hover:text-fg">Credits &amp; licences</Link>
+        </p>
       </footer>
     </main>
   </div>;

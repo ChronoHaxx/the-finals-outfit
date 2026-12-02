@@ -1,0 +1,135 @@
+[
+ {
+  "id": "ballerina-tutuskirtwithtights-nylon",
+  "slot": "lowerBody",
+  "mesh": "SK_Ballerina_TutuSkirt_H"
+ },
+ {
+  "id": "ballerina-tutuskirtwithtights-nylon-black",
+  "slot": "lowerBody",
+  "mesh": "SK_Ballerina_TutuSkirt_H"
+ },
+ {
+  "id": "casual-basictshirt-cotton-alfaacta",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_BasicTshirt_H"
+ },
+ {
+  "id": "casual-basictshirt-cotton-alien",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_BasicTshirt_H"
+ },
+ {
+  "id": "casual-sweater-wool-blackfinals",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Sweater_H"
+ },
+ {
+  "id": "casual-sweater-wool-festive",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Sweater_H"
+ },
+ {
+  "id": "casual-tallsneakers-alliance",
+  "slot": "feet",
+  "mesh": "SK_Casual_TallSneakers_H"
+ },
+ {
+  "id": "casual-tallsneakers-canvas",
+  "slot": "feet",
+  "mesh": "SK_Casual_TallSneakers_H"
+ },
+ {
+  "id": "casual-tshirt-cotton",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Tshirt_H"
+ },
+ {
+  "id": "casual-tshirt-cotton-black",
+  "slot": "upperBody",
+  "mesh": "SK_Casual_Tshirt_H"
+ },
+ {
+  "id": "mexico-mariachishoes-leather",
+  "slot": "feet",
+  "mesh": "SK_Socks_Quarter_H"
+ },
+ {
+  "id": "mexico-mariachishoes-leather-black",
+  "slot": "feet",
+  "mesh": "SK_Socks_Quarter_H"
+ },
+ {
+  "id": "military-pantswithholsterpouch-nylon",
+  "slot": "lowerBody",
+  "mesh": "SK_Military_WaistPouches_H",
+  "with": {
+   "upperBody": "streetwear-boilersuittorso-cotton-green"
+  }
+ },
+ {
+  "id": "scifi-pantswithstraps-nylon",
+  "slot": "lowerBody",
+  "mesh": "SK_SciFi_PantswithStraps_H"
+ },
+ {
+  "id": "scifi-pantswithstraps-nylon-black",
+  "slot": "lowerBody",
+  "mesh": "SK_SciFi_PantswithStraps_H"
+ },
+ {
+  "id": "space-spacesoldierbandolier-leather",
+  "slot": "upperBack",
+  "mesh": "SK_Space_SpaceSoldierBandolier_H"
+ },
+ {
+  "id": "starterset-sneakers-iridescent",
+  "slot": "feet",
+  "mesh": "SK_Sneakers_H"
+ },
+ {
+  "id": "starterset-sneakers-leather-action",
+  "slot": "feet",
+  "mesh": "SK_Sneakers_H"
+ },
+ {
+  "id": "casual-bikervest-leather-usa",
+  "slot": "upperBody",
+  "mesh": "SK_StarterSet_TShirt_H"
+ },
+ {
+  "id": "starterset-tshirt-cotton-anniversary24",
+  "slot": "upperBody",
+  "mesh": "SK_StarterSet_TShirt_H"
+ },
+ {
+  "id": "streetwear-boilersuittorso-cotton-green",
+  "slot": "upperBody",
+  "mesh": "SK_Streetwear_BoilerSuitTorso_H"
+ },
+ {
+  "id": "streetwear-tracksuittorso-nylon-greencometa",
+  "slot": "upperBody",
+  "mesh": "SK_Streetwear_BoilerSuitTorso_H"
+ },
+ {
+  "id": "streetwear-techboots-leather",
+  "slot": "feet",
+  "mesh": "SK_Streetwear_TechBoots_H"
+ },
+ {
+  "id": "streetwear-techboots-leather-cnss7sp",
+  "slot": "feet",
+  "mesh": "SK_Streetwear_TechBoots_H"
+ },
+ {
+  "id": "streetwear-techpants-nylon-ivada",
+  "slot": "lowerBody",
+  "mesh": "SK_Streetwear_TechPants_H"
+ },
+ {
+  "id": "streetwear-techpants-nylon-whitepink",
+  "slot": "lowerBody",
+  "mesh": "SK_Streetwear_TechPants_H"
+ }
+]

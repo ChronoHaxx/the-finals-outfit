@@ -95,3 +95,21 @@ Worktree builder, read-only against the main checkout's `public/models`. It used
    bare-ankle, front and side.
 2. **One A/B page for the 4 rows,** for the user: A, list them (with the wool-sock note); B, keep them off.
 3. **On A:** the kit goes to the main-folder session, as before.
+
+## 29 Nov: the user's A, and the kit
+
+- **The captures and the page:** captures on the fixed build (#138), and the user's A/B page
+  (<https://claude.ai/artifact/WUFsQDQh76HWimgkqmkVph>).
+  - The socks under cotton and wool, and the tutu, look as on Medium.
+  - The wool sock's UV1 → UV0 alias shows the same ribbing.
+- **The user typed "G1: A"** in the archetypes chat: a local apply of the four `_L` rows. Going live is a separate yes.
+- **The kit:** `$M/light-g1-build` on active `b5327514`, the index after the A patch. Flags: the Light patch flags plus
+  `--class-uv-sets SK_Socks_Quarter_L,SK_Ballerina_TutuSkirt_L,SK_Medieval_DemonFishnet_L,SK_Samurai_SwatVestSamurai_L
+  --classes light`.
+  - All four pass.
+  - Pins: `assets.json` `197731c2…`, `publish-list.tsv` `dfff77a9…`. The list is the same as the 28 Nov dry run's: the
+    same four GLBs.
+  - +4 meshes and +6 `itemBodyMasks` keys (the socks' Medium masks). No active entry changes. `compare-apply-delta`: ok.
+- **On hold:** sent to the main-folder session to wait for the coordinator's go, so it doesn't land in release v20's
+  staging without the user's live yes.
+- **The `_H` siblings** come with Heavy, later.

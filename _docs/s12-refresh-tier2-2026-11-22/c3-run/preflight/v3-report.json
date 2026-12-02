@@ -1,0 +1,22 @@
+{
+ "batch": "batch-sandbox.json",
+ "ids": 190,
+ "rebind": 179,
+ "A": {},
+ "B": {
+  "ok": true,
+  "counts": {
+   "candidates": 190,
+   "implemented": 190,
+   "addedMeshes": 0,
+   "addedMaterials": 179,
+   "supportedItems": 2955
+  },
+  "implemented": 190,
+  "reboundMaterials": 179,
+  "deferred": {},
+  "readvertised": 190
+ },
+ "A_failures": 0,
+ "variantsKept": "0 of 0"
+}

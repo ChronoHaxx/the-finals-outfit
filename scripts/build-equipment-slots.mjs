@@ -24,11 +24,22 @@ const fullBody = rows.filter(r => r.slots.includes('EBodySlot::BodyUpper') && r.
 // carry their own robot feet) displaces the worn shoes, as the game's slot occupancy does. Only Shoes is added;
 // every other cross-slot occupancy stays out (hair/hat and coat rules are unchanged).
 const spansShoes = rows.filter(r => r.slot !== 'feet' && r.slots.includes('EBodySlot::Shoes'));
-const relevant = new Set([...fullBody.flatMap(r => r.slots), ...(spansShoes.length ? ['EBodySlot::Shoes'] : [])]);
+// v3 (1 Dec 2026, Texturer cross-check finding 1): body cosmetics. A paint is a set of OverrideParameters on the body or
+// head material, so two items that take the same game paint slot cannot both show. The game's paint slots are not the
+// site's: 29 body paints and 6 makeups take BodyPaint + FacePaint, and one body paint (techwear symbols, a TattooColor
+// MI) takes Tattoos. Such an item displaces whatever site slot holds an item sharing one of its paint slots. An item
+// whose paint slots are just its own site slot's home slot changes nothing: the site already keeps one per slot.
+const PAINT_HOME = { bodyPaint: 'EBodySlot::BodyPaint', blush: 'EBodySlot::FacePaint', tattoo: 'EBodySlot::Tattoos' };
+const PAINT_SLOTS = new Set(Object.values(PAINT_HOME));
+const paintSlots = r => r.slots.filter(s => PAINT_SLOTS.has(s));
+const spansPaint = rows.filter(r => PAINT_HOME[r.slot] && paintSlots(r).some(s => s !== PAINT_HOME[r.slot]));
+const relevant = new Set([...fullBody.flatMap(r => r.slots), ...(spansShoes.length ? ['EBodySlot::Shoes'] : []),
+  ...(spansPaint.length ? PAINT_SLOTS : [])]);
 const inputSha256 = sha(JSON.stringify(rows.map(r => [r.id, r.slot, r.definitionSha256])));
-const data = { version: 1, policy: 'source-full-body-occupancy-v2', inputSha256,
+const data = { version: 1, policy: 'source-full-body-occupancy-v3', inputSha256,
   fullBody: fullBody.map(r => r.id).sort(),
   spansShoes: spansShoes.map(r => r.id).sort(),
+  spansPaint: spansPaint.map(r => r.id).sort(),
   slotsByItem: Object.fromEntries(rows.flatMap(r => {
     const slots = r.slots.filter(s => relevant.has(s));
     return slots.length ? [[r.id, slots]] : [];
@@ -36,9 +47,10 @@ const data = { version: 1, policy: 'source-full-body-occupancy-v2', inputSha256,
 fs.writeFileSync(path.join(root, 'src/data/source-equipment-slots.json'), JSON.stringify(data) + '\n');
 const report = { inputSha256, catalogItems: catalog.length, definitions: rows.length, missing,
   multipleSourceSlots: rows.filter(r => r.slots.length > 1).length,
-  fullBodyItems: fullBody.length, spansShoesItems: spansShoes.length, relevantItemCount: Object.keys(data.slotsByItem).length,
-  policy: data.policy, fullBody, spansShoes, sourceDefinitions: rows };
+  fullBodyItems: fullBody.length, spansShoesItems: spansShoes.length, spansPaintItems: spansPaint.length,
+  relevantItemCount: Object.keys(data.slotsByItem).length,
+  policy: data.policy, fullBody, spansShoes, spansPaint, sourceDefinitions: rows };
 if (process.argv[3]) fs.writeFileSync(path.resolve(process.argv[3]), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
 console.log(JSON.stringify({ inputSha256, catalogItems: catalog.length, definitions: rows.length, missing,
   multipleSourceSlots: report.multipleSourceSlots, fullBodyItems: fullBody.length, spansShoesItems: spansShoes.length,
-  relevantItemCount: report.relevantItemCount }));
+  spansPaintItems: spansPaint.length, relevantItemCount: report.relevantItemCount }));

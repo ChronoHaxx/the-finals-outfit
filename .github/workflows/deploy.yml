@@ -108,6 +108,9 @@ jobs:
       - name: Check the catalog ships beside the entry chunk
         run: npm run check:catalog-split
 
+      - name: Check the licence notices ship (third-party-licenses.txt, linked from the Credits page)
+        run: npm run check:notices
+
       - name: Copy 404.html for SPA fallback
         run: cp dist/index.html dist/404.html
 

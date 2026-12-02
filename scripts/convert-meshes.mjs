@@ -3,6 +3,8 @@
 // Usage: npm run convert:meshes [a:b]   (optional half-open index range for chunked runs)
 // Env overrides: BLENDER (blender.exe path), FINALS_DUMP (dump Characters/ folder),
 // BLENDER_ADDONS (Blender user scripts/addons dir holding io_scene_ueformat).
+// The step fails if Blender, its script, any asset or a helper fails; CONVERT_ALLOW_PARTIAL=1
+// accepts a run where some assets failed (they are still listed).
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -159,6 +161,18 @@ async function compressGlbs(absPaths) {
   }
 }
 
+// Run a helper script and stop the whole step if it fails, so later stages never build on its
+// missing output. The helpers exit 0 for their own nothing-to-do cases (build-eye-textures when
+// the eye textures are absent; build-regions and build-hair-coverage warn per piece and go on).
+function runHelper(script) {
+  const res = spawnSync(process.execPath, [resolve(SCRIPT_DIR, script)], { stdio: "inherit" });
+  if (res.error || res.status !== 0) {
+    const why = res.error ? res.error.message : res.status === null ? `signal ${res.signal}` : `exit ${res.status}`;
+    console.error(`\n${script} failed (${why}); stopping.`);
+    process.exit(1);
+  }
+}
+
 const blender = findBlender();
 const addonsDir =
   process.env.BLENDER_ADDONS ??
@@ -202,19 +216,31 @@ console.log(`Dump:     ${dumpRoot}`);
 console.log(`Sources:  ${sourcesFile.slice(SCRIPT_DIR.length + 1)}${range ? `  range=${range}` : ""}`);
 
 // composite the eyeball texture heads need (idempotent; skips if eye textures are absent).
-spawnSync(process.execPath, [resolve(SCRIPT_DIR, "build-eye-textures.mjs")], { stdio: "inherit" });
+runHelper("build-eye-textures.mjs");
 
-const pyArgs = ["--background", "--factory-startup", "--python", pyScript, "--", addonsDir, dumpRoot];
+// --python-exit-code 1: in --background Blender otherwise exits 0 even when the script raises
+// (e.g. a failed io_scene_ueformat import). It must come before --python.
+const pyArgs = ["--background", "--factory-startup", "--python-exit-code", "1", "--python", pyScript, "--", addonsDir, dumpRoot];
 if (range) pyArgs.push(range);
 const res = spawnSync(blender, pyArgs, { stdio: "inherit" });
-if (res.status !== 0) process.exit(res.status ?? 1);
+if (res.error) {
+  console.error(`\nCould not start Blender (${blender}): ${res.error.message}`);
+  console.error("Install Blender 4.x or set BLENDER to the full blender.exe path.");
+  process.exit(1);
+}
+if (res.status !== 0) {
+  const why = res.status === null ? `signal ${res.signal}` : `exit ${res.status}`;
+  console.error(`\nBlender conversion failed (${why}); not compressing or building region/hair maps.`);
+  console.error("See Blender's output above. If only some assets failed, CONVERT_ALLOW_PARTIAL=1 accepts the partial run.");
+  process.exit(res.status || 1);
+}
 
 await compressGlbs(assets.map((a) => resolve(MODELS_OUT, a.dst)));
 
 // derive the per-piece MaterialID region maps used to color cosmetics objectively.
 console.log("\nBuilding region maps …");
-spawnSync(process.execPath, [resolve(SCRIPT_DIR, "build-regions.mjs")], { stdio: "inherit" });
+runHelper("build-regions.mjs");
 
 // emit per-hair strand-coverage masks (alphaMap) the converter can't carry out of UEFormat.
 console.log("\nBuilding hair coverage masks …");
-spawnSync(process.execPath, [resolve(SCRIPT_DIR, "build-hair-coverage.mjs")], { stdio: "inherit" });
+runHelper("build-hair-coverage.mjs");
