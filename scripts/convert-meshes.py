@@ -1,7 +1,9 @@
 # convert-meshes.py — headless Blender batch converter: .uemodel -> .glb
 #
 # Run via the Node wrapper (`npm run convert:meshes`), which invokes:
-#   blender --background --python scripts/convert-meshes.py -- <addonsDir> <dumpRoot> [a:b]
+#   blender --background --factory-startup --python-exit-code 1 \
+#           --python scripts/convert-meshes.py -- <addonsDir> <dumpRoot> [a:b]
+# Exits 1 if any asset failed (CONVERT_ALLOW_PARTIAL=1 lists the failures but exits 0).
 #
 # Uses the installed UEFormat addon's importer logic directly (no operator/registration
 # needed) and exports skinned GLBs into public/models/. Each asset is imported into a
@@ -360,14 +362,16 @@ def hook_pbr_materials(asset, src: Path) -> dict:
     return totals
 
 
-def convert(asset) -> bool:
+def convert(asset) -> str:
+    """Returns "converted", "skipped" (the .glb already exists; CONVERT_FORCE=1 rebuilds it)
+    or "missing" (no source .uemodel, so no .glb was produced; main() counts it as failed)."""
     src = Path(DUMP_ROOT) / asset["src"]
     dst = MODELS_OUT / asset["dst"]
     if not src.exists():
-        print(f"  SKIP (missing source): {src}")
-        return False
+        print(f"  FAILED (missing source): {src}")
+        return "missing"
     if dst.exists() and os.environ.get("CONVERT_FORCE") != "1":
-        return False  # already converted; set CONVERT_FORCE=1 to rebuild
+        return "skipped"
     dst.parent.mkdir(parents=True, exist_ok=True)
 
     reset_scene()
@@ -405,7 +409,7 @@ def convert(asset) -> bool:
         f"  OK {asset['dst']}  ({n_mesh} mesh / {n_arm} arm, "
         f"base={used['baseColor']} norm={used['normal']} occ={used['occlusion']}, {size_kb:.0f} KB)"
     )
-    return True
+    return "converted"
 
 
 def main():
@@ -424,16 +428,36 @@ def main():
         subs = [s.strip().lower() for s in only.split(",") if s.strip()]
         assets = [a for a in assets if any(s in a["dst"].lower() for s in subs)]
         print(f"Only:      {only} ({len(assets)} match)")
-    ok = 0
+    ok = skipped = 0
+    failed = []
     for asset in assets:
         print(f"Converting {asset['src']} …")
         try:
-            if convert(asset):
-                ok += 1
+            result = convert(asset)
         except Exception:
             print(f"  FAILED: {asset['src']}")
             traceback.print_exc()
-    print(f"\nConverted {ok}/{len(assets)} assets.")
+            result = "failed"
+        if result == "converted":
+            ok += 1
+        elif result == "skipped":
+            skipped += 1
+        else:
+            failed.append(asset["dst"])
+    print(f"\nConverted {ok}/{len(assets)} assets ({skipped} already present, {len(failed)} failed).")
+    # Per-asset errors are caught above, so without an explicit exit code Blender would exit 0
+    # and the Node wrapper would go on to compress and build region maps on stale outputs.
+    # Any failed asset fails the step unless CONVERT_ALLOW_PARTIAL=1 accepts a partial run.
+    if failed:
+        print(f"Failed assets ({len(failed)}):")
+        for dst in failed:
+            print(f"  {dst}")
+        if os.environ.get("CONVERT_ALLOW_PARTIAL") == "1":
+            print("CONVERT_ALLOW_PARTIAL=1: accepting the partial conversion (exit 0).")
+        else:
+            print("Exiting 1. Set CONVERT_ALLOW_PARTIAL=1 to accept a partial conversion.")
+            sys.stdout.flush()
+            sys.exit(1)
 
 
 main()
