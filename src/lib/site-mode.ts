@@ -26,13 +26,14 @@ export const chinalsAvailable = (): boolean => chinalsAnimationsBase() !== "";
  *  a set rebuild must keep them. */
 export const isChinalsClip = (id: string): boolean => id.startsWith("cn-");
 
-/** The mode a router pathname shows: /chinals and the pages under it (its roadmap). */
+/** The mode a router pathname shows: /chinals and the pages under it (its roadmap and credits). */
 export function modeOfPath(pathname: string): SiteMode {
   return pathname === CHINALS_PATH || pathname.startsWith(`${CHINALS_PATH}/`) ? "chinals" : "global";
 }
 
 export const builderPath = (mode: SiteMode): string => mode === "chinals" ? CHINALS_PATH : "/";
 export const roadmapPath = (mode: SiteMode): string => mode === "chinals" ? `${CHINALS_PATH}/roadmap` : "/roadmap";
+export const creditsPath = (mode: SiteMode): string => mode === "chinals" ? `${CHINALS_PATH}/credits` : "/credits";
 
 const BUILDER_HASH = /^#(\/|\/chinals\/?)(\?.*)?$/;
 

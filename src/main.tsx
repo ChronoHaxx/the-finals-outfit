@@ -6,6 +6,7 @@ import Builder from "./pages/Builder";
 import Outfit from "./pages/Outfit";
 import NotFound from "./pages/NotFound";
 import Roadmap from "./pages/Roadmap";
+import Credits from "./pages/Credits";
 import { ReconstructionProgressProvider } from "./context/ReconstructionProgress";
 import { loadCatalog } from "./lib/catalog-load";
 import IntroDialog from "./components/IntroDialog";
@@ -72,8 +73,10 @@ function mount() {
               <Route path="chinals" element={null} />
             </Route>
             <Route path="/roadmap" element={<Roadmap />} />
+            <Route path="/credits" element={<Credits />} />
             <Route path="/squad" element={<Suspense fallback={null}><Squad /></Suspense>} />
             <Route path="/chinals/roadmap" element={<Roadmap />} />
+            <Route path="/chinals/credits" element={<Credits />} />
             <Route path="/o/:code" element={<Outfit />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
