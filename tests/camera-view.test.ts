@@ -6,10 +6,10 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers/load-catalog';
 import {
-  DEFAULT_VIEW, VIEW_CAP, currentDefaultView, defaultViewFor, formatView, hasDeletedView, isDefaultView, liveViews,
-  parseView, pendingView, readViewLink, reframe, roundView, sameView, setCameraHandle, setFramingClass, shareableView,
-  takePendingView, viewsWritable, withViewAdded, withViewDeleted, withViewRenamed, withViewRestored, withoutView, wrapRoll,
-  type CameraView,
+  DEFAULT_VIEW, VIEW_CAP, cameraCreated, cameraPlaced, currentDefaultView, defaultViewFor, formatView, hasDeletedView,
+  isDefaultView, liveViews, nextCameraView, parseView, pendingView, readViewLink, reframe, requestView, roundView, sameView,
+  setCameraHandle, setFramingClass, shareableView, takePendingView, viewsWritable, withViewAdded, withViewDeleted,
+  withViewRenamed, withViewRestored, withoutView, wrapRoll, type CameraView, type PlaceReason,
 } from '../src/lib/camera-view';
 import { buildShareUrl, readOutfitLink } from '../src/lib/share-url';
 import { readPoseLink } from '../src/lib/share-pose';
@@ -147,6 +147,75 @@ test('a class change moves the camera only while it is still on the old class’
   assert.equal(reframe({ ...DEFAULT_VIEW, roll: 5 }, 'medium', 'heavy'), null, 'a rolled view stays');
   assert.equal(reframe(DEFAULT_VIEW, 'medium', 'light'), null, 'Light shares Medium’s framing: nothing to move');
   assert.equal(reframe(DEFAULT_VIEW, 'medium', 'medium'), null);
+});
+
+// The viewer's camera as CameraBridge drives it: created by a Canvas (CharacterViewer's opening framing), placed each
+// frame at what nextCameraView returns, and placed through the handle (the camera panel) with a reason. `moves` counts
+// the jumps a visitor would see.
+function viewerCamera() {
+  const camera = { view: cameraCreated(), moves: [] as string[] };
+  return {
+    camera,
+    frame() {
+      const next = nextCameraView(() => camera.view);
+      if (next) { camera.view = roundView(next); camera.moves.push(formatView(camera.view)); }
+    },
+    set(view: CameraView, reason: PlaceReason = 'choice') { camera.view = roundView(view); cameraPlaced(reason); },
+  };
+}
+
+test("a link's view stays when the body's class changes, even on a default framing, until Reset camera", () => {
+  const heavy = defaultViewFor('heavy');
+  try {
+    setFramingClass('medium'); // a fresh page: no body built yet
+    const viewer = viewerCamera();
+    requestView(parseView('0_1_3.6_0_0.9_0')); // a Heavy link carrying Medium's framing
+    viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'the link opens on its view');
+    setFramingClass('heavy'); // the Heavy body built
+    viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'the bug: reframe() moved it to Heavy’s framing');
+    setCameraHandle({ get: () => viewer.camera.view, set: () => true, locked: () => false });
+    assert.deepEqual(shareableView(), DEFAULT_VIEW, 'a share from here carries the link’s view on');
+    setFramingClass('light'); viewer.frame(); setFramingClass('heavy'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'any number of class changes leave it');
+
+    viewer.set(currentDefaultView(), 'reset'); // Reset camera
+    assert.ok(sameView(viewer.camera.view, heavy));
+    setFramingClass('medium'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'after Reset the class is followed again');
+    setFramingClass('heavy'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, heavy));
+  } finally {
+    setFramingClass('medium');
+    setCameraHandle(null);
+  }
+});
+
+test('a recalled or typed view stays through a class change; holding the camera to save a view chooses nothing', () => {
+  try {
+    setFramingClass('medium');
+    const viewer = viewerCamera();
+    viewer.set(DEFAULT_VIEW, 'hold'); // Save view on the opening framing
+    setFramingClass('heavy'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, defaultViewFor('heavy')), 'a hold is not a choice: the class is followed');
+
+    viewer.set(defaultViewFor('heavy'), 'choice'); // a saved view recalled, which happens to be Heavy's framing
+    setFramingClass('medium'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, defaultViewFor('heavy')), 'a recalled view stays');
+    viewer.set({ ...defaultViewFor('heavy'), roll: 0 }, 'choice'); // Level, or a typed value
+    setFramingClass('heavy'); viewer.frame();
+    setFramingClass('medium'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, defaultViewFor('heavy')), 'a typed view stays');
+
+    // A new Canvas (Retry after a lost context, or the builder mounted again) starts on a default with nothing chosen.
+    const next = viewerCamera();
+    assert.ok(sameView(next.camera.view, DEFAULT_VIEW));
+    setFramingClass('heavy'); next.frame();
+    assert.ok(sameView(next.camera.view, defaultViewFor('heavy')));
+  } finally {
+    setFramingClass('medium');
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

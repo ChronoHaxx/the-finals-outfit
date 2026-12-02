@@ -45,8 +45,8 @@ import type { TakeProbe } from "../lib/take-recorder";
 import type { ScreenshotContext } from "../rig/ViewerScreenshot";
 import { LightingPanel, SunShortcut } from "./LightingPanel";
 import { CameraPanel } from "./CameraPanel";
-import { CameraBridge, cameraCreatedFor } from "./CameraBridge";
-import { defaultViewFor, getFramingClass, setFramingClass, subscribeCamera } from "../lib/camera-view";
+import { CameraBridge } from "./CameraBridge";
+import { cameraCreated, getFramingClass, setFramingClass, subscribeCamera } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
 import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
@@ -240,11 +240,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const [canvasGeneration, setCanvasGeneration] = useState(0);
   // Where each Canvas creates its camera: the current class's opening framing (a Retry after a lost context keeps it).
   // Fixed for the Canvas's life, so a re-render never moves the orbit target under a camera the visitor has moved.
-  const opening = useMemo(() => {
-    const archetype = getFramingClass();
-    cameraCreatedFor(archetype);
-    return defaultViewFor(archetype);
-  }, [canvasGeneration]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opening = useMemo(() => cameraCreated(), [canvasGeneration]); // eslint-disable-line react-hooks/exhaustive-deps
   const exportContext = useRef<ExportContext | null>(null);
   const screenshotContext = useRef<ScreenshotContext | null>(null);
   const uiHidden = !!hideUi?.hidden;
