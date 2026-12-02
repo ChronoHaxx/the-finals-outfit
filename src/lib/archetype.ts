@@ -17,6 +17,8 @@
 // An outfit without an archetype (every link and saved outfit made before 22 Nov 2026) is Medium, which is what the
 // site always showed.
 
+import { shownBodyType, type BodyTypeId } from "./body-type";
+
 export const ARCHETYPE_IDS = ["light", "medium", "heavy"] as const;
 export type ArchetypeId = (typeof ARCHETYPE_IDS)[number];
 
@@ -70,6 +72,13 @@ const BODY_TYPE_ARCHETYPES: Record<string, readonly ArchetypeId[]> = {
  *  (body-type.ts), which every archetype supports. */
 export function bodyTypeSupportsArchetype(bodyType: string, archetype: ArchetypeId): boolean {
   return (BODY_TYPE_ARCHETYPES[bodyType] ?? ARCHETYPE_IDS).includes(archetype);
+}
+
+/** The body type an outfit shows on a class: its own when visitors can pick it and the class offers it, else
+ *  Masculine (the outfit keeps its own choice for the classes that offer it). */
+export function bodyTypeOn(bodyType: unknown, archetype: ArchetypeId): BodyTypeId {
+  const shown = shownBodyType(bodyType);
+  return bodyTypeSupportsArchetype(shown, archetype) ? shown : "masculine";
 }
 
 // Which classes the picker offers. Light is public since 28 Nov 2026: its starting outfit is whole on Light, and the user
