@@ -108,7 +108,8 @@ export function creditSections(nameGameFileTools: boolean): readonly CreditSecti
             what: "Browsing the game's files." },
           { name: "CUE4Parse", by: "FabianFG and contributors", url: "https://github.com/FabianFG/CUE4Parse",
             licence: "Apache-2.0", what: "Reading the game's files." },
-          { name: "UEFormat", by: "h4lfheart", url: "https://github.com/h4lfheart/UEFormat", licence: "GPL-3.0",
+          // GPL-3.0-or-later: what its Blender add-on's manifest declares (io_scene_ueformat/blender_manifest.toml).
+          { name: "UEFormat", by: "h4lfheart", url: "https://github.com/h4lfheart/UEFormat", licence: "GPL-3.0-or-later",
             what: "Moving models into Blender." },
         ] : []),
         { name: "Blender", by: "Blender Foundation", url: "https://www.blender.org/", licence: "GPL-2.0-or-later",
