@@ -27,8 +27,8 @@ import { anyPointerClaimed } from "../lib/pointer-claims";
  * Class framing (2 Dec 2026). The opening framing depends on the class (lib/camera-view.ts defaultViewFor: Heavy's is
  * Medium's scaled x1.15, so its head stays in the picture). When the body's class changes, the camera moves to the new
  * class's framing only while it is still exactly on the old one and no view has been chosen (lib/camera-view.ts
- * nextCameraView): a view from a link, a recalled or typed view, or any move by hand stays where it is, until Reset
- * camera. A link's view is placed first in the same frame, so a link always wins.
+ * nextCameraView): a view from a link, a recalled or typed view off the framing, or any move by hand stays where it
+ * is, until Reset camera. A link's view is placed first in the same frame, so a link always wins.
  */
 
 interface Controls {
@@ -87,7 +87,7 @@ export function CameraBridge() {
       set: (view, reason = "choice") => {
         if (cameraFixed(controls)) return false;
         place(camera, controls, view);
-        cameraPlaced(reason);
+        cameraPlaced(reason, liveView(camera, controls)); // where it landed, after the orbit's limits
         invalidate();
         return true;
       },

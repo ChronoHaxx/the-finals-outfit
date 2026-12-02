@@ -49,7 +49,7 @@ import type { ScreenshotContext } from "../rig/ViewerScreenshot";
 import { LightingPanel, SunShortcut } from "./LightingPanel";
 import { CameraPanel } from "./CameraPanel";
 import { CameraBridge } from "./CameraBridge";
-import { cameraCreated, getFramingClass, setFramingClass, subscribeCamera } from "../lib/camera-view";
+import { cameraCreated, getFramingClass, loadBodyFramed, subscribeCamera } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
 import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
@@ -262,12 +262,11 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const outfitArchetype = useBuildStore((s) => s.archetype);
   const requestedArchetype: ArchetypeId = classToBuild(outfitArchetype, ARCHETYPES);
   const [bodyArchetype, setBodyArchetype] = useState<ArchetypeId>("medium");
-  // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it),
-  // reported only once that body is built. A viewer mounted again (Builder -> Credits -> Back) creates its camera at the
-  // class last built (cameraCreated); reporting the initial "medium" state before its own body exists made a Heavy
-  // camera jump to Medium's framing and back (2 Dec 2026).
-  useEffect(() => { if (ready) setFramingClass(bodyArchetype); }, [ready, bodyArchetype]);
-  // A scene's fixed camera follows it too (lib/scenes.ts sceneCameraFor).
+  // The camera's opening framing follows the class the body load decides on (lib/camera-view.ts loadBodyFramed, in the
+  // body effect below; CameraBridge moves the camera). A viewer mounted again (Builder -> Credits -> Back) creates its
+  // camera at the class last decided (cameraCreated) and never reports its initial "medium" state: doing so made a
+  // Heavy camera jump to Medium's framing and back (2 Dec 2026). A scene's fixed camera follows the same class
+  // (lib/scenes.ts sceneCameraFor).
   const framingClass = useSyncExternalStore(subscribeCamera, getFramingClass);
   // A class the index lacks (the body load owns it) and the selected items the class cannot build yet (each outfit pass
   // owns it: rig/OutfitPass.ts classUnavailableItems). Two owners, two states, so neither clears the other.
@@ -343,14 +342,18 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       return found;
     };
     setClassFallbackNotice(null);
-    classOf()
-      .then(archetype => {
-        if (cancelled) return;
-        setBodyArchetype(archetype?.id ?? "medium");
-        return rig.loadBody(BODY_URL, archetype ? archetype.bodyUrl
-          : sourceBodies ? modelUrl("models/reconstructed-meshes-v2/SK_Body_M.glb") : undefined, archetype);
-      })
-      .then(() => !cancelled && setReady(true))
+    // The camera's framing follows the class as soon as it is decided, before the body is added to the scene
+    // (lib/camera-view.ts loadBodyFramed); the viewer's initial "medium" state is never reported.
+    let found: RigArchetype | undefined;
+    loadBodyFramed(async () => {
+      found = await classOf();
+      return found?.id ?? "medium";
+    }, archetype => {
+      setBodyArchetype(archetype);
+      return rig.loadBody(BODY_URL, found ? found.bodyUrl
+        : sourceBodies ? modelUrl("models/reconstructed-meshes-v2/SK_Body_M.glb") : undefined, found);
+    }, () => cancelled)
+      .then(built => { if (built) setReady(true); })
       .catch((e) => {
         console.error(e);
         if (cancelled) return;
