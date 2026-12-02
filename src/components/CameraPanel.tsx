@@ -1,7 +1,7 @@
 import { useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
-  COORD_LIMIT, DEFAULT_VIEW, MAX_DISTANCE, VIEW_CAP, formatView, getCameraHandle, liveViews, sameView, subscribeCamera,
-  viewsWritable, type CameraView, type SavedView, type Vec3,
+  COORD_LIMIT, MAX_DISTANCE, VIEW_CAP, currentDefaultView, formatView, getCameraHandle, getFramingClass, liveViews,
+  sameView, subscribeCamera, viewsWritable, type CameraView, type SavedView, type Vec3,
 } from "../lib/camera-view";
 import { deleteCameraView, renameCameraView, saveCameraView, useSavedOutfits, type ViewChange } from "../store/useSavedOutfits";
 import { AxesIcon, PencilIcon, TrashIcon } from "./Icons";
@@ -32,7 +32,8 @@ export function CameraPanel() {
 
 const cameraSnapshot = () => {
   const handle = getCameraHandle();
-  return handle ? `${formatView(handle.get())}|${handle.locked() ? "locked" : "free"}` : "";
+  // The class too: Reset camera's target changes with it (lib/camera-view.ts currentDefaultView).
+  return handle ? `${formatView(handle.get())}|${handle.locked() ? "locked" : "free"}|${getFramingClass()}` : "";
 };
 
 /** Degrees as the panel writes them, with a real minus sign. */
@@ -41,7 +42,9 @@ const degrees = (value: number) => `${value < 0 ? "âˆ’" : ""}${Math.abs(value)}Â
 function CameraPanelBody() {
   useSyncExternalStore(subscribeCamera, cameraSnapshot); // re-render whenever the camera moves or is locked
   const handle = getCameraHandle();
-  const view = handle?.get() ?? DEFAULT_VIEW;
+  // The class's opening framing (lib/camera-view.ts defaultViewFor): Reset camera goes there.
+  const opening = currentDefaultView();
+  const view = handle?.get() ?? opening;
   const locked = !handle || handle.locked();
   const library = useSavedOutfits(s => s.library);
   const [note, setNote] = useState("");
@@ -101,7 +104,7 @@ function CameraPanelBody() {
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs leading-snug text-fg-muted">Metres, y up; at most {MAX_DISTANCE} m from where it looks.</span>
-        <button type="button" onClick={() => move(() => DEFAULT_VIEW)} disabled={sameView(view, DEFAULT_VIEW)}
+        <button type="button" onClick={() => move(() => currentDefaultView())} disabled={sameView(view, opening)}
           className="h-8 shrink-0 border border-line px-2 text-xs hover:bg-ink-900 disabled:text-fg-dim disabled:hover:bg-transparent">Reset camera</button>
       </div>
     </fieldset>

@@ -16,6 +16,7 @@
 
 import { builderHashParams } from "./site-mode";
 import { cleanName, uniqueName } from "./outfit-library";
+import type { ArchetypeId } from "./archetype";
 
 export type Vec3 = [number, number, number];
 
@@ -27,7 +28,7 @@ export interface CameraView {
 }
 
 export const VIEW_PARAM = "view";
-/** The viewer's opening framing (CharacterViewer): a little above chest height, 3.6 m out, looking at the waist. */
+/** Medium's opening framing: a little above chest height, 3.6 m out, looking at the waist. Other classes: defaultViewFor. */
 export const DEFAULT_VIEW: CameraView = { position: [0, 1, 3.6], target: [0, 0.9, 0], roll: 0 };
 /** No coordinate beyond this many metres: the stage is a few metres across, and the orbit keeps within 10 m. */
 export const COORD_LIMIT = 100;
@@ -81,7 +82,40 @@ export function parseView(text: string | null | undefined): CameraView | null {
 export const distance = ({ position: p, target: t }: CameraView) => Math.hypot(p[0] - t[0], p[1] - t[1], p[2] - t[2]);
 
 export const sameView = (a: CameraView, b: CameraView) => formatView(a) === formatView(b);
-export const isDefaultView = (view: CameraView) => sameView(view, DEFAULT_VIEW);
+
+// The opening framing per class (2 Dec 2026). DEFAULT_VIEW shows up to about 2.03 m at the body (35° field of view,
+// 3.6 m out, looking at 0.9 m): Medium (1.84 m) fits with room above the head, and Heavy (2.11 m, the skeleton x1.15)
+// lost the top of its head. A class that would not fit gets Medium's framing scaled about the feet, so it fills the
+// picture as Medium does. Light keeps Medium's framing, as it shipped (29 Nov 2026).
+export const FRAMING_SCALE: Record<ArchetypeId, number> = { light: 1, medium: 1, heavy: 1.15 };
+
+/** The opening framing for a class, at link precision. */
+export function defaultViewFor(archetype: ArchetypeId): CameraView {
+  const scale = FRAMING_SCALE[archetype] ?? 1;
+  const scaled = (v: Vec3) => v.map(n => n * scale) as Vec3;
+  return roundView({ position: scaled(DEFAULT_VIEW.position), target: scaled(DEFAULT_VIEW.target), roll: 0 });
+}
+
+// The class the viewer's body is built for (CharacterViewer reports it). Reset camera, the share button (shareableView)
+// and the camera's own re-framing (CameraBridge) all mean this class's framing by "the default view".
+let framingClass: ArchetypeId = "medium";
+
+export function setFramingClass(archetype: ArchetypeId): void {
+  if (archetype === framingClass) return;
+  framingClass = archetype;
+  notifyCamera();
+}
+
+export const getFramingClass = (): ArchetypeId => framingClass;
+export const currentDefaultView = (): CameraView => defaultViewFor(framingClass);
+export const isDefaultView = (view: CameraView) => sameView(view, currentDefaultView());
+
+/** When the body's class changes from `from` to `to`: the view to move the camera to, or null to leave it where it is
+ *  because it is not on `from`'s opening framing (a link's view, a recalled view, a move by hand). */
+export function reframe(live: CameraView, from: ArchetypeId, to: ArchetypeId): CameraView | null {
+  const old = defaultViewFor(from), next = defaultViewFor(to);
+  return !sameView(old, next) && sameView(live, old) ? next : null;
+}
 
 /** The view's link parameter. */
 export const viewParams = (view: CameraView): [string, string][] => [[VIEW_PARAM, formatView(view)]];
@@ -162,7 +196,8 @@ export function subscribeCamera(listener: () => void): () => void {
   return () => { cameraListeners.delete(listener); };
 }
 
-/** What a share would record now: the live view when the camera is free and not on the default framing, else null. */
+/** What a share would record now: the live view when the camera is free and not on the class's default framing, else
+ *  null (the link then opens on the default framing of the class it carries). */
 export function shareableView(): CameraView | null {
   if (!handle || handle.locked()) return null;
   const view = handle.get();

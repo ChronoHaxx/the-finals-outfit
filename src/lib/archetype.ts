@@ -72,18 +72,20 @@ export function bodyTypeSupportsArchetype(bodyType: string, archetype: Archetype
   return (BODY_TYPE_ARCHETYPES[bodyType] ?? ARCHETYPE_IDS).includes(archetype);
 }
 
-// Which classes the picker offers (28 Nov 2026). Light is public: its starting outfit is whole on Light, and the user said
-// yes to showing it. Heavy stays a preview until its meshes are built and hosted. A visitor can change that in their own
-// browser, which remembers it:
-// - `?archetypes=on` is the preview: every class, Heavy included (development builds start here);
+// Which classes the picker offers. Light is public since 28 Nov 2026: its starting outfit is whole on Light, and the user
+// said yes to showing it. Heavy is public too (30 Nov 2026, the user's yes to offering it in the next release); its
+// starting outfit is whole on Heavy since 1 Dec 2026, when the T-shirt and the tall sneakers got their Heavy versions.
+// A visitor can change that in their own browser, which remembers it:
+// - `?archetypes=on` is the preview: every class (development builds start here). It now offers what the public default
+//   offers; it stays for a class that is built before it is public;
 // - `?archetypes=off` offers Medium only, and every outfit renders as Medium, as the site did before archetypes;
 // - `?archetypes=default` forgets either choice.
 // Whatever the access, the picker offers a class only when the index the site loads carries that class's body
 // (rig/Archetype.ts indexClass), so an index without a Heavy body never offers Heavy.
 export type ArchetypeAccess = "public" | "preview" | "off";
 
-/** The classes every visitor sees without opting in, in picker order. Adding "heavy" here is the Heavy unflag. */
-export const PUBLIC_ARCHETYPES: readonly ArchetypeId[] = ["light", "medium"];
+/** The classes every visitor sees without opting in, in picker order. Removing "heavy" here hides Heavy again. */
+export const PUBLIC_ARCHETYPES: readonly ArchetypeId[] = ["light", "medium", "heavy"];
 
 // "1" is the preview (the value this key has held since 22 Nov 2026, so a browser that opted in stays in), "0" is off.
 // No value is the public default.

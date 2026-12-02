@@ -1,0 +1,8 @@
+G1: archetypes-2026-11-22/light-g1-apply-2026-11-29/publish-list.tsv sha dfff77a90cf20002 ok, 4 rows
+Heavy body: archetypes-2026-11-22/heavy-apply-2026-11-29/publish-list.tsv sha ae33ccc3702b37a0 ok, 709 rows
+tiger: s12-refresh-tier2-2026-11-22/tiger-apply-2026-11-29/tiger-patch-on-d99554ca.publish.txt sha 5e9ca842522fbfe4 ok, 10 rows
+G2: archetypes-2026-11-22/light-g2-apply-2026-11-30/publish-list.lf.tsv sha 881a48e8ba4a4474 ok, 11 rows
+Heavy kit: archetypes-2026-11-22/heavy-kit-apply-2026-12-01/publish-list.kit.tsv sha efa92b05c317602a ok, 20 rows
+union: 754 distinct destinations
+plan v21-release-20261201: added 754, changed 1, removed 4; expected 755 (754 listed + 1 named) and 4 named removals
+GATE PASS

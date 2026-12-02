@@ -1,0 +1,248 @@
+{
+  "shard": "reconstruction-002",
+  "dir": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\release-2026-12-01\\_assets-upload\\v21-release-20261201-reconstruction-002",
+  "checkedAt": "2026-12-01T22:33:40.467Z",
+  "files": 10452,
+  "sizesChecked": 10449,
+  "fresh": 10,
+  "linkedSampled": 25,
+  "gzipRows": 597,
+  "headers": "/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable\n",
+  "rows": [
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/04ecc3eb9c043bdf.rgba.gz.bin",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/0f62b0d67c82166e.rgba.gz.bin",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/24336638d371b1ca.rgba.gz.bin",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/2aaec4c72d828d4b.rgba.gz.bin",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/98e17cee7816447c.rgba.gz.bin",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/f0cd2510cf1376d2.rgba.gz.bin",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/mi-starterset-pants-tiger-teamltm.glsl",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/mi-starterset-pants-tiger-teamltm.json",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/mi-streetwear-hoodie-tiger-teamltm.glsl",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-tiger-teamcolour-v1/materials/mi-streetwear-hoodie-tiger-teamltm.json",
+      "kind": "fresh",
+      "encoding": null,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-from-tencent-asian-spirit-gloves-v1/materials/mi-fromtencent-asianspiritgloves-nylon.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-streetwear-pants-v1/materials/mi-pants-cotton-yellow.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-pirate-scallywag-pants-v1/materials/5c57adc537afd57d.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch10-driving-glove-v2/materials/69f68c4ee330e736.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-cute-panda-bandolier-r2-v1/materials/749a8f9bf68501ea.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b16-streetwear-puffer-vest-v1-v1/materials/a6df20d154ff34a3.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch24-traditional-rabbit-mask-r2-v1/materials/f652a99df607d5a0.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w86-lace-b1-v2/materials/9f47123c386e6a06.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch02-oversized-cargo-pants-v1/materials/0039abfdfb262b24.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-fresh-b5-space-astro-pilot-pants-v1-r1/materials/a449d8f4901fd6a1.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-varsity-jackets-v1/materials/75bed362a2e60841.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-multipart-batch23-military-combat-vest-samurai-v1/materials/1ce28872b90b8b84.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b14-cowboy-casual-pants-v1-v1/materials/mi-floatinghologram-engimos4.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch06-front-pouch-bandolier-v1/materials/mi-streetwear-frontpouchbandolier-satin.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-military-marine-vest-v1/materials/4b8cb5f22f3a0d2a.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-reuse-b15-sport-fencer-jacket-v1-v2/materials/mi-sport-fencerjacket-cotton-sponsordissun.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-wrap2-military-riot-medieval-jacket-v1-v2/materials/0d525bc86f9259e2.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch18-scifi-boots-v1/materials/ba63d9f1f27ce32c.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch05-municipal-torso-v1/materials/3725fc3e0c42aba4.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch21-cowboy-wrangler-bandolier-v1/materials/154cf30d58b9087e.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch06-front-pouch-bandolier-v1/materials/e129ad4f506380ea.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-item-mask-mexico-mariachi-pants-v5/materials/df3c6b4b30f0dfb1.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch24-streetwear-bandana-cap-v1/coverage/SK_Streetwear_BandanaCap_M.bodymask.png",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch07-cowboy-jeans-v1/materials/mi-cowboy-jeans-denim-blackfinals.json",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-coverage-v2/SK_Medieval_DemonPants_M.bodymask.png",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    }
+  ]
+}

@@ -64,14 +64,14 @@ test('which body types each archetype supports is the Season 12 assets\' own Sup
 
 // ------------------------------------------------------------------ which classes a visitor sees (28 Nov 2026)
 
-test('Light is offered by default, Heavy only in the preview, Medium only when turned off; each choice is remembered', () => {
+test('Light and Heavy are offered by default, Medium only when turned off; each choice is remembered', () => {
   const store = () => {
     const data = new Map<string, string>();
     return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); },
       removeItem: (k: string) => { data.delete(k); } };
   };
   const at = (search = '', hash = '') => ({ search, hash });
-  assert.deepEqual(archetypesFor('public'), ['light', 'medium'], 'Heavy is not public until it is built and hosted');
+  assert.deepEqual(archetypesFor('public'), ['light', 'medium', 'heavy'], 'Heavy is public since 30 Nov');
   assert.deepEqual(archetypesFor('preview'), ['light', 'medium', 'heavy']);
   assert.deepEqual(archetypesFor('off'), ['medium']);
 
