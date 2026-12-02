@@ -4,9 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import * as THREE from "three";
 import { CharacterRig } from "../rig/CharacterRig";
 import { SURFACE_VIEWS } from "../rig/ReconstructedMaterial";
-import { loadSourceAssemblyAssets, type SourceOutfit } from "../rig/SourceAssembly";
-import { indexClass, type RigArchetype } from "../rig/Archetype";
-import { ARCHETYPE_LABELS, archetypeAccess, archetypeOf, archetypesFor, type ArchetypeId } from "../lib/archetype";
+import type { SourceOutfit } from "../rig/SourceAssembly";
+import { classRigFor, type RigArchetype } from "../rig/Archetype";
+import {
+  ARCHETYPE_LABELS, archetypeAccess, archetypesFor, classToBuild, classUnavailableNotice, missingOnClassNotice,
+  type ArchetypeId,
+} from "../lib/archetype";
 import { newOutfitPassState, runOutfitPass, type OutfitPassControl } from "../rig/OutfitPass";
 import { setPlayerNumber } from "../rig/PlayerNumber";
 import { DEV } from "../lib/viewer-dev-params";
@@ -45,8 +48,8 @@ import type { TakeProbe } from "../lib/take-recorder";
 import type { ScreenshotContext } from "../rig/ViewerScreenshot";
 import { LightingPanel, SunShortcut } from "./LightingPanel";
 import { CameraPanel } from "./CameraPanel";
-import { CameraBridge, cameraCreatedFor } from "./CameraBridge";
-import { defaultViewFor, getFramingClass, setFramingClass } from "../lib/camera-view";
+import { CameraBridge } from "./CameraBridge";
+import { cameraCreated, getFramingClass, loadBodyFramed, subscribeCamera } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
 import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
@@ -240,11 +243,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const [canvasGeneration, setCanvasGeneration] = useState(0);
   // Where each Canvas creates its camera: the current class's opening framing (a Retry after a lost context keeps it).
   // Fixed for the Canvas's life, so a re-render never moves the orbit target under a camera the visitor has moved.
-  const opening = useMemo(() => {
-    const archetype = getFramingClass();
-    cameraCreatedFor(archetype);
-    return defaultViewFor(archetype);
-  }, [canvasGeneration]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opening = useMemo(() => cameraCreated(), [canvasGeneration]); // eslint-disable-line react-hooks/exhaustive-deps
   const exportContext = useRef<ExportContext | null>(null);
   const screenshotContext = useRef<ScreenshotContext | null>(null);
   const uiHidden = !!hideUi?.hidden;
@@ -261,11 +260,14 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // The outfit's archetype (lib/archetype.ts) as stored, and the class the body is built for: the stored one when this
   // visitor's access allows it, else Medium. A class the index cannot build falls back to Medium with a notice.
   const outfitArchetype = useBuildStore((s) => s.archetype);
-  const requestedArchetype: ArchetypeId = ARCHETYPES.includes(archetypeOf(outfitArchetype))
-    ? archetypeOf(outfitArchetype) : "medium";
+  const requestedArchetype: ArchetypeId = classToBuild(outfitArchetype, ARCHETYPES);
   const [bodyArchetype, setBodyArchetype] = useState<ArchetypeId>("medium");
-  // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it).
-  useEffect(() => { setFramingClass(bodyArchetype); }, [bodyArchetype]);
+  // The camera's opening framing follows the class the body load decides on (lib/camera-view.ts loadBodyFramed, in the
+  // body effect below; CameraBridge moves the camera). A viewer mounted again (Builder -> Credits -> Back) creates its
+  // camera at the class last decided (cameraCreated) and never reports its initial "medium" state: doing so made a
+  // Heavy camera jump to Medium's framing and back (2 Dec 2026). A scene's fixed camera follows the same class
+  // (lib/scenes.ts sceneCameraFor).
+  const framingClass = useSyncExternalStore(subscribeCamera, getFramingClass);
   // A class the index lacks (the body load owns it) and the selected items the class cannot build yet (each outfit pass
   // owns it: rig/OutfitPass.ts classUnavailableItems). Two owners, two states, so neither clears the other.
   const [classFallbackNotice, setClassFallbackNotice] = useState<string | null>(null);
@@ -335,22 +337,23 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
     // with an index that has no such class, the body stays Medium and says so.
     const classOf = async (): Promise<RigArchetype | undefined> => {
       if (requestedArchetype === "medium") return undefined;
-      const assetsUrl = modelUrl("models/reconstructed-assemblies-v1");
-      const found = sourceBodies ? indexClass(await loadSourceAssemblyAssets(assetsUrl), requestedArchetype,
-        path => new URL(path, new URL(assetsUrl + "/", window.location.href)).href)?.rig : undefined;
-      if (!found && !cancelled)
-        setClassFallbackNotice(`${ARCHETYPE_LABELS[requestedArchetype]} contestants aren’t available here yet; showing Medium.`);
+      const found = await classRigFor(requestedArchetype, !!sourceBodies, modelUrl("models/reconstructed-assemblies-v1"));
+      if (!found && !cancelled) setClassFallbackNotice(classUnavailableNotice(requestedArchetype));
       return found;
     };
     setClassFallbackNotice(null);
-    classOf()
-      .then(archetype => {
-        if (cancelled) return;
-        setBodyArchetype(archetype?.id ?? "medium");
-        return rig.loadBody(BODY_URL, archetype ? archetype.bodyUrl
-          : sourceBodies ? modelUrl("models/reconstructed-meshes-v2/SK_Body_M.glb") : undefined, archetype);
-      })
-      .then(() => !cancelled && setReady(true))
+    // The camera's framing follows the class as soon as it is decided, before the body is added to the scene
+    // (lib/camera-view.ts loadBodyFramed); the viewer's initial "medium" state is never reported.
+    let found: RigArchetype | undefined;
+    loadBodyFramed(async () => {
+      found = await classOf();
+      return found?.id ?? "medium";
+    }, archetype => {
+      setBodyArchetype(archetype);
+      return rig.loadBody(BODY_URL, found ? found.bodyUrl
+        : sourceBodies ? modelUrl("models/reconstructed-meshes-v2/SK_Body_M.glb") : undefined, found);
+    }, () => cancelled)
+      .then(built => { if (built) setReady(true); })
       .catch((e) => {
         console.error(e);
         if (cancelled) return;
@@ -384,9 +387,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       { cancelled: () => cancelled, signal: controller.signal, prepared },
       { setError, setMissingFittingData, setHasRecoveredPreview,
         onAssembly: assembly => { rigHarness().__sourceAssembly = assembly; },
-        setClassUnavailable: (archetype, names) => setClassItemsNotice(names.length
-          ? `Not on ${ARCHETYPE_LABELS[archetype]} yet: ${names.join(", ")}. Their ${ARCHETYPE_LABELS[archetype]} versions aren’t in the viewer yet, so they’re left off; your outfit keeps them.`
-          : null) }).catch((e) => {
+        setClassUnavailable: (archetype, names) => setClassItemsNotice(missingOnClassNotice(archetype, names)) }).catch((e) => {
       // Anything the pass's own per-step handlers did not anticipate: surface it so Retry works.
       if (cancelled) return;
       console.error(e);
@@ -423,7 +424,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       className="relative h-full w-full"
       style={{ background: backdropCss(backdrop) }}
     >
-      {scene && <SceneBackdrop scene={scene} />}
+      {scene && <SceneBackdrop scene={scene} archetype={framingClass} />}
       {/* The key remounts the Canvas only for Retry after a lost graphics context. The look's tone mapping and exposure
           change live: r3f re-applies the gl props below on a re-render, and the still-view accumulator rebuilds its
           output pass for a new tone mapping and restarts its history. */}
@@ -481,7 +482,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
           makeDefault
           enabled={!scene}
         />
-        {scene && <SceneTurntable scene={scene} root={rig.root} />}
+        {scene && <SceneTurntable scene={scene} root={rig.root} archetype={framingClass} />}
         {showLightMarkers && !uiHidden && <LightMarkers dark={darkBackdrop} />}
       </Canvas>
       {contextLost && <div className="absolute inset-0 z-20">

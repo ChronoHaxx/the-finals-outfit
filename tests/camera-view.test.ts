@@ -6,11 +6,13 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers/load-catalog';
 import {
-  DEFAULT_VIEW, VIEW_CAP, currentDefaultView, defaultViewFor, formatView, hasDeletedView, isDefaultView, liveViews,
-  parseView, pendingView, readViewLink, reframe, roundView, sameView, setCameraHandle, setFramingClass, shareableView,
-  takePendingView, viewsWritable, withViewAdded, withViewDeleted, withViewRenamed, withViewRestored, withoutView, wrapRoll,
-  type CameraView,
+  DEFAULT_VIEW, VIEW_CAP, cameraCreated, cameraPlaced, canReset, changeView, currentDefaultView, defaultViewFor, formatView,
+  getFramingClass, hasDeletedView, holdView, isDefaultView, liveViews, loadBodyFramed, nextCameraView, parseView,
+  pendingView, readViewLink, recallView, reframe, requestView, resetView, roundView, sameView, setCameraHandle,
+  setFramingClass, shareableView, takePendingView, viewChosen, viewsWritable, withViewAdded, withViewDeleted,
+  withViewRenamed, withViewRestored, withoutView, wrapRoll, type CameraHandle, type CameraView,
 } from '../src/lib/camera-view';
+import type { ArchetypeId } from '../src/lib/archetype';
 import { buildShareUrl, readOutfitLink } from '../src/lib/share-url';
 import { readPoseLink } from '../src/lib/share-pose';
 import { uploadQuery } from '../src/lib/share-preview';
@@ -147,6 +149,198 @@ test('a class change moves the camera only while it is still on the old class’
   assert.equal(reframe({ ...DEFAULT_VIEW, roll: 5 }, 'medium', 'heavy'), null, 'a rolled view stays');
   assert.equal(reframe(DEFAULT_VIEW, 'medium', 'light'), null, 'Light shares Medium’s framing: nothing to move');
   assert.equal(reframe(DEFAULT_VIEW, 'medium', 'medium'), null);
+});
+
+// The viewer's camera as CameraBridge drives it: a Canvas creates it (CharacterViewer's opening framing), each frame
+// places what nextCameraView returns, and the handle places views for the camera panel and reports where they landed,
+// as CameraBridge's handle does. The panel's own actions (recallView, changeView, holdView, resetView) drive it, so the
+// reason each passes is the one under test. `moves` counts the jumps the frames make.
+function viewerCamera() {
+  const camera = { view: cameraCreated(), moves: [] as string[] };
+  const handle: CameraHandle = {
+    get: () => camera.view,
+    set: (view, reason = 'choice') => { camera.view = roundView(view); cameraPlaced(reason, camera.view); return true; },
+    locked: () => false,
+  };
+  setCameraHandle(handle);
+  return {
+    camera,
+    handle,
+    frame() {
+      const next = nextCameraView(() => camera.view);
+      if (next) { camera.view = roundView(next); camera.moves.push(formatView(camera.view)); }
+    },
+  };
+}
+const nudge = (dy: number) => (now: CameraView): CameraView => ({ ...now, position: [now.position[0], now.position[1] + dy, now.position[2]] });
+
+test("a link's view stays when the body's class changes, even on a default framing, until Reset camera", () => {
+  const heavy = defaultViewFor('heavy');
+  try {
+    setFramingClass('medium'); // a fresh page: no body decided yet
+    const viewer = viewerCamera();
+    requestView(parseView('0_1_3.6_0_0.9_0')); // a Heavy link carrying Medium's framing
+    viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'the link opens on its view');
+    assert.ok(viewChosen(), 'a link’s view is chosen even on a default framing');
+    assert.ok(canReset(viewer.camera.view), 'Reset camera is offered on the default while a chosen view holds it');
+    setFramingClass('heavy'); // the Heavy body decided
+    viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'the bug: reframe() moved it to Heavy’s framing');
+    assert.deepEqual(shareableView(), DEFAULT_VIEW, 'a share from here carries the link’s view on');
+    setFramingClass('light'); viewer.frame(); setFramingClass('heavy'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'any number of class changes leave it');
+
+    resetView(viewer.handle); // Reset camera
+    assert.ok(sameView(viewer.camera.view, heavy));
+    assert.equal(viewChosen(), false);
+    assert.equal(canReset(viewer.camera.view), false, 'greyed out again: nothing left to reset');
+    setFramingClass('medium'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), 'after Reset the class is followed again');
+    setFramingClass('heavy'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, heavy));
+  } finally {
+    setFramingClass('medium');
+    setCameraHandle(null);
+  }
+});
+
+// The steward's review of #155 (2 Dec 2026): every panel pick was "chosen", so one that landed on the opening framing
+// pinned the camera there with Reset camera greyed out, and a Heavy body then kept Medium's framing, head cut off.
+test('a panel pick that lands on the class’s framing chooses nothing: Reset is greyed out and a class change reframes', () => {
+  const picks: [string, (handle: CameraHandle) => void][] = [
+    ['a saved view taken at the opening framing, recalled', handle => recallView(handle, { ...DEFAULT_VIEW })],
+    ['a coordinate nudged up and back', handle => {
+      changeView(handle, nudge(0.01));
+      assert.ok(viewChosen(), 'off the framing: chosen');
+      changeView(handle, nudge(-0.01));
+    }],
+    ['rolled, then Level', handle => {
+      changeView(handle, now => ({ ...now, roll: 5 }));
+      assert.ok(viewChosen(), 'rolled: chosen');
+      changeView(handle, now => ({ ...now, roll: 0 }));
+    }],
+  ];
+  try {
+    for (const [name, pick] of picks) {
+      setFramingClass('medium');
+      const viewer = viewerCamera();
+      pick(viewer.handle);
+      assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW), `${name}: on Medium’s framing`);
+      assert.equal(viewChosen(), false, `${name}: nothing chosen, the state Reset camera leaves`);
+      assert.equal(canReset(viewer.camera.view), false, `${name}: Reset greyed out, and nothing pinned behind it`);
+      setFramingClass('heavy'); viewer.frame();
+      assert.ok(sameView(viewer.camera.view, defaultViewFor('heavy')), `${name}: the Heavy body gets Heavy’s framing`);
+    }
+  } finally {
+    setFramingClass('medium');
+    setCameraHandle(null);
+  }
+});
+
+test('the camera panel’s reasons: a recall or typed view off the framing is chosen, Save view holds, Reset clears', () => {
+  try {
+    setFramingClass('medium');
+    const viewer = viewerCamera();
+    assert.deepEqual(holdView(viewer.handle), DEFAULT_VIEW, 'Save view on the opening framing holds it');
+    assert.equal(viewChosen(), false, 'a hold chooses nothing');
+    setFramingClass('heavy'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, defaultViewFor('heavy')), 'so the class is followed');
+
+    recallView(viewer.handle, tilted); // a saved view off the framing
+    assert.ok(viewChosen(), 'a recall is a choice');
+    holdView(viewer.handle);
+    assert.ok(viewChosen(), 'a hold keeps a chosen view chosen');
+    setFramingClass('medium'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, tilted), 'a recalled view stays');
+
+    resetView(viewer.handle);
+    assert.ok(sameView(viewer.camera.view, DEFAULT_VIEW) && !viewChosen(), 'Reset: the framing, nothing chosen');
+    changeView(viewer.handle, nudge(0.2)); // typed
+    assert.ok(viewChosen(), 'a typed view off the framing is a choice');
+    setFramingClass('heavy'); viewer.frame();
+    assert.ok(sameView(viewer.camera.view, nudge(0.2)(DEFAULT_VIEW)), 'a typed view stays');
+
+    // A new Canvas (Retry after a lost context, or the builder mounted again) starts on a default with nothing chosen.
+    setFramingClass('medium');
+    const next = viewerCamera();
+    assert.ok(sameView(next.camera.view, DEFAULT_VIEW) && !viewChosen());
+    setFramingClass('heavy'); next.frame();
+    assert.ok(sameView(next.camera.view, defaultViewFor('heavy')));
+  } finally {
+    setFramingClass('medium');
+    setCameraHandle(null);
+  }
+});
+
+// CharacterViewer's body load (lib/camera-view.ts loadBodyFramed). A frame here is the camera's step (CameraBridge, before
+// the draw), then the draw of whatever body the rig has added to the scene. The rig adds the body before its load
+// settles (CharacterRig.loadBody), and the frame loop keeps drawing while React catches up.
+function framedViewer() {
+  const viewer = viewerCamera();
+  let body: ArchetypeId | null = null;
+  const drawn: string[] = [];
+  const frame = () => { viewer.frame(); if (body) drawn.push(`${body} at ${formatView(viewer.camera.view)}`); };
+  const load = (archetype: ArchetypeId, cancelled = () => false) => loadBodyFramed(async () => { frame(); return archetype; },
+    async decided => { frame(); frame(); body = decided; frame(); }, cancelled); // downloading, then the body is in
+  return { viewer, frame, load, drawn };
+}
+
+// The steward's review of #155: reporting the class once `ready` came after the body was in the scene, so a Heavy link
+// (or Medium -> Heavy) drew Heavy on Medium's framing for a frame or more, then jumped.
+test('the camera is on the decided class’s framing before the body is drawn', async () => {
+  try {
+    setFramingClass('medium'); // a fresh page
+    const page = framedViewer();
+    page.frame();
+    assert.equal(await page.load('heavy'), true);
+    page.frame();
+    assert.equal(page.drawn[0], `heavy at ${formatView(defaultViewFor('heavy'))}`, 'the first frame that draws Heavy');
+    assert.deepEqual(page.viewer.camera.moves, [formatView(defaultViewFor('heavy'))], 'one move, before the body was in');
+
+    const stale = framedViewer(); // a load a newer one replaced before it decided (the effect's cleanup ran)
+    assert.equal(await stale.load('medium', () => true), false);
+    stale.frame();
+    assert.deepEqual(stale.viewer.camera.moves, [], 'a cancelled load does not move the camera');
+    assert.equal(getFramingClass(), 'heavy');
+  } finally {
+    setFramingClass('medium');
+    setCameraHandle(null);
+  }
+});
+
+// Builder -> Credits -> Back (2 Dec 2026): the builder's viewer mounts again. Its Canvas creates the camera at the class
+// last decided; the only report is the body load's decision, so the viewer's initial "medium" state never reaches the
+// camera. (That CharacterViewer reports nothing else is its wiring, checked in the browser: it calls setFramingClass
+// only through loadBodyFramed.)
+test('a viewer mounted again opens on the class last decided and moves at most once, when its own body is decided', async () => {
+  try {
+    setFramingClass('heavy'); // the Heavy body the builder had before Credits
+    const back = framedViewer();
+    assert.ok(sameView(back.viewer.camera.view, defaultViewFor('heavy')), 'the Canvas opens on Heavy’s framing');
+    back.frame(); back.frame(); // the first frames after mounting: nothing reported
+    await back.load('heavy');
+    back.frame();
+    assert.deepEqual(back.viewer.camera.moves, [], 'no move at all');
+    assert.ok(back.drawn.every(frame => frame === `heavy at ${formatView(defaultViewFor('heavy'))}`));
+
+    // What the wiring before f2c41e6 did: it reported the initial "medium" state as the viewer mounted.
+    setFramingClass('heavy');
+    const before = framedViewer();
+    setFramingClass('medium'); before.frame();
+    await before.load('heavy');
+    assert.equal(before.viewer.camera.moves.length, 2, 'the double jump: Medium’s framing, then Heavy’s');
+
+    setFramingClass('heavy');
+    const medium = framedViewer(); // back into a Medium outfit (a link, or an outfit picked elsewhere) after Heavy
+    medium.frame();
+    await medium.load('medium');
+    assert.deepEqual(medium.viewer.camera.moves, [formatView(DEFAULT_VIEW)], 'one move, onto Medium’s framing');
+    assert.equal(medium.drawn[0], `medium at ${formatView(DEFAULT_VIEW)}`, 'made before the Medium body is drawn');
+  } finally {
+    setFramingClass('medium');
+    setCameraHandle(null);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./helpers/load-catalog";
 import { randomizeBuild, seededRandom, RANDOM_SLOTS, CORE_SLOTS } from "../src/lib/randomize";
-import { issueUrl, issueBody, MAX_ISSUE_URL } from "../src/lib/issue-report";
+import { bodyLabel, issueUrl, issueBody, MAX_ISSUE_URL } from "../src/lib/issue-report";
+import { bodyTypeOn } from "../src/lib/archetype";
 import { SLOTS, type Slot } from "../src/lib/slots";
 import { resolveEquipmentSlots } from "../src/lib/equipment";
 
@@ -59,6 +60,29 @@ test("issue link carries the share link, items and context and stays under the U
   const many = Array.from({ length: 400 }, (_, n) => ({ ...items[0], id: `item-${n}`, name: "Long name ".repeat(5) }));
   assert.ok(issueUrl({ repositoryUrl: "https://github.com/o/r", shareUrl: "s", items: many, userAgent: "UA".repeat(500) }).length <= MAX_ISSUE_URL);
   assert.doesNotMatch(issueBody({ repositoryUrl: "r", shareUrl: "s", items: [] }), /reported item/);
+});
+
+// (2 Dec 2026) The report said "- Body: Medium" whatever the outfit, a leftover from when only Medium was built.
+test("an issue names the class and body type the viewer shows, and never claims Medium without being told", () => {
+  const body = (label: string) => issueBody({ repositoryUrl: "r", shareUrl: "s", items: [], body: label });
+  assert.match(body(bodyLabel("heavy", "masculine")), /^- Body: Heavy · Masculine$/m);
+  assert.match(body(bodyLabel("light", "masculine")), /^- Body: Light · Masculine$/m);
+  assert.match(body(bodyLabel("medium", "androgynous")), /^- Body: Medium · Androgynous$/m);
+  assert.equal(bodyLabel("heavy", "androgynous"), "Heavy · Masculine", "Androgynous is Medium only: Heavy shows Masculine");
+  assert.equal(bodyLabel("medium", "feminine"), "Medium · Masculine", "not offered to visitors yet: shown as Masculine");
+  assert.equal(bodyLabel("medium", "from-a-newer-site"), "Medium · Masculine");
+  assert.doesNotMatch(issueBody({ repositoryUrl: "r", shareUrl: "s", items: [] }), /Body:/, "no body given, no line");
+  const url = new URL(issueUrl({ repositoryUrl: "https://github.com/o/r", shareUrl: "s", items: [], body: bodyLabel("heavy", "masculine") }));
+  assert.match(url.searchParams.get("body")!, /- Body: Heavy · Masculine/, "it survives the link's encoding");
+});
+
+test("the body type shown on a class: the outfit's own where the class offers it, else Masculine", () => {
+  assert.equal(bodyTypeOn("androgynous", "medium"), "androgynous");
+  for (const archetype of ["light", "heavy"] as const) assert.equal(bodyTypeOn("androgynous", archetype), "masculine");
+  for (const archetype of ["light", "medium", "heavy"] as const) {
+    assert.equal(bodyTypeOn("masculine", archetype), "masculine");
+    assert.equal(bodyTypeOn(undefined, archetype), "masculine");
+  }
 });
 
 test('random outfits avoid full-body collisions and keep locked clothes/empty slots unchanged', () => {

@@ -1,4 +1,6 @@
 import { SLOT_LABELS, type Slot } from "./slots";
+import { ARCHETYPE_LABELS, bodyTypeOn, type ArchetypeId } from "./archetype";
+import { BODY_TYPE_LABELS } from "./body-type";
 
 // Builds a prefilled GitHub "new issue" link. Nothing is submitted: the person reviews the text on
 // GitHub and decides whether to file it. No backend or token is involved.
@@ -9,7 +11,7 @@ export interface IssueContext {
   shareUrl: string;           // stable outfit link that reproduces the build
   items: readonly IssueItem[];
   focus?: IssueItem;          // the item the report is about, when one was chosen
-  body?: string;              // body type label; only Medium is supported today
+  body?: string;              // the class and body type the viewer shows (bodyLabel); no line without it
   userAgent?: string;
   viewport?: { width: number; height: number; pixelRatio: number };
   catalog?: "public" | "developer";
@@ -17,6 +19,12 @@ export interface IssueContext {
 
 // GitHub rejects very long query strings; keep well under the common ~8 KB URL limit.
 export const MAX_ISSUE_URL = 7000;
+
+/** The report's body line: the class shown and the body type it shows on that class, e.g. "Heavy · Masculine" (an
+ *  Androgynous outfit shows as Masculine on Light and Heavy, as the viewer draws it). */
+export function bodyLabel(archetype: ArchetypeId, bodyType: unknown): string {
+  return `${ARCHETYPE_LABELS[archetype]} · ${BODY_TYPE_LABELS[bodyTypeOn(bodyType, archetype)]}`;
+}
 
 export function issueTitle(context: IssueContext): string {
   const subject = context.focus ? `${context.focus.name} (${SLOT_LABELS[context.focus.slot]})` : "Outfit preview";
@@ -37,7 +45,7 @@ export function issueBody(context: IssueContext): string {
       `- ${SLOT_LABELS[item.slot]}: ${item.name} \`${item.id}\` (${item.status})${item.id === context.focus?.id ? " **← reported item**" : ""}`),
     "",
     "## Context",
-    `- Body: ${context.body ?? "Medium"}`,
+    ...(context.body ? [`- Body: ${context.body}`] : []),
     ...(context.catalog ? [`- Catalog: ${context.catalog}`] : []),
     ...(context.viewport ? [`- Viewport: ${context.viewport.width}×${context.viewport.height} @${context.viewport.pixelRatio}x`] : []),
     ...(context.userAgent ? [`- Browser: ${context.userAgent}`] : []),

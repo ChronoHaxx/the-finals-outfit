@@ -1,4 +1,6 @@
 import type { Backdrop } from "./stage-lighting";
+import type { ArchetypeId } from "./archetype";
+import { FRAMING_SCALE, scaleForClass } from "./camera-view";
 
 /**
  * In-game scenes as backdrops (15 Nov 2026; scope and evidence in _docs/scene-backdrops-2026-11-12/). A scene replaces
@@ -70,6 +72,25 @@ export const SCENES: readonly SceneDef[] = Object.freeze([
     plate: { file: "s12-tunnel/plate-v1.webp", width: 3840, height: 1620 },
   },
 ]);
+
+/**
+ * The turntable camera for the class the viewer built (2 Dec 2026). The scenes' cameras are Medium's framing, which
+ * shows up to about 2.03 m at the body: Heavy (2.11 m) lost the top of its head. So, as the viewer's opening framing
+ * does (lib/camera-view.ts defaultViewFor), a class that would not fit gets the scene's camera scaled about the feet:
+ * it fills the picture as Medium does. Light and Medium get the scene's own camera, unchanged.
+ *
+ * Why this keeps a plate right where it matters: the scaled camera has the same field of view and looks in the same
+ * direction, so the horizon and anything far away land on the same pixels, and the feet (the centre of the scale) stay
+ * on the floor point the plate was drawn for. Only the middle distance shifts a little (Heavy's camera stands 0.15 m
+ * higher and 0.54 m further back). Widening the field of view instead would keep a plate exact, but a plate has no
+ * picture beyond its own edges, so it would leave bands of the fallback colour above and below it. A live stage is
+ * drawn from this camera (SceneStage.tsx), so it is exact either way.
+ */
+export function sceneCameraFor(scene: SceneDef, archetype: ArchetypeId): Readonly<SceneCamera> {
+  if ((FRAMING_SCALE[archetype] ?? 1) === 1) return scene.camera;
+  const { position, target, fov } = scene.camera;
+  return { position: scaleForClass(position, archetype), target: scaleForClass(target, archetype), fov };
+}
 
 /** Ids this or any future build may store: short, lower case. Unknown but well-formed ids are kept, never dropped. */
 export const SCENE_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;

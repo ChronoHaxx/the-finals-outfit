@@ -1,7 +1,8 @@
 import { useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
-  COORD_LIMIT, MAX_DISTANCE, VIEW_CAP, currentDefaultView, formatView, getCameraHandle, getFramingClass, liveViews,
-  sameView, subscribeCamera, viewsWritable, type CameraView, type SavedView, type Vec3,
+  COORD_LIMIT, MAX_DISTANCE, VIEW_CAP, canReset, changeView, currentDefaultView, formatView, getCameraHandle,
+  getFramingClass, holdView, liveViews, recallView, resetView, sameView, subscribeCamera, viewChosen, viewsWritable,
+  type CameraView, type SavedView, type Vec3,
 } from "../lib/camera-view";
 import { deleteCameraView, renameCameraView, saveCameraView, useSavedOutfits, type ViewChange } from "../store/useSavedOutfits";
 import { AxesIcon, PencilIcon, TrashIcon } from "./Icons";
@@ -32,8 +33,11 @@ export function CameraPanel() {
 
 const cameraSnapshot = () => {
   const handle = getCameraHandle();
-  // The class too: Reset camera's target changes with it (lib/camera-view.ts currentDefaultView).
-  return handle ? `${formatView(handle.get())}|${handle.locked() ? "locked" : "free"}|${getFramingClass()}` : "";
+  // The class too, and whether a view is chosen: Reset camera's target and whether it is offered change with them
+  // (lib/camera-view.ts currentDefaultView, canReset).
+  return handle
+    ? `${formatView(handle.get())}|${handle.locked() ? "locked" : "free"}|${getFramingClass()}|${viewChosen() ? "chosen" : ""}`
+    : "";
 };
 
 /** Degrees as the panel writes them, with a real minus sign. */
@@ -58,11 +62,10 @@ function CameraPanelBody() {
   const others = (library?.outfits ?? []).filter(r => r !== record)
     .flatMap(r => liveViews(r.cameraViews).map(saved => ({ saved, outfit: r.name, key: `${r.id}:${saved.id}` })));
 
-  // Typed values apply to the camera as it is now (it may have drifted since the field was focused).
-  const move = (change: (now: CameraView) => CameraView) => {
-    const now = handle?.get();
-    if (now) handle!.set(change(now));
-  };
+  // Typed values apply to the camera as it is now (it may have drifted since the field was focused). Off the class's
+  // framing, a typed or rolled view is a chosen one: class changes leave it alone until Reset camera (lib/camera-view.ts
+  // changeView, recallView, holdView, resetView).
+  const move = (change: (now: CameraView) => CameraView) => { if (handle) changeView(handle, change); };
   const setAxis = (part: "position" | "target", axis: number, value: number) => move(now => {
     const next = [...now[part]] as Vec3;
     next[axis] = value;
@@ -104,7 +107,8 @@ function CameraPanelBody() {
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs leading-snug text-fg-muted">Metres, y up; at most {MAX_DISTANCE} m from where it looks.</span>
-        <button type="button" onClick={() => move(() => currentDefaultView())} disabled={sameView(view, opening)}
+        {/* Offered off the framing, and on it while a chosen view (a link's) holds the camera there. */}
+        <button type="button" onClick={() => { if (handle) resetView(handle); }} disabled={!canReset(view)}
           className="h-8 shrink-0 border border-line px-2 text-xs hover:bg-ink-900 disabled:text-fg-dim disabled:hover:bg-transparent">Reset camera</button>
       </div>
     </fieldset>
@@ -113,7 +117,7 @@ function CameraPanelBody() {
       <span className="hud text-fg-muted">Saved views</span>
       {views.length > 0 ? <ul className="flex flex-col gap-1">
         {views.map(saved => <SavedViewRow key={saved.id} saved={saved} active={sameView(saved, view)} locked={locked}
-          editable={writable} onRecall={() => handle?.set(saved)}
+          editable={writable} onRecall={() => { if (handle) recallView(handle, saved); }}
           onRename={name => renameCameraView(saved.id, name)}
           onDelete={() => {
             const restore = deleteCameraView(saved.id);
@@ -124,9 +128,9 @@ function CameraPanelBody() {
       <button type="button" disabled={locked || !writable || views.length >= VIEW_CAP}
         onClick={() => {
           if (!handle) return;
-          // Hold the camera on the view being saved (a drag's inertia would otherwise carry it past).
-          const now = handle.get();
-          handle.set(now);
+          // Hold the camera on the view being saved (a drag's inertia would otherwise carry it past). Holding chooses
+          // nothing: saving the default framing still lets the camera follow the class.
+          const now = holdView(handle);
           report(saveCameraView(now), name => { track("camera_view_saved"); return `Saved “${name}”.`; });
         }}
         className="h-8 border border-line px-2 text-xs hover:bg-ink-900 disabled:cursor-not-allowed disabled:text-fg-muted disabled:hover:bg-transparent">
@@ -147,7 +151,8 @@ function CameraPanelBody() {
       <ul className="flex flex-col gap-1">
         {others.map(({ saved, outfit, key }) => (
           <li key={key}>
-            <ViewButton saved={saved} active={sameView(saved, view)} disabled={locked} onClick={() => handle?.set(saved)}>
+            <ViewButton saved={saved} active={sameView(saved, view)} disabled={locked}
+              onClick={() => { if (handle) recallView(handle, saved); }}>
               <span className="truncate">{saved.name}</span>
               <span className="shrink-0 truncate text-fg-dim">· {outfit}</span>
             </ViewButton>

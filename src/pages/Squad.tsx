@@ -8,8 +8,8 @@ import SquadViewer, { type MemberStatus } from "../components/SquadViewer";
 import { useBuildStore } from "../store/useBuildStore";
 import { useSavedOutfits } from "../store/useSavedOutfits";
 import {
-  addContestant, deleteSquad, dismissSquadNotice, newSquad, removeContestant, renameSquad, selectSquad, setSquadPreview,
-  squadPreviewEnabled, startSquads, useSquads, type OutfitSource,
+  addContestant, builderOutfitSource, deleteSquad, dismissSquadNotice, newSquad, removeContestant, renameSquad, selectSquad,
+  setSquadPreview, squadPreviewEnabled, startSquads, useSquads, type OutfitSource,
 } from "../store/useSquads";
 import type { ContestantRecord } from "../lib/squad-library";
 import type { SlotMap } from "../lib/outfit-library";
@@ -64,16 +64,14 @@ function SquadPage() {
   const full = !!snapshot && all.length >= snapshot.contestantCap;
   const onStatus = useCallback((next: Record<string, MemberStatus>) => setStatuses(next), []);
 
-  // The builder's outfit as it is on screen: the saved record when one is current (its labels and any fields this
-  // version does not know come along), else the unsaved draft's pieces.
+  // The builder's outfit as it is on screen, class included (useSquads.ts builderOutfitSource). Read only: the squad
+  // never writes the builder's store.
   const builderSource = (): OutfitSource => {
-    const { build, bodyType, playerNumber } = useBuildStore.getState();
-    const slots: SlotMap = Object.fromEntries(Object.entries(build).filter((e): e is [string, string] => !!e[1]));
     const cur = outfits?.current;
-    const record = cur?.kind === "record" ? outfits?.outfits.find(o => o.id === cur.id) : undefined;
-    if (record) return { ...record, slots, bodyType, playerNumber, name: record.name, outfitId: record.id };
-    const draft = cur?.kind === "draft" ? cur.draft : undefined;
-    return { slots, ...(draft?.labels ? { labels: draft.labels } : {}), bodyType, playerNumber, name: draft?.name ?? "Builder outfit" };
+    return builderOutfitSource(useBuildStore.getState(), {
+      record: cur?.kind === "record" ? outfits?.outfits.find(o => o.id === cur.id) : undefined,
+      draft: cur?.kind === "draft" ? cur.draft : undefined,
+    });
   };
   const addSaved = () => {
     const record = outfits?.outfits.find(o => o.id === pick);
@@ -122,6 +120,9 @@ function SquadPage() {
                   <p className="hud text-fg-dim">
                     {memberStatus?.error ?? (memberStatus?.loading ? "Loading…" : `${pieces(contestant.slots)} pieces`)}
                   </p>
+                  {/* A class this viewer cannot build, or pieces its class cannot wear yet (SquadViewer). */}
+                  {memberStatus?.notice && !memberStatus.error
+                    && <p role="status" className="mt-0.5 text-xs leading-snug text-fg-muted">{memberStatus.notice}</p>}
                 </div>
                 <button type="button" aria-label={`Remove ${contestantName(contestant, index)}`} title="Remove (undo for a few seconds)"
                   className="hud h-8 px-2 text-fg-muted hover:text-fg"

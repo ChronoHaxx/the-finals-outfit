@@ -89,11 +89,17 @@ export const sameView = (a: CameraView, b: CameraView) => formatView(a) === form
 // picture as Medium does. Light keeps Medium's framing, as it shipped (29 Nov 2026).
 export const FRAMING_SCALE: Record<ArchetypeId, number> = { light: 1, medium: 1, heavy: 1.15 };
 
+/** A point of Medium's framing moved for a class: scaled about the feet (the origin) by FRAMING_SCALE, to the
+ *  millimetre. Light and Medium get the point itself. Scenes use it too (lib/scenes.ts sceneCameraFor). */
+export function scaleForClass(point: Readonly<Vec3>, archetype: ArchetypeId): Vec3 {
+  const scale = FRAMING_SCALE[archetype] ?? 1;
+  return point.map(n => scale === 1 ? n : fixed(n * scale, 3)) as Vec3;
+}
+
 /** The opening framing for a class, at link precision. */
 export function defaultViewFor(archetype: ArchetypeId): CameraView {
-  const scale = FRAMING_SCALE[archetype] ?? 1;
-  const scaled = (v: Vec3) => v.map(n => n * scale) as Vec3;
-  return roundView({ position: scaled(DEFAULT_VIEW.position), target: scaled(DEFAULT_VIEW.target), roll: 0 });
+  return roundView({ position: scaleForClass(DEFAULT_VIEW.position, archetype),
+    target: scaleForClass(DEFAULT_VIEW.target, archetype), roll: 0 });
 }
 
 // The class the viewer's body is built for (CharacterViewer reports it). Reset camera, the share button (shareableView)
@@ -111,10 +117,108 @@ export const currentDefaultView = (): CameraView => defaultViewFor(framingClass)
 export const isDefaultView = (view: CameraView) => sameView(view, currentDefaultView());
 
 /** When the body's class changes from `from` to `to`: the view to move the camera to, or null to leave it where it is
- *  because it is not on `from`'s opening framing (a link's view, a recalled view, a move by hand). */
+ *  because it is not on `from`'s opening framing (a move by hand, or any view that differs from it). */
 export function reframe(live: CameraView, from: ArchetypeId, to: ArchetypeId): CameraView | null {
   const old = defaultViewFor(from), next = defaultViewFor(to);
   return !sameView(old, next) && sameView(live, old) ? next : null;
+}
+
+// Following the class (2 Dec 2026). The camera moves to a new class's opening framing only while it is still exactly on
+// the old class's AND no view has been chosen since the camera was made or last reset. A chosen view is a link's view
+// (even one that equals a default: a Heavy link carrying Medium's framing opens there and stays there when the Heavy
+// body builds), or a view picked in the camera panel (recalled, typed, the roll) that is off the class's framing. A
+// panel pick that lands exactly on the class's framing is that framing, the same state as after Reset camera: otherwise
+// a recalled "opening" view, a nudge up and back, or Level would leave the camera pinned on Medium's framing with Reset
+// greyed out, and Heavy's head cut off. Reset camera is offered whenever the camera is off the framing or a view is
+// chosen (canReset), so a chosen state can always be cleared. CameraBridge runs this every frame through
+// nextCameraView; its handle reports each placement through cameraPlaced.
+
+/** Why the camera is placed: a view chosen in the panel (typed, recalled, the roll), the camera held where it is (Save
+ *  view, which stops a drag's inertia and chooses nothing), or Reset camera. */
+export type PlaceReason = "choice" | "hold" | "reset";
+
+interface Framing {
+  /** The class whose opening framing the camera was created at, or last moved to by a class change. */
+  framedFor: ArchetypeId;
+  /** A chosen view is on screen: class changes leave the camera alone until Reset camera. */
+  chosen: boolean;
+}
+
+let framing: Framing = { framedFor: "medium", chosen: false };
+
+function setChosen(chosen: boolean) {
+  if (framing.chosen === chosen) return;
+  framing.chosen = chosen;
+  notifyCamera(); // the panel's Reset camera follows it
+}
+
+/** Whether a chosen view holds the camera (class changes leave it alone until Reset camera). */
+export const viewChosen = (): boolean => framing.chosen;
+
+/** A Canvas is creating its camera (CharacterViewer): where it stands, the current class's opening framing. Nothing is
+ *  chosen on a new camera. */
+export function cameraCreated(): CameraView {
+  framing = { framedFor: framingClass, chosen: false };
+  return defaultViewFor(framingClass);
+}
+
+/** The camera was placed through the handle (CameraBridge), for `reason`, and now shows `view`. */
+export function cameraPlaced(reason: PlaceReason, view: CameraView): void {
+  if (reason === "reset") setChosen(false);
+  else if (reason === "choice") setChosen(!sameView(view, currentDefaultView()));
+}
+
+/** One frame of the free camera (CameraBridge): a link's waiting view first (always a chosen view), then the class's
+ *  framing. The view to place, or null to leave the camera where it is. `live` (the camera now) is read only when
+ *  needed. */
+export function nextCameraView(live: () => CameraView): CameraView | null {
+  const link = takePendingView();
+  if (link) setChosen(true);
+  const from = framing.framedFor;
+  if (framingClass === from) return link;
+  framing.framedFor = framingClass;
+  return link ?? (framing.chosen ? null : reframe(live(), from, framingClass));
+}
+
+// The camera panel's actions (CameraPanel), kept here so the reason each one passes is tested with the state it drives.
+
+/** A saved view recalled: a choice. */
+export const recallView = (handle: CameraHandle, view: CameraView): boolean => handle.set(view, "choice");
+
+/** Typed numbers, the roll or Level, applied to the camera as it is now (it may have drifted since the field was
+ *  focused): a choice. */
+export const changeView = (handle: CameraHandle, change: (now: CameraView) => CameraView): boolean =>
+  handle.set(change(handle.get()), "choice");
+
+/** Save view's hold: the camera stays where it is (a drag's inertia would carry it past the view being saved) and
+ *  nothing is chosen. The view held. */
+export function holdView(handle: CameraHandle): CameraView {
+  const now = handle.get();
+  handle.set(now, "hold");
+  return now;
+}
+
+/** Reset camera: the class's opening framing, and the class is followed again. */
+export const resetView = (handle: CameraHandle): boolean => handle.set(currentDefaultView(), "reset");
+
+/** Whether Reset camera has anything to do: the camera is off the class's framing, or a chosen view holds it. */
+export const canReset = (view: CameraView): boolean => !sameView(view, currentDefaultView()) || framing.chosen;
+
+/**
+ * CharacterViewer's body load, as the camera sees it. `decide` settles the class the body is built for; the camera's
+ * framing follows it at once, before `build` loads the body and adds it to the scene, so no frame draws the new body on
+ * the old class's framing (the rig adds the body before its promise settles, and the frame loop keeps drawing). Nothing
+ * is reported before the decision, so a viewer mounted again (Builder -> Credits -> Back) stays on the framing its
+ * Canvas opened on until its own body is decided: its initial state is not a class. False when `cancelled()` turned
+ * true on the way (a newer body load owns the camera then).
+ */
+export async function loadBodyFramed(decide: () => Promise<ArchetypeId>, build: (archetype: ArchetypeId) => Promise<void>,
+  cancelled: () => boolean): Promise<boolean> {
+  const archetype = await decide();
+  if (cancelled()) return false;
+  setFramingClass(archetype);
+  await build(archetype);
+  return !cancelled();
 }
 
 /** The view's link parameter. */
@@ -170,8 +274,9 @@ export function subscribePendingView(listener: () => void): () => void {
 export interface CameraHandle {
   /** The camera now, at link precision. */
   get(): CameraView;
-  /** Moves the camera there. False while something else holds the camera still. */
-  set(view: CameraView): boolean;
+  /** Moves the camera there, for `reason` ("choice" when omitted: see PlaceReason). False while something else holds
+   *  the camera still. */
+  set(view: CameraView, reason?: PlaceReason): boolean;
   /** True while the camera cannot be moved by hand: OrbitControls are off (a scene backdrop's fixed camera). */
   locked(): boolean;
 }

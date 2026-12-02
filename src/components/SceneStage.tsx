@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import type { SceneDef } from "../lib/scenes";
+import { sceneCameraFor, type SceneDef } from "../lib/scenes";
+import type { ArchetypeId } from "../lib/archetype";
 import { useSceneView } from "./SceneMode";
 
 /**
@@ -16,7 +17,7 @@ import { useSceneView } from "./SceneMode";
  *   exactly as it does over the CSS gradient today, additive holograms included; the default path is untouched;
  * - the stage chooses its own tone curve for its self-lit planes.
  * The cost is a second WebGL context while a stage is shown. Its camera copies the viewer's turntable camera (fixed
- * position, the zoom's field of view).
+ * position for the class built, lib/scenes.ts sceneCameraFor; the zoom's field of view).
  */
 
 const STAGES: Record<string, ComponentType> = {
@@ -35,20 +36,21 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** Keeps the stage camera on the scene camera, with the turntable's field of view. */
-function StageCamera({ scene }: { scene: SceneDef }) {
+/** Keeps the stage camera on the scene camera for the class built, with the turntable's field of view. */
+function StageCamera({ scene, archetype }: { scene: SceneDef; archetype: ArchetypeId }) {
   const camera = useThree(s => s.camera) as THREE.PerspectiveCamera;
   const invalidate = useThree(s => s.invalidate);
   const fov = useSceneView(s => s.fov) ?? scene.camera.fov;
   useEffect(() => {
-    camera.position.set(...scene.camera.position);
-    camera.lookAt(...scene.camera.target);
+    const { position, target } = sceneCameraFor(scene, archetype);
+    camera.position.set(...position);
+    camera.lookAt(...target);
     camera.fov = fov;
     camera.near = 0.1;
     camera.far = 200;
     camera.updateProjectionMatrix();
     invalidate();
-  }, [camera, scene, fov, invalidate]);
+  }, [camera, scene, archetype, fov, invalidate]);
   return null;
 }
 
@@ -74,7 +76,7 @@ function StageComposer() {
   return null;
 }
 
-export default function SceneStage({ scene }: { scene: SceneDef }) {
+export default function SceneStage({ scene, archetype }: { scene: SceneDef; archetype: ArchetypeId }) {
   const Stage = STAGES[scene.id];
   const reduced = usePrefersReducedMotion();
   if (!Stage) return null;
@@ -85,13 +87,13 @@ export default function SceneStage({ scene }: { scene: SceneDef }) {
       frameloop={reduced ? "demand" : "always"}
       // Self-lit, soft and mostly out of focus in the game: no need for the full device resolution.
       dpr={[1, 1.5]}
-      camera={{ position: scene.camera.position, fov: scene.camera.fov, near: 0.1, far: 200 }}
+      camera={{ position: sceneCameraFor(scene, archetype).position, fov: scene.camera.fov, near: 0.1, far: 200 }}
       // No tone curve: the stage's colours are written to match the screenshot as it is on screen.
       gl={{ antialias: true, alpha: false, powerPreference: "low-power", toneMapping: THREE.NoToneMapping,
         outputColorSpace: THREE.SRGBColorSpace }}
       onCreated={({ gl }) => gl.setClearColor(0x010208, 1)}
     >
-      <StageCamera scene={scene} />
+      <StageCamera scene={scene} archetype={archetype} />
       <StageComposer />
       <Suspense fallback={null}><Stage /></Suspense>
     </Canvas>

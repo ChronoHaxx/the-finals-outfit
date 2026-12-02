@@ -53,7 +53,7 @@ footer and the roadmap's footer. In short:
 - **Tools** (used offline to prepare the models; none of their code runs on the
   site): [FModel](https://github.com/4sval/FModel) (GPL-3.0),
   [CUE4Parse](https://github.com/FabianFG/CUE4Parse) (Apache-2.0),
-  [UEFormat](https://github.com/h4lfheart/UEFormat) (GPL-3.0),
+  [UEFormat](https://github.com/h4lfheart/UEFormat) (GPL-3.0-or-later),
   [Blender](https://www.blender.org/) (GPL-2.0-or-later),
   [glTF-Transform](https://gltf-transform.dev/) (MIT),
   [sharp](https://sharp.pixelplumbing.com/) (Apache-2.0) and
