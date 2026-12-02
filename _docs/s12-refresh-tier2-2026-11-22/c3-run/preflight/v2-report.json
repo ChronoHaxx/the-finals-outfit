@@ -1,0 +1,42 @@
+{
+ "batch": "_docs/s12-refresh-tier2-2026-11-22/c3-run/v2/batch-attached.json",
+ "ids": 197,
+ "rebind": 180,
+ "A": {
+  "item parameter-gated (not implemented; :1151)": [
+   "hairs-longcurly: activates MI_Head_Scalp_LongCurly_Base OverrideParameters on ['shader_head_shader'] (another item's material); the viewe",
+   "hairs-longcurly-black: activates MI_Head_Scalp_LongCurly_Base OverrideParameters on ['shader_head_shader'] (another item's material); the viewe",
+   "hairs-longcurly-blonde: activates MI_Head_Scalp_LongCurly_Base OverrideParameters on ['shader_head_shader'] (another item's material); the viewe",
+   "hairs-longcurly-chocolatebrown: activates MI_Head_Scalp_LongCurly_Base OverrideParameters on ['shader_head_shader'] (another item's material); the viewe",
+   "hairs-longcurly-darkblonde: activates MI_Head_Scalp_LongCurly_Base OverrideParameters on ['shader_head_shader'] (another item's material); the viewe",
+   "hairs-longcurly-red: activates MI_Head_Scalp_LongCurly_Base OverrideParameters on ['shader_head_shader'] (another item's material); the viewe",
+   "hairs-longcurly-saltpepper: activates MI_Head_Scalp_LongCurly_Base OverrideParameters on ['shader_head_shader'] (another item's material); the viewe"
+  ],
+  "rebound material bound through a parameter variant (never staged; :1102)": [
+   "hairs-longcurly-black M_Hair MI_LongCurly_Black",
+   "hairs-longcurly-blonde M_Hair MI_LongCurly_Black",
+   "hairs-longcurly-chocolatebrown M_Hair MI_LongCurly_Black",
+   "hairs-longcurly-darkblonde M_Hair MI_LongCurly_Black",
+   "hairs-longcurly-red M_Hair MI_LongCurly_Black",
+   "hairs-longcurly-saltpepper M_Hair MI_LongCurly_Black"
+  ],
+  "cohort id binds no rebound material plainly (:1150)": [
+   "hairs-longcurly-black",
+   "hairs-longcurly-blonde",
+   "hairs-longcurly-chocolatebrown",
+   "hairs-longcurly-darkblonde",
+   "hairs-longcurly-red",
+   "hairs-longcurly-saltpepper"
+  ],
+  "rebind never needed by an implemented item, so never staged (:1102)": [
+   "MI_LongCurly_Black"
+  ]
+ },
+ "B": {
+  "ok": false,
+  "error": "ValueError: rebindKeptMaterials names a material the batch did not stage: ['/Game/Discovery/Characters/Hairs/LongCurly/MI_LongCurly_Black.MI_LongCurly_Black']",
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\CHRONO~1\\AppData\\Local\\Temp\\claude\\21112230cb37900f\\30c5288d-2a1e-41a5-a8fb-a816e639f5e9\\scratchpad\\c3-preflight.py\", line 153, in <module>\n    pab.index(args)\n  File \"E:\\Coding\\the-finals-outfit\\scripts/shader-probe/prepare-attached-batch.py\", line 357, in index\n    d.stage_index(args)\n  File \"E:\\Coding\\the-finals-outfit\\scripts\\shader-probe\\prepare-accessory-defaults.py\", line 1102, in stage_index\n    if not_staged: raise ValueError(f'rebindKeptMaterials names a material the batch did not stage: {not_staged}')\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: rebindKeptMaterials names a material the batch did not stage: ['/Game/Discovery/Characters/Hairs/LongCurly/MI_LongCurly_Black.MI_LongCurly_Black']\n"
+ },
+ "A_failures": 20,
+ "variantsKept": "6 of 6"
+}
