@@ -1,0 +1,81 @@
+{
+ "assumed": [
+  "/Game/Discovery/Characters/Casual/Assets/BasicTshirt/SK_Casual_BasicTshirt_H.SK_Casual_BasicTshirt_H",
+  "/Game/Discovery/Characters/Casual/Assets/TallSneakers/SK_Casual_TallSneakers_H.SK_Casual_TallSneakers_H\r",
+  "/Game/Discovery/Characters/StarterSet/Assets/Sneakers/SK_Sneakers_H.SK_Sneakers_H",
+  "/Game/Discovery/Characters/StarterSet/Assets/TShirt/SK_StarterSet_TShirt_H.SK_StarterSet_TShirt_H"
+ ],
+ "presets": 352,
+ "presetsWhole": 38,
+ "blockersPerPreset": {
+  "0": 38,
+  "1": 103,
+  "2": 83,
+  "3": 70,
+  "4": 31,
+  "5+": 27
+ },
+ "facePiecesNotModelled": 35,
+ "byCategory": {
+  "skipped: medium changed in the game": {
+   "blockers": 80,
+   "presetsHeldOffAlone": 37,
+   "presetsTouched": 160
+  },
+  "refused: UV0 differs (proof 3/3')": {
+   "blockers": 49,
+   "presetsHeldOffAlone": 21,
+   "presetsTouched": 91
+  },
+  "not on the source route (Medium-first)": {
+   "blockers": 156,
+   "presetsHeldOffAlone": 13,
+   "presetsTouched": 112
+  },
+  "skipped: live Medium reweighted": {
+   "blockers": 27,
+   "presetsHeldOffAlone": 9,
+   "presetsTouched": 50
+  },
+  "refused: other proof": {
+   "blockers": 30,
+   "presetsHeldOffAlone": 8,
+   "presetsTouched": 58
+  },
+  "skipped: class body not proven": {
+   "blockers": 10,
+   "presetsHeldOffAlone": 4,
+   "presetsTouched": 21
+  },
+  "refused: read not current": {
+   "blockers": 8,
+   "presetsHeldOffAlone": 4,
+   "presetsTouched": 27
+  },
+  "refused: skin joints differ": {
+   "blockers": 36,
+   "presetsHeldOffAlone": 4,
+   "presetsTouched": 48
+  },
+  "refused: material slots differ": {
+   "blockers": 6,
+   "presetsHeldOffAlone": 1,
+   "presetsTouched": 10
+  },
+  "skipped: swap conflict": {
+   "blockers": 1,
+   "presetsHeldOffAlone": 1,
+   "presetsTouched": 1
+  },
+  "Light offset rule": {
+   "blockers": 6,
+   "presetsHeldOffAlone": 1,
+   "presetsTouched": 5
+  },
+  "skipped: medium not in the active index": {
+   "blockers": 7,
+   "presetsHeldOffAlone": 0,
+   "presetsTouched": 2
+  }
+ }
+}
