@@ -15,7 +15,7 @@ refuses any other). The live index before this release is b5327514 (v20).
 | Light G2 (`archetypes-2026-11-22/light-g2-apply-2026-11-30/`) | `publish-list.lf.tsv` 881a48e8 | 11 |
 | Heavy kit (`archetypes-2026-11-22/heavy-kit-apply-2026-12-01/`) | `publish-list.kit.tsv` efa92b05 | 20 |
 
-## Gate (`gate-v1.log`, `expected-lists.tsv`)
+## Gate (`gate-v1.txt`, `expected-lists.tsv`)
 - Plan v21 (7fba4827…, 50,442 files: 20,000 / 20,000 / 10,452) against v20 (49,692).
 - **754 added = exactly the union of the 5 lists**, 1 changed (`assets.json`), and 4 named removals: the two tiger
   materials (`.json` and `.glsl`) in `reconstructed-s12-c1-v1` and `reconstructed-s12-c2-v1`, which the tiger patch
@@ -29,7 +29,7 @@ refuses any other). The live index before this release is b5327514 (v20).
 | Route leaves | 41925c06 (170) / 141bb377 (654) | **01b0e1a4** (149) / **fd6c80d7** (678) |
 
 - Staging hard-linked everything except new files from the v20 folders (leaf 1: 0 fresh; leaf 2: 10 fresh; control: 748
-  fresh). Cloudflare took 1 + 5 + 748 new files (`run-upload.log`).
+  fresh). Cloudflare took 1 + 5 + 748 new files (`run-upload.txt`).
 - The upload folders are in the root's `scripts/generated/release-2026-12-01/_assets-upload/`.
 - Rollback: the "Before" hosts.
 
