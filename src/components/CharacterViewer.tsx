@@ -260,8 +260,11 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const requestedArchetype: ArchetypeId = ARCHETYPES.includes(archetypeOf(outfitArchetype))
     ? archetypeOf(outfitArchetype) : "medium";
   const [bodyArchetype, setBodyArchetype] = useState<ArchetypeId>("medium");
-  // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it).
-  useEffect(() => { setFramingClass(bodyArchetype); }, [bodyArchetype]);
+  // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it),
+  // reported only once that body is built. A viewer mounted again (Builder -> Credits -> Back) creates its camera at the
+  // class last built (cameraCreated); reporting the initial "medium" state before its own body exists made a Heavy
+  // camera jump to Medium's framing and back (2 Dec 2026).
+  useEffect(() => { if (ready) setFramingClass(bodyArchetype); }, [ready, bodyArchetype]);
   // A scene's fixed camera follows it too (lib/scenes.ts sceneCameraFor).
   const framingClass = useSyncExternalStore(subscribeCamera, getFramingClass);
   // A class the index lacks (the body load owns it) and the selected items the class cannot build yet (each outfit pass

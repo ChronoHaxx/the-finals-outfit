@@ -218,6 +218,28 @@ test('a recalled or typed view stays through a class change; holding the camera 
   }
 });
 
+// Builder -> Credits -> Back (2 Dec 2026): the builder's viewer mounts again. Its Canvas creates the camera at the class
+// last built; the viewer reports a class only once its own body is built (CharacterViewer: `ready`), never its initial
+// Medium state, which made a Heavy camera jump to Medium's framing and back.
+test('a viewer mounted again opens on the class last built and moves at most once, when its body is built', () => {
+  try {
+    setFramingClass('heavy'); // the Heavy body the builder had built before Credits
+    const back = viewerCamera();
+    assert.ok(sameView(back.camera.view, defaultViewFor('heavy')), 'the Canvas opens on Heavy’s framing');
+    back.frame(); back.frame(); // frames while the body loads: nothing reported yet
+    setFramingClass('heavy'); back.frame(); // the Heavy body built
+    assert.deepEqual(back.camera.moves, [], 'no move at all');
+
+    setFramingClass('heavy');
+    const medium = viewerCamera(); // back into a Medium outfit (a link, or an outfit picked elsewhere) after Heavy
+    medium.frame();
+    setFramingClass('medium'); medium.frame(); // the Medium body built
+    assert.deepEqual(medium.camera.moves, [formatView(DEFAULT_VIEW)], 'one move, onto Medium’s framing');
+  } finally {
+    setFramingClass('medium');
+  }
+});
+
 // ---------------------------------------------------------------------------------------------------------------------
 // The stored list.
 
