@@ -46,7 +46,7 @@ import type { ScreenshotContext } from "../rig/ViewerScreenshot";
 import { LightingPanel, SunShortcut } from "./LightingPanel";
 import { CameraPanel } from "./CameraPanel";
 import { CameraBridge, cameraCreatedFor } from "./CameraBridge";
-import { defaultViewFor, getFramingClass, setFramingClass } from "../lib/camera-view";
+import { defaultViewFor, getFramingClass, setFramingClass, subscribeCamera } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
 import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
@@ -266,6 +266,8 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const [bodyArchetype, setBodyArchetype] = useState<ArchetypeId>("medium");
   // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it).
   useEffect(() => { setFramingClass(bodyArchetype); }, [bodyArchetype]);
+  // A scene's fixed camera follows it too (lib/scenes.ts sceneCameraFor).
+  const framingClass = useSyncExternalStore(subscribeCamera, getFramingClass);
   // A class the index lacks (the body load owns it) and the selected items the class cannot build yet (each outfit pass
   // owns it: rig/OutfitPass.ts classUnavailableItems). Two owners, two states, so neither clears the other.
   const [classFallbackNotice, setClassFallbackNotice] = useState<string | null>(null);
@@ -423,7 +425,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       className="relative h-full w-full"
       style={{ background: backdropCss(backdrop) }}
     >
-      {scene && <SceneBackdrop scene={scene} />}
+      {scene && <SceneBackdrop scene={scene} archetype={framingClass} />}
       {/* The key remounts the Canvas only for Retry after a lost graphics context. The look's tone mapping and exposure
           change live: r3f re-applies the gl props below on a re-render, and the still-view accumulator rebuilds its
           output pass for a new tone mapping and restarts its history. */}
@@ -481,7 +483,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
           makeDefault
           enabled={!scene}
         />
-        {scene && <SceneTurntable scene={scene} root={rig.root} />}
+        {scene && <SceneTurntable scene={scene} root={rig.root} archetype={framingClass} />}
         {showLightMarkers && !uiHidden && <LightMarkers dark={darkBackdrop} />}
       </Canvas>
       {contextLost && <div className="absolute inset-0 z-20">

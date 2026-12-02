@@ -89,11 +89,17 @@ export const sameView = (a: CameraView, b: CameraView) => formatView(a) === form
 // picture as Medium does. Light keeps Medium's framing, as it shipped (29 Nov 2026).
 export const FRAMING_SCALE: Record<ArchetypeId, number> = { light: 1, medium: 1, heavy: 1.15 };
 
+/** A point of Medium's framing moved for a class: scaled about the feet (the origin) by FRAMING_SCALE, to the
+ *  millimetre. Light and Medium get the point itself. Scenes use it too (lib/scenes.ts sceneCameraFor). */
+export function scaleForClass(point: Readonly<Vec3>, archetype: ArchetypeId): Vec3 {
+  const scale = FRAMING_SCALE[archetype] ?? 1;
+  return point.map(n => scale === 1 ? n : fixed(n * scale, 3)) as Vec3;
+}
+
 /** The opening framing for a class, at link precision. */
 export function defaultViewFor(archetype: ArchetypeId): CameraView {
-  const scale = FRAMING_SCALE[archetype] ?? 1;
-  const scaled = (v: Vec3) => v.map(n => n * scale) as Vec3;
-  return roundView({ position: scaled(DEFAULT_VIEW.position), target: scaled(DEFAULT_VIEW.target), roll: 0 });
+  return roundView({ position: scaleForClass(DEFAULT_VIEW.position, archetype),
+    target: scaleForClass(DEFAULT_VIEW.target, archetype), roll: 0 });
 }
 
 // The class the viewer's body is built for (CharacterViewer reports it). Reset camera, the share button (shareableView)

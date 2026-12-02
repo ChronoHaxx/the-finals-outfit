@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_CAMERA, SCENES, SCENE_ID, plateScale, sceneById, sceneUrl, wrapAngle } from "../src/lib/scenes";
+import { DEFAULT_CAMERA, SCENES, SCENE_ID, plateScale, sceneById, sceneCameraFor, sceneUrl, wrapAngle } from "../src/lib/scenes";
+import { defaultViewFor } from "../src/lib/camera-view";
 import { DEFAULT_LOOK, describeLook, isDefaultLook, menuS12Look, sanitizeLook, studioLook } from "../src/lib/stage-lighting";
 import { mergedLook } from "../src/lib/lighting-store";
 
@@ -23,6 +24,47 @@ test("scene ids are unique, well formed, and each scene's camera is the viewer's
     assert.equal(scene.fallback.scene, undefined, `${scene.id}: the fallback is plain colours`);
     if (scene.kind === "plate") assert.ok(scene.plate?.file && scene.plate.width > 0 && scene.plate.height > 0);
   }
+});
+
+// The scene camera per class (2 Dec 2026): Medium's framing showed up to about 2.03 m at the body and Heavy stands 2.114 m.
+// At the body the picture reaches up to about target.y + distance * tan(fov / 2) (the camera looks nearly level).
+const pictureTop = ({ position: p, target: t, fov }: { position: number[]; target: number[]; fov: number }) =>
+  t[1] + Math.hypot(p[0] - t[0], p[1] - t[1], p[2] - t[2]) * Math.tan((fov / 2) * Math.PI / 180);
+const HEIGHTS = { light: 2.114 / 1.15 * 0.85, medium: 2.114 / 1.15, heavy: 2.114 };
+// Where a world point lands in the picture, as a unit direction from the camera (the same direction = the same pixel
+// for cameras that share their orientation and field of view).
+const towards = (camera: { position: number[] }, point: number[]) => {
+  const d = point.map((n, i) => n - camera.position[i]);
+  const length = Math.hypot(...d);
+  return d.map(n => n / length);
+};
+const near = (a: number[], b: number[], tolerance: number) => a.every((n, i) => Math.abs(n - b[i]) < tolerance);
+
+test("a scene's camera follows the class built: Light and Medium unchanged, Heavy scaled about the feet", () => {
+  for (const scene of SCENES) {
+    assert.equal(sceneCameraFor(scene, "medium"), scene.camera, `${scene.id}: Medium is the scene's own camera`);
+    assert.equal(sceneCameraFor(scene, "light"), scene.camera, `${scene.id}: Light as it shipped`);
+    assert.ok(pictureTop(scene.camera) < HEIGHTS.heavy, `${scene.id}: the bug, Heavy's head out of the picture`);
+    for (const archetype of ["light", "medium", "heavy"] as const)
+      assert.ok(pictureTop(sceneCameraFor(scene, archetype)) > HEIGHTS[archetype] * 1.08,
+        `${scene.id} ${archetype}: ${pictureTop(sceneCameraFor(scene, archetype)).toFixed(3)} m, room above the head`);
+
+    const heavy = sceneCameraFor(scene, "heavy");
+    assert.equal(heavy.fov, scene.camera.fov, `${scene.id}: the same field of view, so the zoom and a plate's size hold`);
+    assert.deepEqual({ position: heavy.position, target: heavy.target },
+      { position: defaultViewFor("heavy").position, target: defaultViewFor("heavy").target },
+      `${scene.id}: the same rule as the viewer's opening framing`);
+  }
+});
+
+test("Heavy's scene camera keeps a plate right where it matters: the feet and the far distance land where they were", () => {
+  const scene = SCENES.find(s => s.kind === "plate")!;
+  const medium = scene.camera, heavy = sceneCameraFor(scene, "heavy");
+  assert.ok(near(towards(heavy, heavy.target), towards(medium, medium.target), 1e-3), "it looks the same way");
+  assert.ok(near(towards(heavy, [0, 0, 0]), towards(medium, [0, 0, 0]), 1e-3), "the feet stay on the plate's floor point");
+  const far = [0, 2, -500]; // down the tunnel
+  assert.ok(near(towards(heavy, far), towards(medium, far), 2e-3), "the far tunnel and horizon stay put");
+  assert.ok(!near(towards(heavy, [1, 0, -2]), towards(medium, [1, 0, -2]), 1e-3), "only the middle distance shifts");
 });
 
 test("a known scene id is kept through storage", () => {
