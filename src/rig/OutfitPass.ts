@@ -43,6 +43,7 @@ function toRigDecal(decal: NonNullable<Item["decal"]>): RigDecal {
       uvOffsetX: l.uvOffsetX,
       colorOverride: l.colorOverride,
       colorMultiply: l.colorMultiply,
+      branch: l.branch,
       tint: l.tint,
       emissive: l.emissive,
       faceShadowRoughness: l.faceShadowRoughness,

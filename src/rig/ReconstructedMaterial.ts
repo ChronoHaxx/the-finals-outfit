@@ -357,6 +357,27 @@ async function loadPackedTexture(resource: SamplerPackResource, base: string): P
   return texture;
 }
 
+/**
+ * The M_Face neck fade through its compiled masked tail (Texturer cross-check finding 3, 1 Dec 2026). The sliced program
+ * stops at the gated fade f = lerp(1, sat(R(T_Face_NeckFade) * FadeAmount), NeckFadeEnabled). The base pass then adds a
+ * dither d = ((2y + x) mod 5 + blue noise) * 0.16665, subtracts 0.5 and 0.01, and discards where 1.02 x - 0.3333 < 0
+ * (M_Face asm:504-578, the same constants in all four assemblies the 30 M_Face heads use). d is uniform on
+ * [0, 5 * 0.16665), so a fragment is kept with probability clamp((f + span - threshold) / span, 0, 1). Alpha hashing that
+ * fraction reproduces the dithered clip's coverage; hashing f itself kept about 1/1.2 of it. Pixel depth offset is still
+ * not applied.
+ */
+export const M_FACE_NECK_TAIL = { ditherStep: 0.16665, ditherLevels: 5, bias: -0.5, offset: -0.01, gain: 1.02, clip: 0.3333 } as const;
+const NECK_SPAN = M_FACE_NECK_TAIL.ditherStep * M_FACE_NECK_TAIL.ditherLevels;
+const NECK_THRESHOLD = -(M_FACE_NECK_TAIL.bias + M_FACE_NECK_TAIL.offset) + M_FACE_NECK_TAIL.clip / M_FACE_NECK_TAIL.gain;
+/** The kept fraction of a gated neck fade f (see M_FACE_NECK_TAIL). */
+export function neckFadeKeptFraction(f: number): number {
+  return Math.min(Math.max((f + NECK_SPAN - NECK_THRESHOLD) / NECK_SPAN, 0), 1);
+}
+/** The same as GLSL, around an opacity expression. */
+export function neckFadeKeptGlsl(opacity: string): string {
+  return `clamp((${opacity} + ${(NECK_SPAN - NECK_THRESHOLD).toFixed(8)}) / ${NECK_SPAN.toFixed(8)}, 0.0, 1.0)`;
+}
+
 const SURFACE_STRUCT = `
 struct ReconstructedSurface {
   vec3 baseColor;
@@ -467,6 +488,10 @@ export async function loadReconstructedMaterial(url: string, view: SurfaceView =
       && manifest.skinCoverage !== 'neck-fade-stubble') || !manifest.skinSurface))
     throw new Error('Unsupported recovered skin coverage');
   const neckFade = manifest.skinCoverage !== undefined;
+  // (1 Dec 2026) The plain M_Face neck fade's coverage is the kept fraction of its compiled dithered tail
+  // (M_FACE_NECK_TAIL). The stubble variant lerps after the dither, a different tail, so it keeps the raw fade.
+  const neckTail = manifest.skinCoverage === 'neck-fade' && manifest.sourceRoot === 'M_Face';
+  const coverageOpacity = (opacity: string) => neckTail ? neckFadeKeptGlsl(opacity) : `clamp(${opacity}, 0.0, 1.0)`;
   const maskedClip = !!manifest.maskedClip;
   // 29 Oct 2026 (w85, decision #14): an attachment-family surface's dither-free cut-out (the player-name mask). Its
   // opacity is exactly 0 or 1 and its coverage is UV-only, so the alpha-hash and UV-only shadow paths keep or discard
@@ -783,7 +808,8 @@ export async function loadReconstructedMaterial(url: string, view: SurfaceView =
         material.userData.coveragePolicy = maskedClip ? manifest.maskedClip!.policy
           : parametric ? manifest.parametricOpacity!.policy
           : masked ? "raw material coverage with Three alpha hashing; native TAA pending" : undefined;
-        material.userData.skinOpacityPolicy = neckFade ? 'source neck mask and enable; preview alpha hashing; native dither, discard and depth offset pending'
+        material.userData.skinOpacityPolicy = neckTail ? 'source neck mask and enable through the compiled dithered clip (kept fraction, alpha hashed); depth offset pending'
+          : neckFade ? 'source neck mask and enable; preview alpha hashing; native dither, discard and depth offset pending'
           : manifest.skinSurface ? "existing preview coverage; native opacity pending" : undefined;
         // Counts and plan key so a run can be proven against the manifest. A
         // small sampler count is a budget fact, never an acceptance signal.
@@ -793,7 +819,7 @@ export async function loadReconstructedMaterial(url: string, view: SurfaceView =
           const texture = textures.get(resource.key);
           if (texture) material.userData[resource.kind === "pack" ? `recoveredPack${resource.index}` : resource.texture.id] = texture;
         }
-        material.customProgramCacheKey = () => `recovered-v13:${manifest.shaderSha256}:${plan.cacheKey}:${view}:${mesh.geometry.hasAttribute("tangent")}:${needsUv1}:${!!skinOptions?.preserveAlpha}:${worldSurface}:${manifest.normalSpace}:${neckFade}:${glass}:${maskedClip}:${parametric}:${genericFaceSign}${hairMetallic ? ":hair-metallic" : ""}${worldFaceSign ? ":world-face-sign" : ""}${worldCameraBasis.length ? ":world-camera-basis" : ""}${hueKeeping ? ":hue-keeping" : ""}${vertexOffset ? `:offset:${vertexOffset}` : ""}${thin ? `:thin:${thinPass ?? "single"}` : ""}${DEV_CLOTH_SKY && manifest.viewDependentCloth ? ":dev-cloth-sky" : ""}${DEV_CLOTH_SSS !== null && manifest.viewDependentCloth && !hair ? `:dev-cloth-sss:${DEV_CLOTH_SSS}` : ""}${manifest.subsurfaceShading && !hair && STUDIO_LIGHTING_V2 ? ":subsurface" : ""}${hair && DEV_HAIR_UE_SCATTER ? ":dev-hair-ue-scatter" : ""}${hair && DEV_HAIR_NO_SHADOW ? ":dev-hair-no-shadow" : ""}${hair && DEV_HAIR_AO_ONE ? ":dev-hair-ao-one" : ""}`;
+        material.customProgramCacheKey = () => `recovered-v13:${manifest.shaderSha256}:${plan.cacheKey}:${view}:${mesh.geometry.hasAttribute("tangent")}:${needsUv1}:${!!skinOptions?.preserveAlpha}:${worldSurface}:${manifest.normalSpace}:${neckFade}${neckTail ? "-tail" : ""}:${glass}:${maskedClip}:${parametric}:${genericFaceSign}${hairMetallic ? ":hair-metallic" : ""}${worldFaceSign ? ":world-face-sign" : ""}${worldCameraBasis.length ? ":world-camera-basis" : ""}${hueKeeping ? ":hue-keeping" : ""}${vertexOffset ? `:offset:${vertexOffset}` : ""}${thin ? `:thin:${thinPass ?? "single"}` : ""}${DEV_CLOTH_SKY && manifest.viewDependentCloth ? ":dev-cloth-sky" : ""}${DEV_CLOTH_SSS !== null && manifest.viewDependentCloth && !hair ? `:dev-cloth-sss:${DEV_CLOTH_SSS}` : ""}${manifest.subsurfaceShading && !hair && STUDIO_LIGHTING_V2 ? ":subsurface" : ""}${hair && DEV_HAIR_UE_SCATTER ? ":dev-hair-ue-scatter" : ""}${hair && DEV_HAIR_NO_SHADOW ? ":dev-hair-no-shadow" : ""}${hair && DEV_HAIR_AO_ONE ? ":dev-hair-ao-one" : ""}`;
         if (hueKeeping) material.userData.emissiveExposurePolicy = 'hue-keeping preview exposure: peak channel scaled to 1 (signoffs-2026-10-29.json)';
         if (numberProgram) material.userData.playerNumberAuthored = numberProgram.authored;
         const number = numberProgram ? playerNumberUniforms(material, numberProgram.authored, manifest.itemId, numberOwner) : undefined;
@@ -914,7 +940,7 @@ export async function loadReconstructedMaterial(url: string, view: SurfaceView =
             ${subsurfaceShading ? `recoveredSubsurfaceColor = max(recovered.subsurfaceColor, vec3(0.0));
             recoveredSubsurfaceAo = recovered.ao;` : devClothSss ? `recoveredSubsurfaceColor = ${DEV_CLOTH_SSS!.toFixed(4)} * recovered.baseColor;
             recoveredSubsurfaceAo = recovered.ao;` : ""}
-            ${masked || parametric || (glass && view === 'lit') || thinPass ? "diffuseColor.a *= clamp(recovered.opacity, 0.0, 1.0);" : ""}
+            ${masked || parametric || (glass && view === 'lit') || thinPass ? `diffuseColor.a *= ${coverageOpacity("recovered.opacity")};` : ""}
             ${manifest.skinSurface && skinOptions?.preserveAlpha && !neckFade ? `
               #ifdef USE_MAP
                 diffuseColor.a *= texture2D(map, vMapUv).a;
@@ -1038,7 +1064,7 @@ export async function loadReconstructedMaterial(url: string, view: SurfaceView =
           shadow.defines = { ...shadow.defines, ...(needsUv1 ? { USE_UV1: "" } : {}) };
           shadow.userData.recoveredCoverage = true;
           shadow.userData.recoveredSamplers = planReport;
-          shadow.customProgramCacheKey = () => `recovered-coverage-v3:${manifest.coverageShaderSha256}:${plan.cacheKey}:${needsUv1}:${hair}:${maskedClip}${hairMetallic ? ":hair-metallic" : ""}${coverageLocal ? ":local" : ""}${vertexOffset ? `:offset:${vertexOffset}` : ""}`;
+          shadow.customProgramCacheKey = () => `recovered-coverage-v3:${manifest.coverageShaderSha256}:${plan.cacheKey}:${needsUv1}:${hair}:${maskedClip}${neckTail ? ":neck-tail" : ""}${hairMetallic ? ":hair-metallic" : ""}${coverageLocal ? ":local" : ""}${vertexOffset ? `:offset:${vertexOffset}` : ""}`;
           const number = coverageNumber ? playerNumberUniforms(shadow, coverageNumber.authored, manifest.itemId, numberOwner) : undefined;
           shadow.onBeforeCompile = shader => {
             // Shadow maps redraw for every accumulator sample, so the shadow's coverage converges the same way.
@@ -1074,7 +1100,7 @@ export async function loadReconstructedMaterial(url: string, view: SurfaceView =
               // the Karis hair kind's never is, so it keeps the synthetic white.
               ReconstructedGeometry g = ReconstructedGeometry(vec3(0.0), vec3(1.0,0.0,0.0), vec3(0.0,0.0,1.0),
                 vec3(0.0,0.0,1.0), 1.0, vec3(0.0)${hair ? ', vec4(1.0)' : hairMetallic ? ', vRecoveredColor' : ''});
-              diffuseColor.a *= clamp(recoveredSurface(vRecoveredUv0, vRecoveredUv1, g).opacity, 0.0, 1.0);
+              diffuseColor.a *= ${coverageOpacity("recoveredSurface(vRecoveredUv0, vRecoveredUv1, g).opacity")};
             `);
           };
           return shadow;

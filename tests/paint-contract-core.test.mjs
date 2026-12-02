@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { baseFaceRules, paintContract, readMaterialInstance, SLOTS } from "../scripts/shader-probe/paint-contract-core.mjs";
+import { baseFaceRules, mergeContractLayer, paintContract, readMaterialInstance, SLOTS } from "../scripts/shader-probe/paint-contract-core.mjs";
 
 // The remaining paint contracts are derived from the compiled shader's uniform values, never from
 // the MI's metadata alone. These fixtures mirror the FModel exports and the uniforms recorded by
@@ -145,3 +145,22 @@ function ARMS_SPEC() {
     vectors: { BodyPaintPlacement: placement(-1) }, textures: PAINT_TEXTURES, streaming: stream(1, 1),
   };
 }
+
+// Review of #152 (1 Dec 2026): a rerun must not drop what another writer added to the layer (branch, normalOverride).
+test("a prepared layer keeps the fields other writers added, in place, and takes the contract's own", () => {
+  const previous = { target: "head", colorPath: "old_c.png", uv: 0, uvScale: [1, 1], uvLayout: "sourceBodyPaint",
+    colorOverride: 0, colorMultiply: "nonMasked", surfacePath: "old_m.png", surfaceOverride: 1, normalOverride: 1 };
+  const fresh = { target: "head", colorPath: "new_c.png", uv: 0, uvScale: [1, 1], uvLayout: "sourceBodyPaint",
+    colorOverride: 1, colorMultiply: "nonMasked", branch: "tattoo" };
+  const merged = mergeContractLayer(previous, fresh);
+  assert.deepEqual(Object.keys(merged), ["target", "colorPath", "uv", "uvScale", "uvLayout", "colorOverride", "colorMultiply",
+    "normalOverride", "branch"], "the existing order, without the surface the contract no longer has, branch appended");
+  assert.equal(merged.normalOverride, 1);
+  assert.equal(merged.colorPath, "new_c.png");
+  assert.equal(merged.branch, "tattoo");
+  assert.equal(mergeContractLayer({ ...fresh, normalOverride: 0.5 }, { ...fresh, branch: undefined }).branch, undefined,
+    "a contract on the paint branch removes a stale tattoo mark");
+  assert.deepEqual(mergeContractLayer(undefined, fresh), fresh, "a new layer is the contract");
+  assert.throws(() => mergeContractLayer(previous, { ...fresh, normalOverride: 1 }), /not a contract layer field/);
+  assert.throws(() => mergeContractLayer(previous, { ...fresh, target: "body" }), /cannot replace a head layer/);
+});

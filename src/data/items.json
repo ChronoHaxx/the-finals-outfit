@@ -2044,7 +2044,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 1,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167312,7 +167313,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167336,7 +167338,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.10000000149011612,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167359,7 +167362,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -167371,7 +167375,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167394,7 +167399,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167417,7 +167423,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167440,7 +167447,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167463,7 +167471,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.15000000596046448,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -167475,7 +167484,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.15000000596046448,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167498,7 +167508,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167521,7 +167532,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.07000000029802322,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167544,7 +167556,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167567,7 +167580,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.47999998927116394,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     }
@@ -167589,7 +167603,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167613,7 +167628,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.10000000149011612,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167637,7 +167653,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.10000000149011612,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167660,7 +167677,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167683,7 +167701,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -167695,7 +167714,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167718,7 +167738,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167742,7 +167763,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 1,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167765,7 +167787,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167788,7 +167811,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167811,7 +167835,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -167823,7 +167848,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167846,7 +167872,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -167858,7 +167885,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167881,7 +167909,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167904,7 +167933,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -167916,7 +167946,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167939,7 +167970,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167962,7 +167994,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.15000000596046448,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -167985,7 +168018,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.20000000298023224,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168008,7 +168042,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -168020,7 +168055,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168044,7 +168080,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168067,7 +168104,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -168079,7 +168117,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168104,7 +168143,8 @@
           "uvOffsetX": -1,
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.15000000596046448,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168128,7 +168168,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.4000000059604645,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168151,7 +168192,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168174,7 +168216,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -168186,7 +168229,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168209,7 +168253,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.15000000596046448,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168232,7 +168277,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168255,7 +168301,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -168267,7 +168314,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -168290,7 +168338,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.10000000149011612,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     },
@@ -259849,7 +259898,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -259861,7 +259911,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     }
@@ -262536,7 +262587,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     }
@@ -262559,7 +262611,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     }
@@ -262583,7 +262636,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.30000001192092896,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         },
         {
           "target": "head",
@@ -262595,7 +262649,8 @@
           ],
           "uvLayout": "sourceBodyPaint",
           "colorOverride": 0.4000000059604645,
-          "colorMultiply": "nonMasked"
+          "colorMultiply": "nonMasked",
+          "branch": "tattoo"
         }
       ]
     }

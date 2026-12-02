@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import { baseFaceRules, paintContract, readMaterialInstance } from "./paint-contract-core.mjs";
+import { baseFaceRules, mergeContractLayer, paintContract, readMaterialInstance } from "./paint-contract-core.mjs";
 
 const IDS = [
   "bodycosmetics-bodypaint-90sskateboarder-01",
@@ -87,6 +87,7 @@ async function main() {
       const definition = read(`public/models/reconstructed-assembly-v2/items/${id}.json`);
       if (definition.formatVersion !== 1 || definition.id !== id) throw new Error("invalid source item definition");
       const layers = [], evidence = [], copies = [];
+      const existing = before.has(id) ? JSON.parse(before.get(id)).decal?.layers ?? [] : [];
       for (const rule of baseFaceRules(definition)) {
         const miFile = sourceFile(rule.materialPath, ".json");
         const evaluated = evaluation.find((e) => e.id === id && e.slot === rule.slot);
@@ -119,10 +120,18 @@ async function main() {
         }
 
         const { layer } = contract;
-        layers.push({ target: layer.target, colorPath, uv: layer.uv, uvScale: layer.uvScale,
+        // The branch is the contract's own (the MI's TattooColor vs BodyPaintColor); absent is the body-paint branch.
+        const fresh = { target: layer.target, colorPath, uv: layer.uv, uvScale: layer.uvScale,
           ...(layer.uvOffsetX !== undefined ? { uvOffsetX: layer.uvOffsetX } : {}),
           uvLayout: layer.uvLayout, colorOverride: layer.colorOverride, colorMultiply: layer.colorMultiply,
-          ...(surface ? { surfacePath: surface.path, surfaceOverride: 1 } : {}) });
+          ...(surface ? { surfacePath: surface.path, surfaceOverride: 1 } : {}),
+          ...(contract.branch === "tattoo" ? { branch: "tattoo" } : {}) };
+        const previous = existing.filter((l) => l.target === layer.target);
+        if (previous.length > 1) throw new Error(`${rule.slot}: ${previous.length} existing ${layer.target} layers to update`);
+        // A later converter may own the item now (sweat-01 moved to w57's assets): refuse rather than revert its work.
+        const owner = previous[0]?.colorPath?.split("/").slice(0, -1).join("/");
+        if (owner && owner !== OUT) throw new Error(`${rule.slot}: the ${layer.target} layer now comes from ${owner}; not reverting it`);
+        layers.push(mergeContractLayer(previous[0], fresh));
         evidence.push({ slot: rule.slot, matchingTags: rule.matchingTags, branch: contract.branch, shader: contract.shader,
           sourceMi: miFile, sourceMiSha256: evaluated.sourceMiSha256, assemblySha256: evaluated.assemblySha256,
           glsl: `${REPORT_DIR}/shader/${evaluated.glsl}`, registers: evaluated.registers, trace: contract.trace,
