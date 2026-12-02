@@ -5,22 +5,25 @@
 The site gains the Heavy contestant and a credits page. The review catches a Heavy outfit that breaks, a piece that
 silently disappears when you switch class, or the credits page failing to open.
 
-- PRs: integration check [#151](https://github.com/ChronoHaxx/the-finals-outfit/pull/151) **run 8** over #141, #146,
-  #148 and #149 (docs), [#150](https://github.com/ChronoHaxx/the-finals-outfit/pull/150) (credits, with the review fixes),
+- PRs: integration check [#151](https://github.com/ChronoHaxx/the-finals-outfit/pull/151) **run 9** over #141, #146,
+  #148 and #149 (docs), [#150](https://github.com/ChronoHaxx/the-finals-outfit/pull/150) (credits, with the review fixes
+  and, at 7a2ffb2, the game-file tools named as you chose),
   [#153](https://github.com/ChronoHaxx/the-finals-outfit/pull/153) (converter, scripts only),
   [#152](https://github.com/ChronoHaxx/the-finals-outfit/pull/152) (shader fixes, with its review fixes: it passed its own
   check on 1 Dec, 22:30Z) and [#144](https://github.com/ChronoHaxx/the-finals-outfit/pull/144) (Heavy public, with the
   Heavy camera fix).
-- Test this revision: `claude/integration-check-2026-12-01` at the **run 8** head named in the combined ask (main 9f80feb
-  plus those eight heads). The 3D files are this PC's local index **3d495267**, the one the v21 release uploads.
+- Test this revision: `claude/integration-check-2026-12-01` at run 9, **e4a894a** (run 8, 02d8afa, plus #150 at
+  7a2ffb2: only `src/data/credits.ts` and `CREDITS.md` differ), main 9f80feb plus those eight heads, #144 at 8887a42. The 3D files are this PC's local index **3d495267**, the one the v21 release uploads.
 - Open: http://127.0.0.1:5186/?reconstructed=1 after the command below (it opens that for you). Keep the
   `?reconstructed=1`: without it this review server shows the old 3D path, and Heavy falls back to Medium. The live
   site needs no switch.
 - Prerequisites: none beyond this PC. No account, no secrets.
 - Approximate hands-on time: 10 minutes.
 - Agent checks: steps 1-6 **PASS on run 6** (d48d645, 1 Dec 22:35-22:50Z), except one defect: on Heavy the default
-  camera cut off the top of the head. Fixed on #144 (the opening framing scales with the class). Run 8 re-check:
-  pending.
+  camera cut off the top of the head. Fixed on #144 (the opening framing scales with the class). Steps 1-6 and the
+  step 7 link **PASS on run 8** (02d8afa, 1 Dec 23:05-23:12Z).
+- Known issue, not fixed in this batch: in a **scene backdrop** (Season 12 menu or intro tunnel) the scene's fixed
+  camera is framed for Medium, so Heavy's head is cut off there. Outside scenes Heavy is framed whole.
 - User checks: **PENDING**. Agent results do not tick the boxes below.
 
 ## Get it running
@@ -43,14 +46,16 @@ Item searches look in the open category only, and items show the game's names (f
 - [ ] **2. Heavy:** under **Class**, click **HEAVY**. Expected: the bigger contestant, the whole body in the picture
   with room above the head, still in the whole starting outfit, and no "left off" notice. Then open **Lower Body**,
   search **Tutu** and wear **Tutu Skirt With Tights Nylon**. Expected: worn on Heavy, no notice. It is a full-body piece,
-  so it replaces the T-shirt and jeans.
+  so it replaces the T-shirt and jeans, and a message says "Removed SPECTATOR STANDARD: it can't be worn with Tutu
+  Skirt With Tights Nylon" with **UNDO**.
 - [ ] **3. A piece not on Heavy yet:** still on Heavy, open **Upper Body**, search **Bounty** and wear **BOUNTY CUT**.
   Expected: a notice "Not on Heavy yet: BOUNTY CUT…"; the face and shoes stay on. (A top takes the full-body tutu off,
   as in the game.)
 - [ ] **4. Switch back:** under **Class**, click **MEDIUM**. Expected: Bounty Cut is now worn (the outfit kept it), the
   camera shows the Medium body as before, and **Androgynous** can be picked again.
 - [ ] **5. Credits:** click **Credits** in the footer under the outfit panel. Expected: the "Credits & licences" page
-  lists Embark, the tools with their licences, Finals Texturer, and meshoptimizer and fflate among the libraries.
+  lists Embark; the tools with their licences, including FModel, CUE4Parse and UEFormat, each with what it is used for;
+  the FModel Discord's THE FINALS thread; Finals Texturer; and meshoptimizer and fflate among the libraries.
   **Full licence texts…** opens a text file; on this review server it only says the texts are collected when the site is
   built (every CI build writes and checks the real file). **← Back to your outfit** returns to your outfit.
 - [ ] **6. Ordinary outfit:** open **Outfits** (top of the category list), pick any in-game outfit, click **WEAR THIS
@@ -79,10 +84,29 @@ blush): https://the-finals-outfit-share.chronohaxx.workers.dev/s/1WwGqPHchRiM?o=
 - Agent, run 6 (d48d645 on local index 3d495267, 1 Dec 22:35-22:50Z, Browser pane at 1280x800): 1 PASS; 2 PASS but
   the head cut off at the default camera (measured: the picture reaches 2.03 m at the body, Heavy stands 2.11 m); 3, 4,
   5 and 6 PASS. Step 5's licence link shows the dev placeholder, as expected on this server.
-- Agent, run 8: pending. (Run 7, 079e0e9, added #152 to run 6 but still had the old #144.)
-- Tested revision/build (user): pending
-- User reported at: pending
-- Passed / failed / untested step numbers: pending
-- Explicitly waived checks, if any: none yet. The 22 Nov standing waiver covers manual checks, so the user may waive these.
-- Readiness: pending
-- Merge authorization: not yet given (the combined ask)
+- Agent, run 8 (02d8afa on local index 3d495267, 1 Dec 23:05-23:12Z, Browser pane at 1280x800, beside the WuWa
+  encode's CPU phase with the steward's OK): 1-6 PASS.
+  - Heavy is framed whole (camera 0, 1.15, 4.14 looking at 1.035); Medium is back to 0, 1, 3.6 when switched.
+  - A camera moved by hand stays where it is across a class change; Reset camera then goes to the class's framing.
+  - Back from Credits on Heavy settles on Heavy's framing (it passes through Medium's while the body loads).
+  - Step 2 shows #152's new "Removed … can't be worn with …" message with Undo.
+  - Step 7's link, opened on this build before the release: Light, 10 pieces (body paint and blush included), no
+    notice.
+  - Known issue: Heavy's head is cut off in scene backdrops (fixed scene camera, src/lib/scenes.ts).
+  - (Run 7, 079e0e9, added #152 to run 6 but still had the old #144.)
+- Agent, run 9 (e4a894a = run 8 + #150 7a2ffb2, CI green): the Credits page of the 7a2ffb2 production build (private-word
+  check on), 1 Dec 23:17-23:20Z: FModel, CUE4Parse and UEFormat named with what each is for and their licences, the
+  FModel Discord thread named, the licence file served (20 packages). Run 8's results stand for everything else (no
+  other file differs).
+- Tested revision/build (user): not run by the user.
+- User reported at: 2026-12-02 ~00:01Z, the user's typed reply to the combined ask, word for word: "go".
+- Passed / failed / untested step numbers: user steps 1-6 untested by the user (agent PASS above).
+- Explicitly waived checks, if any: steps 1-6 under the user's 22 Nov standing waiver of manual checks on all PRs; the
+  user answered the ask with "go" without running them.
+- Readiness: ready (agent checks PASS on run 8 and run 9's Credits page; CI green on every head).
+- Merge authorization: "go" (2026-12-02 ~00:01Z). Merged 00:02-00:04Z in order with --match-head-commit: #141
+  7e857b6, #146 461a770, #148 3c6e2f7, #149 14fa577, #150 7a2ffb2, #152 b5719f1, #153 97e0e14; main ea8f70b (tree
+  identical to run 9 before #144), deployed 00:04-00:07Z.
+- Upload: v21 uploaded 2 Dec 21:26-21:56Z as an E:-lane job (the PC was off from ~01Z, then the steward re-queued it).
+  Every check passed (README.md). #144 is bumped to control 8dfa5134 and leaves 01b0e1a4/fd6c80d7 in the same commit as
+  this record; merge after CI green and CLEAN on that head. Live checks 7-8: pending until #144 is live.

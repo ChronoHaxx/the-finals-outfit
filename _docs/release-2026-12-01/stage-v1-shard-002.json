@@ -1,0 +1,23 @@
+{
+  "dryRun": false,
+  "output": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\release-2026-12-01\\_assets-upload\\v21-release-20261201-reconstruction-002",
+  "shard": "reconstruction-002",
+  "files": 10452,
+  "bytes": 5017721935,
+  "rewrittenIndices": [],
+  "manifestSha256": "7f6b94c4bd38ec76d3b76288b23708acd858f65698b1ccdf4e2bd4cf3b5b8a22",
+  "linkedFromPrevious": 10439,
+  "encodedFresh": 10,
+  "fresh": [
+    "models/reconstructed-tiger-teamcolour-v1/materials/04ecc3eb9c043bdf.rgba.gz.bin",
+    "models/reconstructed-tiger-teamcolour-v1/materials/0f62b0d67c82166e.rgba.gz.bin",
+    "models/reconstructed-tiger-teamcolour-v1/materials/24336638d371b1ca.rgba.gz.bin",
+    "models/reconstructed-tiger-teamcolour-v1/materials/2aaec4c72d828d4b.rgba.gz.bin",
+    "models/reconstructed-tiger-teamcolour-v1/materials/98e17cee7816447c.rgba.gz.bin",
+    "models/reconstructed-tiger-teamcolour-v1/materials/f0cd2510cf1376d2.rgba.gz.bin",
+    "models/reconstructed-tiger-teamcolour-v1/materials/mi-starterset-pants-tiger-teamltm.glsl",
+    "models/reconstructed-tiger-teamcolour-v1/materials/mi-starterset-pants-tiger-teamltm.json",
+    "models/reconstructed-tiger-teamcolour-v1/materials/mi-streetwear-hoodie-tiger-teamltm.glsl",
+    "models/reconstructed-tiger-teamcolour-v1/materials/mi-streetwear-hoodie-tiger-teamltm.json"
+  ]
+}
