@@ -12,22 +12,10 @@ import { useEffect, useState } from "react";
 //   VITE_AR_QUICK_LOOK = "on" | "query" (only with ?arquicklook=1) | anything else, off. The dev server also honours
 //   the query parameter.
 
+import { BUILD_QUICK_LOOK_FLAG, quickLookAllowed } from "./ar-flag";
+export { quickLookAllowed, quickLookFlag, type QuickLookFlag } from "./ar-flag";
+
 export type ArRoute = "webxr" | "quick-look";
-export type QuickLookFlag = "on" | "query" | "off";
-
-/** The build's Quick Look setting. Unknown values are off: a typo never ships the file route. */
-export function quickLookFlag(value: string | undefined): QuickLookFlag {
-  const flag = value?.trim().toLowerCase();
-  return flag === "on" || flag === "query" ? flag : "off";
-}
-
-/** Whether this page may offer Quick Look: the build turned it on, or allows it per visit and the address asks. */
-export function quickLookAllowed(flag: QuickLookFlag, search: string, devServer: boolean): boolean {
-  if (flag === "on") return true;
-  if (flag !== "query" && !devServer) return false;
-  const value = new URLSearchParams(search).get("arquicklook");
-  return value === "1" || value === "on";
-}
 
 /** The parts of `navigator` WebXR detection reads. */
 export interface XrNavigator {
@@ -95,20 +83,20 @@ export function arFramebufferScale(canvasDpr: number, deviceDpr: number): number
 
 // Read once, when the app starts: a share link's tidy-up may rewrite the address before the viewer mounts. (import.meta.env
 // is undefined when tests import this file under Node.)
-const QUICK_LOOK_FLAG = quickLookFlag(import.meta.env?.VITE_AR_QUICK_LOOK);
-const QUICK_LOOK_ON = typeof window !== "undefined" && quickLookAllowed(QUICK_LOOK_FLAG,
+const QUICK_LOOK_ON = typeof window !== "undefined" && quickLookAllowed(BUILD_QUICK_LOOK_FLAG,
   window.location.search || hashQuery(window.location.hash), !!import.meta.env?.DEV);
 
-/** Which AR route this device and build offer, or null; settles after one async check (null meanwhile). */
-export function useArRoute(): ArRoute | null {
+/** Which AR route this device and build offer, or null; settles after one async check (null meanwhile).
+ *  `quickLookInBuild`: the caller's build-time constant, false when the build left the Quick Look code out. */
+export function useArRoute(quickLookInBuild: boolean): ArRoute | null {
   const [route, setRoute] = useState<ArRoute | null>(null);
   useEffect(() => {
     let live = true;
-    const quickLookOn = QUICK_LOOK_ON;
+    const quickLookOn = quickLookInBuild && QUICK_LOOK_ON;
     webXrArSupported(navigator as unknown as XrNavigator, window.isSecureContext)
       .then(webXr => { if (live) setRoute(chooseArRoute(webXr, quickLookSupported(document, navigator), quickLookOn)); });
     return () => { live = false; };
-  }, []);
+  }, [quickLookInBuild]);
   return route;
 }
 

@@ -11,6 +11,8 @@
 // roadmap and the patch notes (vite.config.ts, `feature-guide-text`). Name a control the way the control names itself.
 // A hint is one line, starts with a verb, and says what the control does, not where it is.
 
+import { BUILD_QUICK_LOOK_FLAG } from "../lib/ar-flag";
+
 /** A feature some deployments leave out; its entry is used only where the feature exists. */
 export type GuideCondition = "chinals" | "sharePreview";
 
@@ -41,6 +43,13 @@ export interface Feature {
   only?: GuideCondition;
 }
 
+/** What brings up View in AR: Android's WebXR in every build; iPhone and iPad (AR Quick Look) only where the build turns
+ *  it on for everyone (src/lib/ar-flag.ts; review of #158). Both forms are checked as public text. */
+export const AR_VIEW_NEEDS = {
+  android: "An Android phone or tablet with AR",
+  anyPhone: "A phone or tablet with AR",
+} as const;
+
 export const FEATURES = [
   // Build
   { id: "items", group: "build", name: "Items", hint: "Pick a slot, then a piece to put it on.", noMark: true },
@@ -69,7 +78,7 @@ export const FEATURES = [
   { id: "hide-ui", group: "shoot", name: "Hide UI", hint: "Leave only the character on screen for a clean shot.", keys: ["H"] },
   { id: "full-screen", group: "shoot", name: "Full screen", hint: "Fill the whole screen with the character. Esc leaves." },
   { id: "ar-view", group: "shoot", name: "View in AR", hint: "Stand the contestant in your room at life size, through the camera.",
-    needs: "A phone or tablet with AR" },
+    needs: BUILD_QUICK_LOOK_FLAG === "on" ? AR_VIEW_NEEDS.anyPhone : AR_VIEW_NEEDS.android },
   { id: "graphics", group: "shoot", name: "Graphics", hint: "Set quality, anti-aliasing and resolution, or show the frame rate." },
 ] as const satisfies readonly Feature[];
 
@@ -150,6 +159,7 @@ export function featureGuideStrings(): { text: string; where: string }[] {
     }
     feature.keys?.forEach(key => out.push({ text: key, where: at(`"${feature.id}" key`) }));
   }
+  for (const [id, text] of Object.entries(AR_VIEW_NEEDS)) out.push({ text, where: at(`"ar-view" needs (${id})`) });
   for (const [id, text] of Object.entries(TOUR_TEXT)) out.push({ text, where: at(`tour "${id}"`) });
   for (const [id, nudge] of Object.entries(NUDGES)) {
     out.push({ text: nudge.title, where: at(`nudge "${id}" title`) });

@@ -46,6 +46,22 @@ test("both forms of the page pass the public-text check, and only the named form
   assert.deepEqual(creditsLintExempt(false), []);
 });
 
+// Review of PR #158: the page described iPhone AR that the default build does not have. The Quick Look credit is there
+// only in a build that carries Quick Look (src/lib/ar-flag.ts); both forms pass the public-text check.
+test("the AR Quick Look credit shows only in a build with Quick Look, and both forms are clean", () => {
+  const names = (quickLook: boolean) => creditSections(NAME_GAME_FILE_TOOLS, quickLook).flatMap(s => s.credits.map(c => c.name));
+  assert.ok(!names(false).includes("model-viewer"), "default build: no iPhone AR to credit");
+  assert.ok(names(true).includes("model-viewer"), "a build with Quick Look credits the pattern it follows");
+  assert.ok(!CREDIT_SECTIONS.flatMap(s => s.credits).some(c => /Quick Look|iPhone/.test(c.what)), "this build (flag unset): no iPhone AR claim");
+  for (const quickLook of [false, true]) {
+    const problems = creditStrings(creditSections(NAME_GAME_FILE_TOOLS, quickLook))
+      .flatMap(({ text, where }) => lintPublicText(text, where, parseDenylist(process.env.PUBLIC_TEXT_DENYLIST), creditsLintExempt()));
+    assert.deepEqual(problems, [], `quickLook=${quickLook}`);
+  }
+  // Android's route is in every build, and three.js's credit says so.
+  assert.match(credits.find(c => c.name === "three.js")!.what, /View in AR/);
+});
+
 test("every credit says what it is for, and links only over https", () => {
   for (const credit of credits) {
     assert.ok(credit.name.trim(), "a name");

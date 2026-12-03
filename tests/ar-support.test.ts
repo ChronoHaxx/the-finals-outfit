@@ -69,6 +69,17 @@ test("WebXR wins where it exists; Quick Look only where allowed; otherwise no AR
   assert.equal(chooseArRoute(false, false, true), null, "desktop");
 });
 
+// Review of PR #158: the Guide said View in AR needs "a phone or tablet with AR", but the default build has no iPhone AR.
+test("the Guide's View in AR condition matches the build: Android unless Quick Look is on for everyone", async () => {
+  const { AR_VIEW_NEEDS, featureById, featureGuideStrings } = await import("../src/data/feature-guide");
+  const { BUILD_QUICK_LOOK_FLAG } = await import("../src/lib/ar-flag");
+  assert.equal(BUILD_QUICK_LOOK_FLAG, "off", "under Node, as in a build without the variable");
+  assert.equal(featureById("ar-view")?.needs, AR_VIEW_NEEDS.android);
+  assert.match(AR_VIEW_NEEDS.android, /Android/);
+  const linted = featureGuideStrings().map(({ text }) => text);
+  for (const text of Object.values(AR_VIEW_NEEDS)) assert.ok(linted.includes(text), `"${text}" is checked as public text`);
+});
+
 test("a placed contestant turns to face the viewer", () => {
   const front = (yaw: number) => ({ x: Math.sin(yaw), z: Math.cos(yaw) }); // the rig's +Z after turning by yaw
   const cases = [

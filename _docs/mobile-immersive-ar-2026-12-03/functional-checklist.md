@@ -37,14 +37,19 @@ that is broken after AR.
   camera at the floor*, then a white ring on the floor; tap: the contestant stands on the ring, life-size (about your
   height; a Heavy noticeably taller), facing you, animating, with a shadow if the look's sun casts one. Walk round
   them. **Move** picks another spot; **Exit AR** returns to the builder with the camera where it was.
-- [ ] **5. Android after AR:** orbit, pick another item, open Capture. Expected: everything works as before AR; the view
-  looks as sharp as before (the still view recovers).
-- [ ] **6. Android full screen and install:** full screen hides Chrome's bars; Chrome's menu offers Install app (or Add
+- [ ] **5. Android after AR:** orbit, pick another item, open Capture; turn the phone sideways and back. Expected:
+  everything works as before AR; the view fills the stage at the new size (not the old one, never blank) and looks as
+  sharp as before (the still view recovers).
+- [ ] **6. Android AR from full screen:** tap the full-screen button, then **View in AR** (top of the right-hand column),
+  place the contestant, **Exit AR**. Expected: AR starts as in step 4; afterwards the builder is usable, full screen or
+  not, with nothing cut off and the controls reachable; turning the phone during AR leaves no wrong-sized view.
+- [ ] **7. Android full screen and install:** full screen hides Chrome's bars; Chrome's menu offers Install app (or Add
   to Home screen), and the installed app opens without the address bar.
-- [ ] **7. Desktop:** the builder looks as before; no **View in AR** button; full screen still shows the worded **Exit
-  full screen** button and Esc leaves.
+- [ ] **8. Desktop:** the builder looks as before; no **View in AR** button; the Guide lists View in AR as needing an
+  Android phone or tablet; the Credits page names no iPhone AR (default build); full screen still shows the worded
+  **Exit full screen** button and Esc leaves.
 
-If something fails, stop at that step and report its number and what happened. Reply "1-7 pass" (using the actual
+If something fails, stop at that step and report its number and what happened. Reply "1-8 pass" (using the actual
 step numbers), or e.g. "4 fails: the contestant floats above the floor".
 
 ## Recorded result

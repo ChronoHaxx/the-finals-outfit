@@ -62,6 +62,11 @@ const ARCHETYPES = archetypesFor(archetypeAccess());
 const NAIL_MASK_URL = modelUrl("models/decals/_shared/nailmask.webp");
 // The AR Quick Look bake's image size per UV tile: a phone's memory, and a figure seen from a metre or two away.
 const QUICK_LOOK_TEXTURE_SIZE = 512;
+// Whether this build carries AR Quick Look at all (lib/ar-flag.ts). vite.config.ts defines import.meta.env.VITE_AR_QUICK_LOOK
+// as "on", "query" or "off", so in a production build with it off this is the literal false: every branch it guards is
+// dead code, and the Quick Look chunk (rig/ArQuickLook.ts, three's USDZ writer) is not emitted. The dev server keeps it,
+// for ?arquicklook=1. tests/ar-quick-look-build.test.ts builds the app both ways to hold this.
+const QUICK_LOOK_IN_BUILD = import.meta.env.DEV || import.meta.env.VITE_AR_QUICK_LOOK !== "off";
 
 // Browser harness contract (visual-diff and shader-probe checks): `__rigIdle` is false while
 // body or outfit work is in flight and true once that work settles, including after a failure.
@@ -257,7 +262,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const hideFeature = useFeature("hide-ui", "Hide UI for a clean look (H; H or Esc brings it back)");
   const fullScreenFeature = useFeature("full-screen", immersive?.immersive ? "Exit full screen (Esc)" : "Full screen: hide everything but the character");
   // View in AR (lib/ar-support.ts): WebXR where the device has it, Quick Look where the build allows it, else no button.
-  const arRoute = useArRoute();
+  const arRoute = useArRoute(QUICK_LOOK_IN_BUILD);
   const arFeature = useFeature("ar-view", "View in AR: stand the contestant in your room");
   const [arSession, setArSession] = useState<XRSession | null>(null);
   const [arStatus, setArStatus] = useState<ArStatus | null>(null);
@@ -311,7 +316,8 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   useEffect(() => () => { if (quickLookModel.current) URL.revokeObjectURL(quickLookModel.current.url); }, []);
   const openArQuickLook = async () => {
     const context = screenshotContext.current;
-    if (!context || arBuilding) return;
+    // A build-time constant: with the flag off, this function ends here and the import below is dropped from the build.
+    if (!QUICK_LOOK_IN_BUILD || !context || arBuilding) return;
     const { buildQuickLookModel, openQuickLook } = await import("../rig/ArQuickLook");
     const key = JSON.stringify([build, outfitBodyType, outfitPlayerNumber, bodyArchetype]);
     // The same outfit again: open the file already built (inside this tap, which Safari may need).

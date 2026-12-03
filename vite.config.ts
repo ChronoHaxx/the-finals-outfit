@@ -10,7 +10,8 @@ import { parseReconstructionRoutes } from "./src/lib/asset-routing.mjs";
 import { loadRoadmap } from "./src/lib/roadmap";
 import { lintPublicText, parseDenylist } from "./src/lib/public-text";
 import { featureGuideStrings } from "./src/data/feature-guide";
-import { CREDIT_SECTIONS, THIRD_PARTY_NOTICES_PATH, creditStrings, creditsLintExempt } from "./src/data/credits";
+import { NAME_GAME_FILE_TOOLS, THIRD_PARTY_NOTICES_PATH, creditSections, creditStrings, creditsLintExempt } from "./src/data/credits";
+import { quickLookFlag } from "./src/lib/ar-flag";
 import { collectNotices, cssImportedPackages, packageOf, renderNotices, sortNotices, vendoredNotice, vendoredOf, viteNotice,
   type VendoredLib } from "./scripts/lib/third-party-notices";
 
@@ -69,9 +70,11 @@ function creditsText(): Plugin {
     buildStart() {
       const privateTerms = parseDenylist(process.env.PUBLIC_TEXT_DENYLIST);
       const privateOnly = (problems: string[]) => problems.filter(problem => /private denylist/.test(problem));
+      // Both forms of the page: with and without the AR Quick Look credit (src/lib/ar-flag.ts), whichever this build shows.
+      const sections = [false, true].flatMap(quickLook => creditSections(NAME_GAME_FILE_TOOLS, quickLook));
       const problems = [
-        ...creditStrings(CREDIT_SECTIONS).flatMap(({ text, where }) => lintPublicText(text, where, privateTerms, creditsLintExempt())),
-        ...CREDIT_SECTIONS.flatMap(section => section.credits).flatMap(credit =>
+        ...creditStrings(sections).flatMap(({ text, where }) => lintPublicText(text, where, privateTerms, creditsLintExempt())),
+        ...sections.flatMap(section => section.credits).flatMap(credit =>
           credit.url ? privateOnly(lintPublicText(credit.url, `credits "${credit.name}" link`, privateTerms)) : []),
         ...privateOnly(lintPublicText(readFileSync(resolve(root, "CREDITS.md"), "utf8"), "CREDITS.md", privateTerms)),
       ];
@@ -207,7 +210,12 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     base: env.VITE_BASE ?? "/",
-    define: reconstructionRoutesDefine(env),
+    define: {
+      ...reconstructionRoutesDefine(env),
+      // AR Quick Look (src/lib/ar-flag.ts): always one of "on", "query", "off" as a literal, so a build with it off can
+      // drop the Quick Look code as dead (src/components/CharacterViewer.tsx QUICK_LOOK_IN_BUILD).
+      "import.meta.env.VITE_AR_QUICK_LOOK": JSON.stringify(quickLookFlag(env.VITE_AR_QUICK_LOOK)),
+    },
     plugins: [react(), tailwindcss(), catalogAssets(), roadmap(), featureGuideText(), creditsText(), thirdPartyNotices(), {
       name: "developer-catalog-entry",
       enforce: "post",
