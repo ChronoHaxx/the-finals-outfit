@@ -35,7 +35,7 @@ const COVERAGE = new THREE.RawShaderMaterial({
 });
 
 type CompileParameters = Parameters<THREE.Material["onBeforeCompile"]>[0];
-interface Section { materialIndex: number; ranges: [number, number][] }
+export interface Section { materialIndex: number; ranges: [number, number][] }
 type NormalSource = "recovered" | "projected" | "flat";
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -48,7 +48,16 @@ function visibleInTree(object: THREE.Object3D, root: THREE.Object3D): boolean {
   return true;
 }
 
-function sectionsOf(mesh: THREE.Mesh): Section[] {
+/** The meshes an export bakes: every mesh under `root` that the preview shows. */
+export function visibleMeshes(root: THREE.Object3D): THREE.Mesh[] {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse(o => { if ((o as THREE.Mesh).isMesh && visibleInTree(o, root)) meshes.push(o as THREE.Mesh); });
+  return meshes;
+}
+
+/** A mesh's material sections: each material slot's index ranges (its groups), or the whole mesh as section 0. A split
+ *  section's triangles are numbered range by range, whole triangles only (sectionLayout, BakedSection.tileOf). */
+export function sectionsOf(mesh: THREE.Mesh): Section[] {
   const geometry = mesh.geometry;
   const total = geometry.index ? geometry.index.count : geometry.getAttribute("position").count;
   if (!Array.isArray(mesh.material)) return [{ materialIndex: 0, ranges: [[0, total]] }];
@@ -265,7 +274,7 @@ function bakeTile(renderer: THREE.WebGLRenderer, camera: THREE.Camera, targets: 
 }
 
 // A baked section: one material per UV tile image, and which image each triangle uses (null: one image).
-interface BakedSection { materials: THREE.MeshStandardMaterial[]; tileOf: Uint16Array | null }
+export interface BakedSection { materials: THREE.MeshStandardMaterial[]; tileOf: Uint16Array | null }
 // A split section in the exported geometry: its triangles' image ordinals and the material slot of each ordinal.
 interface SectionSplit { tileOf: Uint16Array; slots: number[] }
 
@@ -321,27 +330,36 @@ function disposeBaked(section: BakedSection) {
   }
 }
 
+/** A position or normal attribute with the mesh's morph weights applied, as three's vertex shader applies them (normals
+ *  renormalised); null when the geometry has no such attribute. */
+export function morphedAttribute(geometry: THREE.BufferGeometry, influences: readonly number[] | undefined,
+  name: "position" | "normal"): Float32Array | null {
+  const base = geometry.getAttribute(name);
+  if (!base) return null;
+  const targets = geometry.morphAttributes[name], out = new Float32Array(base.count * 3);
+  const active = !!targets && !!influences?.some(w => w !== 0);
+  for (let v = 0; v < base.count; v++) {
+    let x = base.getX(v), y = base.getY(v), z = base.getZ(v);
+    if (active) targets!.forEach((target, t) => {
+      const w = influences![t];
+      if (!w) return;
+      const relative = geometry.morphTargetsRelative;
+      x += w * (target.getX(v) - (relative ? 0 : base.getX(v)));
+      y += w * (target.getY(v) - (relative ? 0 : base.getY(v)));
+      z += w * (target.getZ(v) - (relative ? 0 : base.getZ(v)));
+    });
+    if (name === "normal" && active) { const length = Math.hypot(x, y, z) || 1; x /= length; y /= length; z /= length; }
+    out[v * 3] = x; out[v * 3 + 1] = y; out[v * 3 + 2] = z;
+  }
+  return out;
+}
+
 function exportGeometry(mesh: THREE.Mesh, hidden: Set<number> | undefined, baked: boolean, splits: Map<number, SectionSplit>) {
   const geometry = mesh.geometry.clone();
   const influences = mesh.morphTargetInfluences;
   if (influences?.some(w => w !== 0)) for (const name of ["position", "normal"] as const) {
-    const base = geometry.getAttribute(name), targets = geometry.morphAttributes[name];
-    if (!base || !targets) continue;
-    const out = new Float32Array(base.count * 3);
-    for (let v = 0; v < base.count; v++) {
-      let x = base.getX(v), y = base.getY(v), z = base.getZ(v);
-      targets.forEach((target, t) => {
-        const w = influences[t];
-        if (!w) return;
-        const relative = geometry.morphTargetsRelative;
-        x += w * (target.getX(v) - (relative ? 0 : base.getX(v)));
-        y += w * (target.getY(v) - (relative ? 0 : base.getY(v)));
-        z += w * (target.getZ(v) - (relative ? 0 : base.getZ(v)));
-      });
-      if (name === "normal") { const length = Math.hypot(x, y, z) || 1; x /= length; y /= length; z /= length; }
-      out[v * 3] = x; out[v * 3 + 1] = y; out[v * 3 + 2] = z;
-    }
-    geometry.setAttribute(name, new THREE.BufferAttribute(out, 3));
+    const out = morphedAttribute(geometry, influences, name);
+    if (out && geometry.morphAttributes[name]) geometry.setAttribute(name, new THREE.BufferAttribute(out, 3));
   }
   geometry.morphAttributes = {};
   // Renderer aliases of the second influence set (SourceMesh): glTF already carries it as joints_1/weights_1.
@@ -388,14 +406,29 @@ function exportGeometry(mesh: THREE.Mesh, hidden: Set<number> | undefined, baked
   return geometry;
 }
 
-export async function exportOutfit(root: THREE.Object3D, renderer: THREE.WebGLRenderer, camera: THREE.Camera,
-  options: OutfitExportOptions): Promise<OutfitExportResult> {
+/** Every visible section of an outfit, baked (bakeOutfit): what a file writer needs, and what it must leave out. */
+export interface BakedOutfit {
+  meshes: THREE.Mesh[];
+  /** Per mesh, per material index: the baked images. */
+  baked: Map<THREE.Mesh, Map<number, BakedSection>>;
+  /** Sections the preview does not draw (an invisible material), or holograms on a mesh that also has other sections. */
+  hidden: Map<THREE.Mesh, Set<number>>;
+  /** Meshes that are entirely additive holograms (no blend mode for them in glTF or USD's preview surface). */
+  additive: Set<THREE.Mesh>;
+  /** Sections kept with their own material, unbaked (not a standard material, or no UVs). */
+  keptSections: number;
+  warnings: string[];
+}
+
+/** Bake every visible section of `root` in UV space (see the top of this file). The mesh list is taken before the first
+ *  await, so a caller that reads the meshes in the same task sees the same set. Dispose with disposeBakedOutfit. */
+export async function bakeOutfit(root: THREE.Object3D, renderer: THREE.WebGLRenderer, camera: THREE.Camera,
+  options: { textureSize: number; onProgress?: (message: string) => void }): Promise<BakedOutfit> {
   if (!renderer.extensions.has("EXT_color_buffer_float"))
     throw new Error("This browser cannot render to float textures (EXT_color_buffer_float), which the bake needs");
   const warnings: string[] = [];
   root.updateMatrixWorld(true);
-  const meshes: THREE.Mesh[] = [];
-  root.traverse(o => { if ((o as THREE.Mesh).isMesh && visibleInTree(o, root)) meshes.push(o as THREE.Mesh); });
+  const meshes = visibleMeshes(root);
   const jobs = meshes.flatMap(mesh => sectionsOf(mesh).map(section => ({ mesh, section })));
   const baked = new Map<THREE.Mesh, Map<number, BakedSection>>();
   const hidden = new Map<THREE.Mesh, Set<number>>();
@@ -440,6 +473,18 @@ export async function exportOutfit(root: THREE.Object3D, renderer: THREE.WebGLRe
   } finally {
     targets.dispose();
   }
+  return { meshes, baked, hidden, additive, keptSections, warnings };
+}
+
+/** Free every baked image and material (and the images' object URLs). */
+export function disposeBakedOutfit(outfit: BakedOutfit): void {
+  for (const sections of outfit.baked.values()) for (const section of sections.values()) disposeBaked(section);
+}
+
+export async function exportOutfit(root: THREE.Object3D, renderer: THREE.WebGLRenderer, camera: THREE.Camera,
+  options: OutfitExportOptions): Promise<OutfitExportResult> {
+  const outfit = await bakeOutfit(root, renderer, camera, options);
+  const { meshes, baked, hidden, additive, keptSections, warnings } = outfit;
 
   options.onProgress?.("Writing .glb");
   await nextFrame();
@@ -485,6 +530,6 @@ export async function exportOutfit(root: THREE.Object3D, renderer: THREE.WebGLRe
     return { glb, bakedSections, keptSections, warnings };
   } finally {
     for (const geometry of geometries) geometry.dispose();
-    for (const sections of baked.values()) for (const section of sections.values()) disposeBaked(section);
+    disposeBakedOutfit(outfit);
   }
 }

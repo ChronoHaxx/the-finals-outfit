@@ -59,6 +59,8 @@ const BODY_URL = modelUrl("models/body/SK_Body_M.glb");
 // with `?archetypes=off`. An outfit whose class is not among them renders as Medium.
 const ARCHETYPES = archetypesFor(archetypeAccess());
 const NAIL_MASK_URL = modelUrl("models/decals/_shared/nailmask.webp");
+// The AR Quick Look bake's image size per UV tile: a phone's memory, and a figure seen from a metre or two away.
+const QUICK_LOOK_TEXTURE_SIZE = 512;
 
 // Browser harness contract (visual-diff and shader-probe checks): `__rigIdle` is false while
 // body or outfit work is in flight and true once that work settles, including after a failure.
@@ -259,29 +261,30 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const [arSession, setArSession] = useState<XRSession | null>(null);
   const [arStatus, setArStatus] = useState<ArStatus | null>(null);
   const [arPlaceRequest, setArPlaceRequest] = useState(0);
-  const [arError, setArError] = useState<string | null>(null);
+  const [arMessage, setArMessage] = useState<string | null>(null);
   const arOverlay = useRef<HTMLDivElement>(null);
   const inAr = !!arSession;
   const startAr = () => {
-    setArError(null);
+    setArMessage(null);
+    if (arRoute === "quick-look") { void openArQuickLook(); return; }
     if (arRoute !== "webxr") return;
     // Asked for inside the tap (WebXR needs the user's activation); the overlay is already in the page.
     requestArSession(arOverlay.current).then(session => { setArStatus("starting"); setArSession(session); }, error => {
       console.error("[ar]", error);
-      setArError("AR could not start. Allow camera access, or try again.");
+      setArMessage("AR could not start. Allow camera access, or try again.");
     });
   };
   const endAr = useCallback(() => { setArSession(null); setArStatus(null); }, []);
   // A session that started but could not find its footing ends itself: say so in the page it returns to.
   const onArStatus = useCallback((status: ArStatus) => {
     setArStatus(status);
-    if (status === "failed") setArError("AR could not start on this device.");
+    if (status === "failed") setArMessage("AR could not start on this device.");
   }, []);
   useEffect(() => {
-    if (!arError) return;
-    const timer = window.setTimeout(() => setArError(null), 6000);
+    if (!arMessage) return;
+    const timer = window.setTimeout(() => setArMessage(null), 6000);
     return () => window.clearTimeout(timer);
-  }, [arError]);
+  }, [arMessage]);
   const build = useBuildStore((s) => s.build);
   // The outfit's body type (src/lib/body-type.ts): Masculine, or another the picker offers.
   const outfitBodyType = useBuildStore((s) => s.bodyType);
@@ -299,6 +302,38 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   useEffect(() => { setFramingClass(bodyArchetype); }, [bodyArchetype]);
   // A class the index lacks (the body load owns it) and the selected items the class cannot build yet (each outfit pass
   // owns it: rig/OutfitPass.ts classUnavailableItems). Two owners, two states, so neither clears the other.
+  // AR Quick Look (iPhone, iPad; off unless the build allows it: lib/ar-support.ts, rig/ArQuickLook.ts). The USDZ is built
+  // here on the device from what the viewer already shows, kept for this outfit, and opened with Safari's rel="ar" link.
+  // Its code is its own chunk, fetched on the first tap. Building takes many frames: the button waits meanwhile.
+  const [arBuilding, setArBuilding] = useState<string | null>(null);
+  const quickLookModel = useRef<{ key: string; url: string } | null>(null);
+  useEffect(() => () => { if (quickLookModel.current) URL.revokeObjectURL(quickLookModel.current.url); }, []);
+  const openArQuickLook = async () => {
+    const context = screenshotContext.current;
+    if (!context || arBuilding) return;
+    const { buildQuickLookModel, openQuickLook } = await import("../rig/ArQuickLook");
+    const key = JSON.stringify([build, outfitBodyType, outfitPlayerNumber, bodyArchetype]);
+    // The same outfit again: open the file already built (inside this tap, which Safari may need).
+    if (quickLookModel.current?.key === key) { openQuickLook(quickLookModel.current.url); return; }
+    setArBuilding("Building the AR model…");
+    try {
+      const model = await buildQuickLookModel(rig.root, context.gl, context.camera,
+        { textureSize: QUICK_LOOK_TEXTURE_SIZE, onProgress: step => setArBuilding(`Building the AR model · ${step}`) });
+      for (const warning of model.warnings) console.warn("[ar quick look]", warning);
+      console.info(`[ar quick look] ${(model.usdz.byteLength / 1048576).toFixed(1)} MB, ${model.pieces} pieces, ${model.triangles} triangles`);
+      if (quickLookModel.current) URL.revokeObjectURL(quickLookModel.current.url);
+      const url = URL.createObjectURL(new Blob([model.usdz], { type: "model/vnd.usdz+zip" }));
+      quickLookModel.current = { key, url };
+      openQuickLook(url);
+      setArMessage("If AR did not open, tap View in AR again.");
+    } catch (error) {
+      console.error("[ar quick look]", error);
+      trackError();
+      setArMessage("The AR model could not be made on this device.");
+    } finally {
+      setArBuilding(null);
+    }
+  };
   const [classFallbackNotice, setClassFallbackNotice] = useState<string | null>(null);
   const [classItemsNotice, setClassItemsNotice] = useState<string | null>(null);
   const classNotice = [classFallbackNotice, classItemsNotice].filter(Boolean).join(" ") || null;
@@ -556,7 +591,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
             )}
             {arRoute && (
               // Only on a device that has AR (lib/ar-support.ts); it waits for the contestant to finish loading.
-              <button type="button" onClick={startAr} aria-label="View in AR" {...arFeature} disabled={!ready || busy || inAr}
+              <button type="button" onClick={startAr} aria-label="View in AR" {...arFeature} disabled={!ready || busy || inAr || !!arBuilding}
                 className="hud flex h-8 w-8 items-center justify-center bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 disabled:opacity-50">
                 <ArIcon size={16} />
               </button>
@@ -618,9 +653,9 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
               {classNotice}
             </p>
           )}
-          {arError && (
+          {(arBuilding || arMessage) && (
             <p role="status" className="pointer-events-auto w-full border-l-2 border-finals bg-ink-950/90 px-3 py-2 text-sm text-fg">
-              {arError}
+              {arBuilding ?? arMessage}
             </p>
           )}
           {animator && ready && <EmoteTimeline animator={animator} />}
