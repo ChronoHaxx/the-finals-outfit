@@ -590,13 +590,6 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
                 <EyeOffIcon size={15} />
               </button>
             )}
-            {arRoute && (
-              // Only on a device that has AR (lib/ar-support.ts); it waits for the contestant to finish loading.
-              <button type="button" onClick={startAr} aria-label="View in AR" {...arFeature} disabled={!ready || busy || inAr || !!arBuilding}
-                className="hud flex h-8 w-8 items-center justify-center bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 disabled:opacity-50">
-                <ArIcon size={16} />
-              </button>
-            )}
           </div>
           <div>
             {/* Graphics quality (Auto by default). Left out in full screen, where the wider exit button needs the room. */}
@@ -612,6 +605,15 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
             stack instead of overlapping. It spans to the bottom so the emote picker can fit the viewer's height; only
             its children take pointer events, so the canvas behind the empty part still orbits. */}
         <div data-callout-side="left" className={`pointer-events-none absolute right-3 top-12 z-10 flex flex-col items-end gap-1.5 *:pointer-events-auto *:shrink-0 ${timelineShown ? "bottom-15 pointer-coarse:bottom-17" : "bottom-3"}`}>
+          {arRoute && (
+            // View in AR, only on a device that has it (lib/ar-support.ts); it waits for the contestant to finish loading.
+            // Here, not in the top row: on a phone held upright that row is full (the full-screen button starts 24 px from
+            // the left edge at 390 px; one more 32 px button and its gap would push it off).
+            <button type="button" onClick={startAr} aria-label="View in AR" {...arFeature} disabled={!ready || busy || inAr || !!arBuilding}
+              className="hud flex h-8 w-8 items-center justify-center bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 disabled:opacity-50">
+              <ArIcon size={16} />
+            </button>
+          )}
           {/* PR #37's Sun slider, kept as a shortcut to the sun's direction. */}
           <SunShortcut />
           {animator && <AnimationControls animator={animator} rig={rig} ready={ready} busy={busy} studio={!darkBackdrop} />}
