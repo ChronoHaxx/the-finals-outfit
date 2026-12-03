@@ -502,12 +502,14 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
         <div className="absolute right-3 top-3 z-20 flex gap-3 *:flex *:gap-1.5 *:*:pointer-events-auto">
           <div>
             {immersive && (
-              // The same button enters and leaves, in the same place; leaving also says so in words.
+              // The same button enters and leaves, in the same place; leaving also says so in words where the row has
+              // room. (3 Dec 2026) On a phone held upright it does not: the worded button ran off the left edge (390 px
+              // wide: 30 px of it off screen), so below 28rem it stays the icon, as the way in was.
               <button type="button" onClick={immersive.toggle} {...fullScreenFeature}
                 aria-label={immersive.immersive ? "Exit full screen" : "Full screen"}
-                className={`hud flex h-8 items-center gap-2 whitespace-nowrap bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 ${immersive.immersive ? "px-3" : "w-8 justify-center"}`}>
+                className={`hud flex h-8 items-center justify-center gap-2 whitespace-nowrap bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 ${immersive.immersive ? "w-8 @md:w-auto @md:px-3" : "w-8"}`}>
                 {immersive.immersive ? <CollapseIcon size={14} /> : <ExpandIcon size={14} />}
-                {immersive.immersive && "Exit full screen"}
+                {immersive.immersive && <span className="hidden @md:inline">Exit full screen</span>}
               </button>
             )}
             {hideUi && (
