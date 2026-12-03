@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createImmersiveController, wantsHomeScreenTip, type FullscreenDocument } from '../src/lib/immersive-mode';
+import { createImmersiveController, homeScreenTipDue, wantsHomeScreenTip, type FullscreenDocument } from '../src/lib/immersive-mode';
+import { HINTS_KEY, readHintDismissed, writeHintDismissed } from '../src/lib/hints';
+import { NUDGES } from '../src/data/feature-guide';
 
 // A document stand-in: a real EventTarget, a fullscreen element that changes only when a "browser" says so, and
 // requests the test settles by hand (they resolve later, as in browsers).
@@ -175,4 +177,21 @@ test('the home-screen tip shows only in an iPhone Safari tab', () => {
   assert.equal(wantsHomeScreenTip({ webkitFullscreenEnabled: true }, { standalone: false }, false), false, 'older iPadOS');
   assert.equal(wantsHomeScreenTip({ fullscreenEnabled: true }, {}, false), false, 'Android or desktop');
   assert.equal(wantsHomeScreenTip({ fullscreenEnabled: false }, {}, false), false, 'not Safari: no home-screen tip to give');
+});
+
+// Review of PR #158: the tip was "once" per mounted builder (a useRef), so it came back on every load and every return
+// from another page. It is a one-time hint now, recorded in the hints key like the other nudges.
+test('the home-screen tip is a one-time hint: once had, a reload or a new visit does not bring it back', () => {
+  const iphone = { fullscreenEnabled: undefined, webkitFullscreenEnabled: undefined };
+  const data = new Map<string, string>();
+  const storage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } };
+  const fromStorage = (id: 'home-screen') => readHintDismissed(storage, id); // what a fresh page load reads
+  assert.equal(homeScreenTipDue(iphone, { standalone: false }, false, fromStorage), true, 'never had: show it');
+  assert.equal(writeHintDismissed(storage, 'home-screen', 1000), true, 'the nudge records it once shown');
+  assert.equal(homeScreenTipDue(iphone, { standalone: false }, false, fromStorage), false, 'the next load does not');
+  assert.deepEqual(JSON.parse(data.get(HINTS_KEY)!), { 'home-screen': 1000 });
+  assert.equal(homeScreenTipDue(iphone, { standalone: false }, false, () => false), true, 'the device test still applies');
+  assert.equal(homeScreenTipDue({ fullscreenEnabled: true }, { standalone: false }, false, () => false), false);
+  // It is shown through the discovery layer, beside the full-screen button.
+  assert.equal(NUDGES['home-screen'].feature, 'full-screen');
 });

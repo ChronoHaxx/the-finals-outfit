@@ -1,4 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { hintDismissed } from "./hints";
 
 // Immersive mode (6 Nov 2026): the 3D stage fills the viewport and the rest of the builder is hidden.
 //
@@ -151,9 +152,13 @@ export function wantsHomeScreenTip(doc: Pick<FullscreenDocument, "fullscreenEnab
   return nav.standalone === false && !standaloneDisplay;
 }
 
-/** How long the tip stays: one sentence to read, longer than the "Press H" hint. */
-export const HOME_SCREEN_TIP_MS = 6000;
-export const HOME_SCREEN_TIP = "For full screen without Safari’s bars: Share, then Add to Home Screen";
+/** Whether to show the home-screen tip now: the device wants it and this browser has not had it. It is a one-time nudge
+ *  (lib/hints.ts "home-screen", words in NUDGES): once shown it is recorded in storage, so a reload, a return from another
+ *  page or a new visit does not bring it back. */
+export function homeScreenTipDue(doc: Pick<FullscreenDocument, "fullscreenEnabled" | "webkitFullscreenEnabled">,
+  nav: StandaloneNavigator, standaloneDisplay: boolean, dismissed: (id: "home-screen") => boolean = hintDismissed): boolean {
+  return wantsHomeScreenTip(doc, nav, standaloneDisplay) && !dismissed("home-screen");
+}
 
 export interface ImmersiveMode extends ImmersiveSnapshot {
   enter(): void;

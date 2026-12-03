@@ -104,6 +104,9 @@ export const TOUR_TEXT = {
 export const NUDGES = {
   "pause-share": { feature: "timeline", title: "Share this pose", text: "Share outfit can include this exact frame." },
   "emote-keys": { feature: "timeline", title: "Frame by frame", text: "Step with {,} and {.}, change the speed with {<} and {>}." },
+  // Full screen in an iPhone Safari tab keeps the address bar (lib/immersive-mode.ts homeScreenTipDue).
+  "home-screen": { feature: "full-screen", title: "No Safari bars",
+    text: "Share, then Add to Home Screen opens the builder without them." },
 } as const satisfies Record<string, { feature: FeatureId; title: string; text: string }>;
 
 export interface GuideShortcut {
