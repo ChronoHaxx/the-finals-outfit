@@ -65,7 +65,11 @@ footer and the roadmap's footer. In short:
   (GPL-3.0), a Blender add-on whose documented material rules were a useful
   cross-check, and Teralix42's ARC Texturer Revamped (GPL-3.0), a Blender add-on
   for another Embark game whose outfit assembly and labelled fallbacks for
-  unfinished materials informed ideas here.
+  unfinished materials informed ideas here. Google's
+  [model-viewer](https://modelviewer.dev/) (Apache-2.0): on iPhone, View in AR
+  opens its model the way model-viewer does, a file made in the page handed to
+  AR Quick Look; on Android it follows three.js's AR examples to stand the
+  contestant on a real floor.
 - **Open-source libraries in the site:** React, three.js, zeux's
   [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder (MIT; it comes
   with three.js and unpacks the compressed 3D files, and meshoptimizer also

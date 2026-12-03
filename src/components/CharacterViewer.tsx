@@ -1,6 +1,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { CharacterRig } from "../rig/CharacterRig";
 import { SURFACE_VIEWS } from "../rig/ReconstructedMaterial";
@@ -699,8 +700,9 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       )}
       {DEV.inspect && ready && <MeshInspector rig={rig} />}
       {/* The AR session's screen layer (ArView.tsx): in the page before the session is asked for, shown only in it. */}
-      {arRoute === "webxr" && <ArOverlay ref={arOverlay} status={arStatus}
-        onMove={() => setArPlaceRequest(n => n + 1)} onExit={() => { arSession?.end().catch(endAr); }} />}
+      {/* At <body>, like the phone emote sheet: the stage can be a transformed layer, which would hold a fixed child. */}
+      {arRoute === "webxr" && createPortal(<ArOverlay ref={arOverlay} status={arStatus}
+        onMove={() => setArPlaceRequest(n => n + 1)} onExit={() => { arSession?.end().catch(endAr); }} />, document.body)}
     </div>
   );
 }
