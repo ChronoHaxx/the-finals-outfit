@@ -95,7 +95,7 @@ this work; it goes into the next release ask.
 - **Quick Look** (`src/rig/ArQuickLook.ts`, bake shared with `src/rig/OutfitExport.ts`). CPU pose at one instant in the
   rig root's frame (morphs, both skin influence sets, mesh transform), the export's UV-space bake at 512 px per UV tile,
   one mesh per baked section and tile with the tile placement folded into the UVs, real back faces for double-sided
-  materials, then USDZExporter. Code in its own chunk (18 KB), loaded on the first tap.
+  materials, then USDZExporter. Code in its own chunk (18 KB), loaded on the first tap, and only in a build with the flag `on` or `query`: with it off the import is dead code at build time and no chunk is emitted (`tests/ar-quick-look-build.test.ts`). Quick Look is offered on iPhone and iPad only.
 
 ## What survives the USDZ path
 
