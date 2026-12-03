@@ -41,6 +41,63 @@ function makeReticle(): THREE.Mesh {
   return reticle;
 }
 
+/** What a session changes on the camera and the rig, taken before it starts (restoreArView puts it back). */
+export interface ArSavedView {
+  position: THREE.Vector3; quaternion: THREE.Quaternion; scale: THREE.Vector3;
+  fov: number; near: number; far: number; zoom: number; rootVisible: boolean;
+}
+
+export function saveArView(camera: THREE.Camera, root: THREE.Object3D): ArSavedView {
+  const perspective = camera as THREE.PerspectiveCamera;
+  return { position: camera.position.clone(), quaternion: camera.quaternion.clone(), scale: camera.scale.clone(),
+    fov: perspective.fov, near: perspective.near, far: perspective.far, zoom: perspective.zoom, rootVisible: root.visible };
+}
+
+/** The renderer parts the end of a session touches. */
+export interface ArRenderer {
+  xr: { setReferenceSpace(space: XRReferenceSpace | null): void };
+  setPixelRatio(value: number): void;
+  setSize(width: number, height: number, updateStyle?: boolean): void;
+  domElement: unknown;
+}
+
+/** Put back what the session changed: three writes the device's pose, field of view and projection into the camera
+ *  every frame, and keeps a custom reference space across sessions (the next one would start placed, in a dead space). */
+export function restoreArView(gl: ArRenderer, camera: THREE.Camera, root: THREE.Object3D, saved: ArSavedView): void {
+  gl.xr.setReferenceSpace(null);
+  root.visible = saved.rootVisible;
+  camera.position.copy(saved.position);
+  camera.quaternion.copy(saved.quaternion);
+  camera.scale.copy(saved.scale);
+  const perspective = camera as THREE.PerspectiveCamera;
+  if (perspective.isPerspectiveCamera) {
+    Object.assign(perspective, { fov: saved.fov, near: saved.near, far: saved.far, zoom: saved.zoom });
+    perspective.updateProjectionMatrix(); // with r3f's current aspect, which it kept up to date meanwhile
+  }
+  camera.updateMatrixWorld(true);
+}
+
+/**
+ * r3f's canvas size and pixel ratio, applied to the renderer as r3f applies them (review of #158). While a session
+ * presents, three refuses setSize, and r3f does not retry a size it saw change; at the end three restores the size from
+ * before the session, and if the session ended while it was still being made XR-compatible, a null ratio and 0x0 (a
+ * blank view). So after every session the viewer puts r3f's own values back.
+ */
+export function reapplyViewport(gl: ArRenderer, state: { size: { width: number; height: number }; viewport: { dpr: number } }): void {
+  if (state.viewport.dpr > 0) gl.setPixelRatio(state.viewport.dpr);
+  const updateStyle = typeof HTMLCanvasElement !== "undefined" && gl.domElement instanceof HTMLCanvasElement;
+  gl.setSize(state.size.width, state.size.height, updateStyle);
+}
+
+/** Run `then` after the session has ended and every "end" listener has run (three's restore among them): now if it has
+ *  already ended, else on its "end" event, deferred past the rest of that event's listeners. */
+export function afterArSession(session: Pick<EventTarget, "addEventListener" | "removeEventListener">, ended: boolean,
+  then: () => void, defer: (run: () => void) => void = run => { setTimeout(run, 0); }): void {
+  if (ended) { then(); return; }
+  const once = () => { session.removeEventListener("end", once); defer(then); };
+  session.addEventListener("end", once);
+}
+
 interface Placement {
   base: XRReferenceSpace | null;
   hitSource: XRHitTestSource | null;
@@ -70,14 +127,12 @@ export function ArSessionDriver({ session, root, framebufferScale, onStatus, onE
     say.current(next);
   };
 
+  const get = useThree(s => s.get);
+
   useEffect(() => {
-    let live = true;
+    let live = true, ended = false;
     const state = placement.current;
-    const perspective = camera as THREE.PerspectiveCamera;
-    const saved = {
-      position: camera.position.clone(), quaternion: camera.quaternion.clone(), scale: camera.scale.clone(),
-      fov: perspective.fov, near: perspective.near, far: perspective.far, zoom: perspective.zoom, rootVisible: root.visible,
-    };
+    const saved = saveArView(camera, root);
     root.visible = false;
     scene.add(reticle);
     report("starting");
@@ -95,7 +150,7 @@ export function ArSessionDriver({ session, root, framebufferScale, onStatus, onE
       report("placed");
     };
     const onSelect = () => place();
-    const onEnded = () => { if (live) onEnd(); };
+    const onEnded = () => { ended = true; if (live) onEnd(); };
     session.addEventListener("select", onSelect);
     session.addEventListener("end", onEnded);
 
@@ -125,19 +180,13 @@ export function ArSessionDriver({ session, root, framebufferScale, onStatus, onE
       session.removeEventListener("end", onEnded);
       state.hitSource?.cancel();
       Object.assign(state, { base: null, hitSource: null, hit: null, viewer: null, placed: false });
-      // Unmounted while still presenting (the viewer went away): end the session rather than leave the camera running.
-      if (gl.xr.isPresenting) session.end().catch(() => { /* already ended */ });
-      gl.xr.setReferenceSpace(null as unknown as XRReferenceSpace); // three keeps a custom space across sessions
+      // Unmounted before the session ended (the viewer went away, or it is still starting): end it rather than leave
+      // the camera running.
+      if (!ended) session.end().catch(() => { /* already ended */ });
       scene.remove(reticle);
-      root.visible = saved.rootVisible;
-      camera.position.copy(saved.position);
-      camera.quaternion.copy(saved.quaternion);
-      camera.scale.copy(saved.scale);
-      if (perspective.isPerspectiveCamera) {
-        Object.assign(perspective, { fov: saved.fov, near: saved.near, far: saved.far, zoom: saved.zoom });
-        perspective.updateProjectionMatrix();
-      }
-      camera.updateMatrixWorld(true);
+      restoreArView(gl, camera, root, saved);
+      // The canvas: once the session is over and three has put back its own idea of the size, r3f's (reapplyViewport).
+      afterArSession(session, ended, () => reapplyViewport(gl, get()));
     };
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps -- one session, one setup
 
