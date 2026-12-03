@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createImmersiveController, type FullscreenDocument } from '../src/lib/immersive-mode';
+import { createImmersiveController, homeScreenTipDue, wantsHomeScreenTip, type FullscreenDocument } from '../src/lib/immersive-mode';
+import { HINTS_KEY, readHintDismissed, writeHintDismissed } from '../src/lib/hints';
+import { NUDGES } from '../src/data/feature-guide';
 
 // A document stand-in: a real EventTarget, a fullscreen element that changes only when a "browser" says so, and
 // requests the test settles by hand (they resolve later, as in browsers).
@@ -161,4 +163,46 @@ test('listeners hear each change once, and only real changes', () => {
   browser.grant();
   browser.set(root); // Safari can fire both the prefixed and the standard change event
   assert.equal(heard, 2);
+});
+
+// (3 Dec 2026) The home-screen tip: only where full screen can be the layout alone and the address bar stays, which is an
+// iPhone Safari tab. navigator.standalone is iOS Safari's own field (false in a tab, true from the home screen).
+test('the home-screen tip shows only in an iPhone Safari tab', () => {
+  const iphone = { fullscreenEnabled: undefined, webkitFullscreenEnabled: undefined };
+  assert.equal(wantsHomeScreenTip(iphone, { standalone: false }, false), true, 'iPhone, Safari tab');
+  assert.equal(wantsHomeScreenTip(iphone, { standalone: true }, true), false, 'iPhone, home-screen app');
+  assert.equal(wantsHomeScreenTip(iphone, { standalone: false }, true), false, 'display-mode standalone wins');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: false }, { standalone: false }, false), true, 'API present but off');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: true }, { standalone: false }, false), false, 'iPad: real fullscreen');
+  assert.equal(wantsHomeScreenTip({ webkitFullscreenEnabled: true }, { standalone: false }, false), false, 'older iPadOS');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: true }, {}, false), false, 'Android or desktop');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: false }, {}, false), false, 'not Safari: no home-screen tip to give');
+});
+
+// Review of PR #158: the tip was "once" per mounted builder (a useRef), so it came back on every load and every return
+// from another page. It is a one-time hint now, recorded in the hints key like the other nudges.
+test('the home-screen tip is a one-time hint: once had, a reload or a new visit does not bring it back', () => {
+  const iphone = { fullscreenEnabled: undefined, webkitFullscreenEnabled: undefined };
+  const data = new Map<string, string>();
+  const storage = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); } };
+  const fromStorage = (id: 'home-screen') => readHintDismissed(storage, id); // what a fresh page load reads
+  assert.equal(homeScreenTipDue(iphone, { standalone: false }, false, fromStorage), true, 'never had: show it');
+  assert.equal(writeHintDismissed(storage, 'home-screen', 1000), true, 'the nudge records it once shown');
+  assert.equal(homeScreenTipDue(iphone, { standalone: false }, false, fromStorage), false, 'the next load does not');
+  assert.deepEqual(JSON.parse(data.get(HINTS_KEY)!), { 'home-screen': 1000 });
+  assert.equal(homeScreenTipDue(iphone, { standalone: false }, false, () => false), true, 'the device test still applies');
+  assert.equal(homeScreenTipDue({ fullscreenEnabled: true }, { standalone: false }, false, () => false), false);
+  // It is shown through the discovery layer, beside the full-screen button.
+  assert.equal(NUDGES['home-screen'].feature, 'full-screen');
+});
+
+// Review of PR #158: on iOS a home-screen app has its own storage, not Safari's (WebKit bug 181849, "by design"; web.dev
+// "Storage for the web"), so outfits saved in Safari are not in it, and removing its icon deletes what it saved. The tip
+// that sends people there must say so before they follow it.
+test('the home-screen tip says saved outfits do not carry over, and go with the icon', () => {
+  const { text } = NUDGES['home-screen'];
+  assert.match(text, /Add to Home Screen/);
+  assert.match(text, /own saved outfits/, 'the app starts with its own');
+  assert.match(text, /yours here stay in Safari/, 'what is saved now is not moved');
+  assert.match(text, /removing its icon deletes what it saved/, 'the loss path is named');
 });

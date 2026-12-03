@@ -6,6 +6,8 @@
 //
 // This page is public text: the build checks it with the roadmap's rules and the private denylist (vite.config.ts).
 
+import { BUILD_QUICK_LOOK_FLAG } from "../lib/ar-flag";
+
 export interface Credit {
   name: string;
   by?: string;
@@ -36,7 +38,10 @@ export const NAME_GAME_FILE_TOOLS = true;
 export const creditsLintExempt = (nameGameFileTools = NAME_GAME_FILE_TOOLS): string[] =>
   nameGameFileTools ? ["game-data"] : [];
 
-export function creditSections(nameGameFileTools: boolean): readonly CreditSection[] {
+/** Whether this build carries AR Quick Look (src/lib/ar-flag.ts): only then does the page credit the pattern it follows. */
+export const QUICK_LOOK_CREDITED = BUILD_QUICK_LOOK_FLAG !== "off";
+
+export function creditSections(nameGameFileTools: boolean, quickLook = QUICK_LOOK_CREDITED): readonly CreditSection[] {
   return [
     {
       id: "game",
@@ -141,6 +146,15 @@ export function creditSections(nameGameFileTools: boolean): readonly CreditSecti
           what: "A Blender add-on for another Embark game, whose outfit assembly and labelled fallbacks for unfinished "
             + "materials informed ideas here.",
         },
+        // Only in a build with AR Quick Look (review of #158): the default build has no iPhone AR to describe.
+        ...(quickLook ? [{
+          name: "model-viewer",
+          by: "Google",
+          url: "https://modelviewer.dev/",
+          licence: "Apache-2.0",
+          what: "A web component for 3D models. On iPhone and iPad, View in AR opens its model the way model-viewer does: "
+            + "a file made in the page, handed to AR Quick Look.",
+        }] : []),
       ],
     },
     {
@@ -150,7 +164,8 @@ export function creditSections(nameGameFileTools: boolean): readonly CreditSecti
       credits: [
         { name: "React and React DOM", by: "Meta Platforms, Inc. and affiliates", url: "https://react.dev/", licence: "MIT",
           what: "The interface." },
-        { name: "three.js", by: "three.js authors", url: "https://threejs.org/", licence: "MIT", what: "3D rendering." },
+        { name: "three.js", by: "three.js authors", url: "https://threejs.org/", licence: "MIT",
+          what: "3D rendering. Its AR examples are the pattern View in AR follows to stand the contestant on a real floor." },
         { name: "meshoptimizer", by: "zeux", url: "https://github.com/zeux/meshoptimizer", licence: "MIT",
           what: "Unpacks the compressed 3D files in your browser (its decoder comes with three.js). Also used offline to "
             + "compress them." },
@@ -172,7 +187,7 @@ export function creditSections(nameGameFileTools: boolean): readonly CreditSecti
   ];
 }
 
-export const CREDIT_SECTIONS: readonly CreditSection[] = creditSections(NAME_GAME_FILE_TOOLS);
+export const CREDIT_SECTIONS: readonly CreditSection[] = creditSections(NAME_GAME_FILE_TOOLS, QUICK_LOOK_CREDITED);
 
 /** Every visitor-facing string on the page, for the public-text check. */
 export function creditStrings(sections: readonly CreditSection[]): { text: string; where: string }[] {

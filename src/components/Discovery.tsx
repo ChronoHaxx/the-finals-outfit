@@ -156,7 +156,8 @@ const KEY_FEATURES: Record<string, FeatureId> = { h: "hide-ui", H: "hide-ui", ",
   i: "video-range", I: "video-range", o: "video-range", O: "video-range" };
 
 /** What each nudge suggests doing: using one of these while it shows counts as the hint used (analytics only). */
-const HINT_GOALS: Record<HintId, readonly FeatureId[]> = { "pause-share": ["share"], "emote-keys": ["timeline", "emote-speed"] };
+const HINT_GOALS: Record<HintId, readonly FeatureId[]> = { "pause-share": ["share"], "emote-keys": ["timeline", "emote-speed"],
+  "home-screen": [] }; // its action (Add to Home Screen) is Safari's, outside the page
 
 /** A use, for the guide (remembered per browser) and for analytics (this page load only, nothing stored). */
 function used(id: string) {
