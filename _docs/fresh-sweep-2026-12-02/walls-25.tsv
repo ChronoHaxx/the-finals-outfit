@@ -1,0 +1,26 @@
+id	name	slot	category	wave_or_walls
+attachment-pressuregauge-01	PRESSURE'S ON	upperBack	new-icon-only-held	M_Glass_Weapon_01
+attachments-leaguediamond-s4-01	S4 Prismatic Valor	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leaguediamond-s5-01	S5 Prismatic Valor	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leaguediamond-s6-01	S6 Prismatic Valor	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leaguediamond-s7-01	S7 Prismatic Valor	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leaguediamond-s8-01	S8 Prismatic Valor	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueemerald-s3-01	Emerald Authority	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueemerald-s4-01	Emerald Authority	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueemerald-s5-01	Emerald Authority	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueemerald-s6-01	Emerald Authority	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueemerald-s7-01	Emerald Authority	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueemerald-s8-01	Emerald Authority	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueruby-s3-01	S3 Scarlet Prestige	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueruby-s4-01	S4 Scarlet Prestige	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueruby-s5-01	S5 Scarlet Prestige	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueruby-s6-01	S6 Scarlet Prestige	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueruby-s7-01	S7 Scarlet Prestige	upperBack	new-icon-only-held	M_Character_Diamond
+attachments-leagueruby-s8-01	S8 Scarlet Prestige	upperBack	new-icon-only-held	M_Character_Diamond
+attachment-valentinesheart	BEATING BADGE	upperBack	new-icon-only-held	M_Character_PanningHologram
+attachment-mask-gasmask-03-alfaacta	FAMILY RESEMBLANCE	facewear	new-icon-only-s12	M_CharacterGlass_01
+attachments-militaryglasses-volpe	PATRIOT OPTICS	eyewear	new-icon-only-older	M_CharacterGlass_02
+attachment-roundsunglasses-metallic-arenase-b682	RUNNING GLASSES	eyewear	new-icon-only-older	M_CharacterGlass_02
+head-face-25-base	Face 25	face	new-icon-only-older	M_EyeOcclusion
+sport-glasses-metal-goldbrown	NO-TELL SPECS	eyewear	new-icon-only-older	M_CharacterGlass_02
+streetwear-vaporwaveglasses-plastic-cns	VAPORWAVE SPECS	eyewear	new-icon-only-older	M_Character_PanningHologram
