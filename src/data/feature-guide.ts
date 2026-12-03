@@ -68,6 +68,8 @@ export const FEATURES = [
   { id: "video-mov", group: "shoot", name: "Transparent MOV", hint: "Lossless see-through video for Premiere, After Effects or Resolve.", needs: "On a computer: Capture, then Video" },
   { id: "hide-ui", group: "shoot", name: "Hide UI", hint: "Leave only the character on screen for a clean shot.", keys: ["H"] },
   { id: "full-screen", group: "shoot", name: "Full screen", hint: "Fill the whole screen with the character. Esc leaves." },
+  { id: "ar-view", group: "shoot", name: "View in AR", hint: "Stand the contestant in your room at life size, through the camera.",
+    needs: "A phone or tablet with AR" },
   { id: "graphics", group: "shoot", name: "Graphics", hint: "Set quality, anti-aliasing and resolution, or show the frame rate." },
 ] as const satisfies readonly Feature[];
 

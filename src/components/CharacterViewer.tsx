@@ -36,7 +36,9 @@ import { getDownloadProgress, subscribeDownloadProgress } from "../lib/load-prog
 import { AUTOMATED } from "../lib/automation";
 import type { ImmersiveMode } from "../lib/immersive-mode";
 import type { HideUi } from "../lib/viewer-chrome";
-import { CollapseIcon, ExpandIcon, EyeOffIcon } from "./Icons";
+import { ArIcon, CollapseIcon, ExpandIcon, EyeOffIcon } from "./Icons";
+import { ArOverlay, ArSessionDriver, requestArSession, type ArStatus } from "./ArView";
+import { arFramebufferScale, useArRoute } from "../lib/ar-support";
 import { MeshGateError } from "../lib/mesh-gate";
 import { ScreenshotPanel } from "./ScreenshotPanel";
 import { captureSlot, type TakeStage } from "../rig/VideoExport";
@@ -251,6 +253,35 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // The viewer's own controls on the discovery map (lib/discovery.ts): their callouts name them and give the key.
   const hideFeature = useFeature("hide-ui", "Hide UI for a clean look (H; H or Esc brings it back)");
   const fullScreenFeature = useFeature("full-screen", immersive?.immersive ? "Exit full screen (Esc)" : "Full screen: hide everything but the character");
+  // View in AR (lib/ar-support.ts): WebXR where the device has it, Quick Look where the build allows it, else no button.
+  const arRoute = useArRoute();
+  const arFeature = useFeature("ar-view", "View in AR: stand the contestant in your room");
+  const [arSession, setArSession] = useState<XRSession | null>(null);
+  const [arStatus, setArStatus] = useState<ArStatus | null>(null);
+  const [arPlaceRequest, setArPlaceRequest] = useState(0);
+  const [arError, setArError] = useState<string | null>(null);
+  const arOverlay = useRef<HTMLDivElement>(null);
+  const inAr = !!arSession;
+  const startAr = () => {
+    setArError(null);
+    if (arRoute !== "webxr") return;
+    // Asked for inside the tap (WebXR needs the user's activation); the overlay is already in the page.
+    requestArSession(arOverlay.current).then(session => { setArStatus("starting"); setArSession(session); }, error => {
+      console.error("[ar]", error);
+      setArError("AR could not start. Allow camera access, or try again.");
+    });
+  };
+  const endAr = useCallback(() => { setArSession(null); setArStatus(null); }, []);
+  // A session that started but could not find its footing ends itself: say so in the page it returns to.
+  const onArStatus = useCallback((status: ArStatus) => {
+    setArStatus(status);
+    if (status === "failed") setArError("AR could not start on this device.");
+  }, []);
+  useEffect(() => {
+    if (!arError) return;
+    const timer = window.setTimeout(() => setArError(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [arError]);
   const build = useBuildStore((s) => s.build);
   // The outfit's body type (src/lib/body-type.ts): Masculine, or another the picker offers.
   const outfitBodyType = useBuildStore((s) => s.bodyType);
@@ -458,16 +489,21 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
           outputColorSpace: THREE.SRGBColorSpace,
         }}
       >
-        <StageLights look={lit} root={rig.root} />
+        <StageLights look={lit} root={rig.root} ar={inAr} />
         <TakeBridge animator={animator} root={rig.root} look={lit} />
         <primitive object={rig.root} />
         {DEVELOPER_CATALOG && <ExportBridge target={exportContext} />}
         <ScreenshotBridge target={screenshotContext} />
-        <PreviewBridge root={rig.root} backdrop={backdrop} active={ready && !busy} animator={animator} />
+        <PreviewBridge root={rig.root} backdrop={backdrop} active={ready && !busy && !inAr} animator={animator} />
         {animator && <AnimationFrameDriver animator={animator} yaw={() => rig.root.rotation.y} />}
-        {STABLE_PREVIEW && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} />}
-        <CaptureDriver ownsDraw={!STABLE_PREVIEW} />
-        <AutoGraphics status={temporalStatus} active={ready && !busy} deviceDpr={deviceDpr} />
+        {/* In AR (ArView.tsx) the frame is drawn straight to the XR layer: the accumulator draws through its own targets
+            and camera, which three would swap for the XR camera, and the automatic resolution would resize a layer the
+            session owns. Both come back with the page view. */}
+        {STABLE_PREVIEW && !inAr && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} />}
+        <CaptureDriver ownsDraw={!STABLE_PREVIEW || inAr} />
+        {arSession && <ArSessionDriver session={arSession} root={rig.root} framebufferScale={arFramebufferScale(canvasDpr, deviceDpr)}
+          onStatus={onArStatus} onEnd={endAr} placeRequest={arPlaceRequest} />}
+        <AutoGraphics status={temporalStatus} active={ready && !busy && !inAr} deviceDpr={deviceDpr} />
         {showFps && <FpsMeter status={temporalStatus} />}
         {/* The camera for the camera panel and share links, and its roll. It uses the default controls below; its frame
             step runs after theirs by priority, whatever the order here. */}
@@ -479,10 +515,10 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
           minDistance={0.05}
           maxDistance={10}
           makeDefault
-          enabled={!scene}
+          enabled={!scene && !inAr}
         />
         {scene && <SceneTurntable scene={scene} root={rig.root} />}
-        {showLightMarkers && !uiHidden && <LightMarkers dark={darkBackdrop} />}
+        {showLightMarkers && !uiHidden && !inAr && <LightMarkers dark={darkBackdrop} />}
       </Canvas>
       {contextLost && <div className="absolute inset-0 z-20">
         <ViewerUnavailable lost onRetry={() => { setContextLost(false); setCanvasGeneration((n) => n + 1); }} />
@@ -516,6 +552,13 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
               <button type="button" onClick={hideUi.hide} aria-label="Hide UI" {...hideFeature}
                 className="hud flex h-8 w-8 items-center justify-center bg-ink-950/80 text-fg transition-colors hover:bg-ink-950">
                 <EyeOffIcon size={15} />
+              </button>
+            )}
+            {arRoute && (
+              // Only on a device that has AR (lib/ar-support.ts); it waits for the contestant to finish loading.
+              <button type="button" onClick={startAr} aria-label="View in AR" {...arFeature} disabled={!ready || busy || inAr}
+                className="hud flex h-8 w-8 items-center justify-center bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 disabled:opacity-50">
+                <ArIcon size={16} />
               </button>
             )}
           </div>
@@ -575,6 +618,11 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
               {classNotice}
             </p>
           )}
+          {arError && (
+            <p role="status" className="pointer-events-auto w-full border-l-2 border-finals bg-ink-950/90 px-3 py-2 text-sm text-fg">
+              {arError}
+            </p>
+          )}
           {animator && ready && <EmoteTimeline animator={animator} />}
         </div>
       </div>
@@ -615,6 +663,9 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
         </div>
       )}
       {DEV.inspect && ready && <MeshInspector rig={rig} />}
+      {/* The AR session's screen layer (ArView.tsx): in the page before the session is asked for, shown only in it. */}
+      {arRoute === "webxr" && <ArOverlay ref={arOverlay} status={arStatus}
+        onMove={() => setArPlaceRequest(n => n + 1)} onExit={() => { arSession?.end().catch(endAr); }} />}
     </div>
   );
 }
