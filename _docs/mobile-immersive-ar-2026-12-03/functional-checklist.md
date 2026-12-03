@@ -22,10 +22,13 @@ that is broken after AR.
 
 - [ ] **1. iPhone, Safari tab:** open the builder, tap the corner-marks button left of the Hide UI eye. Expected: only
   the character and its controls; the exit button (inward corners) sits fully on screen top right, clear of the notch;
-  a line at the foot says *Share, then Add to Home Screen*. Tap the exit button: the picker is back where you left it.
-- [ ] **2. iPhone, home-screen app:** Share › Add to Home Screen › open it from the icon. Expected: the red hanger icon,
-  no Safari bars, the header starts below the clock (not under it), the item list ends above the home bar. Full
-  screen: the character uses the whole display, controls clear of the clock and the home bar; no tip line.
+  a tip beside it says *Share, then Add to Home Screen* and that the app keeps its own saved outfits. Tap the exit
+  button: the picker is back where you left it. Reload and enter full screen again: the tip does not come back.
+- [ ] **2. iPhone, home-screen app:** before following the tip, note it says your saved outfits stay in Safari. Share ›
+  Add to Home Screen › open it from the icon. Expected: the red hanger icon, no Safari bars, the header starts below
+  the clock (not under it), the item list ends above the home bar. The saved-outfits list starts without your Safari
+  outfits (expected: separate storage), and Safari still has them. Full screen: the character uses the whole display,
+  controls clear of the clock and the home bar; no tip.
 - [ ] **3. iPhone AR (flag build only):** with `#/?arquicklook=1`, wait for the contestant, tap the cube-in-corners
   **View in AR** button. Expected: *Building the AR model* with progress, then AR Quick Look opens with the contestant
   on the floor, life-size, in the outfit shown (hair, layers, emissive parts). Note what looks wrong. If Quick Look did

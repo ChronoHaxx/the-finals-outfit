@@ -8,7 +8,7 @@ this work; it goes into the next release ask.
 
 | Device | Full screen | AR |
 | --- | --- | --- |
-| iPhone, Safari tab | CSS layout (no element Fullscreen API on iPhone). Says once: *Share, then Add to Home Screen* for no address bar. | None by default. With the Quick Look flag on: **View in AR** builds a USDZ on the phone and opens AR Quick Look. |
+| iPhone, Safari tab | CSS layout (no element Fullscreen API on iPhone). Says once, beside the full-screen button: *Share, then Add to Home Screen* for no address bar, and that the app keeps its own saved outfits (see "Home-screen storage" below). | None by default. With the Quick Look flag on: **View in AR** builds a USDZ on the phone and opens AR Quick Look. |
 | iPhone, home-screen app | No browser bars at all (manifest `display: standalone`, `black-translucent` status bar). The page keeps clear of the status bar and home indicator; full screen uses the whole display. | As above. |
 | iPad | Real Fullscreen API (as since PR #27). | As iPhone (Quick Look, flag). |
 | Android Chrome | Real Fullscreen API (as since PR #27); installable as an app. | **View in AR** (WebXR `immersive-ar`): the live scene, same shaders and outfit, on a hit-tested floor at real scale. No file. |
@@ -29,6 +29,17 @@ this work; it goes into the next release ask.
   under the status bar. iOS 26.1 had a status-bar regression in full-screen web apps.
   [heise](https://heise.de/-10749652), [firt.dev iOS PWA notes](https://firt.dev/notes/pwa-ios/),
   [WebKit 301994](https://bugs.webkit.org/show_bug.cgi?id=301994).
+- **Home-screen storage (review of #158, checked 3 Dec 2026).** On iOS a home-screen web app gets its own storage
+  container: nothing in localStorage or IndexedDB is shared with Safari. A WebKit engineer called it by design in 2022
+  ("Home Screen apps are created as isolated entities without shared state with the browser"); web.dev's storage guide
+  says the same. Since iOS 17.2 login cookies are copied into the app when it is installed (firt.dev), but site storage
+  is not. Safari's seven-day cap on script-written storage does not apply to home-screen apps. No 2025-2026 source says
+  iOS 18 or 26 changed the isolation. So saved outfits, squads and settings made in Safari are not in the home-screen
+  app, and removing its icon deletes what was saved in it. The tip says so before anyone follows it. An export/import of
+  the library is a follow-up (PR body).
+  [WebKit 181849](https://bugs.webkit.org/show_bug.cgi?id=181849),
+  [web.dev, Storage for the web](https://web.dev/articles/storage-for-the-web),
+  [firt.dev](https://firt.dev/notes/pwa-ios/), [WebKit blog, storage policy](https://webkit.org/?p=14403).
 - **100dvh and safe areas on iOS 26 Safari.** Several reports of fixed and viewport-sized layouts misbehaving under the
   floating tab bar; Safari 26.1 fixed a bottom gap for viewport-sized fixed containers. The builder never scrolls, so
   the toolbar never collapses under it; this stays a real-device check.

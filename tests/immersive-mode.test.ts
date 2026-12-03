@@ -195,3 +195,14 @@ test('the home-screen tip is a one-time hint: once had, a reload or a new visit 
   // It is shown through the discovery layer, beside the full-screen button.
   assert.equal(NUDGES['home-screen'].feature, 'full-screen');
 });
+
+// Review of PR #158: on iOS a home-screen app has its own storage, not Safari's (WebKit bug 181849, "by design"; web.dev
+// "Storage for the web"), so outfits saved in Safari are not in it, and removing its icon deletes what it saved. The tip
+// that sends people there must say so before they follow it.
+test('the home-screen tip says saved outfits do not carry over, and go with the icon', () => {
+  const { text } = NUDGES['home-screen'];
+  assert.match(text, /Add to Home Screen/);
+  assert.match(text, /own saved outfits/, 'the app starts with its own');
+  assert.match(text, /yours here stay in Safari/, 'what is saved now is not moved');
+  assert.match(text, /removing its icon deletes what it saved/, 'the loss path is named');
+});
