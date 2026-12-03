@@ -46,7 +46,11 @@ this work; it goes into the next release ask.
   [Apple forums 800798](https://developer.apple.com/forums/thread/800798),
   [WebKit 297779](https://bugs.webkit.org/show_bug.cgi?id=297779).
 - **WebXR on iPhone:** none (visionOS only). [firt.dev](https://firt.dev/notes/pwa-ios/).
-- **AR Quick Look.** `<a rel="ar">` with one `<img>` child; detection by `a.relList.supports("ar")`. A blob URL works:
+- **AR Quick Look.** `<a rel="ar">` with one `<img>` child; detection by `a.relList.supports("ar")`, which alone can say
+  yes where Quick Look cannot show AR (WKWebView, [WebKit 239135](https://bugs.webkit.org/show_bug.cgi?id=239135); Apple
+  lists Quick Look AR for iPhone, iPad and Vision Pro only). So the viewer also requires iPhone or iPad, as model-viewer's
+  `IS_IOS` does (an iPad in desktop mode reports `MacIntel` with touch points), and accepts the iOS browsers model-viewer
+  names (CriOS, EdgiOS, FxiOS, GSA, DuckDuckGo). Review of #158. A blob URL works:
   model-viewer generates its USDZ with three's USDZExporter, puts it on a blob URL (type `model/vnd.usdz+zip`) with a
   `download` attribute and clicks a hidden anchor after the async build. iOS 17 had blob regressions, fixed in 17.5
   beta 4. URL fragments (`#allowsContentScaling=0`) are ignored on blob URLs.

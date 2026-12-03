@@ -20,12 +20,29 @@ test("WebXR AR is offered only where the browser says immersive-ar works, in a s
   assert.equal(await webXrArSupported(xr(new Error("SecurityError")), true), false, "blocked by permissions policy");
 });
 
+const IPHONE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", platform: "iPhone", maxTouchPoints: 5 };
+const IPAD_DESKTOP_MODE = { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15", platform: "MacIntel", maxTouchPoints: 5 };
+const MAC_SAFARI = { ...IPAD_DESKTOP_MODE, maxTouchPoints: 0 };
+const CHROME_IOS = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1", platform: "iPhone", maxTouchPoints: 5 };
+const ANDROID = { userAgent: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36", platform: "Linux armv8l", maxTouchPoints: 5 };
+
 test("Quick Look is detected the way Apple documents it, and never throws", () => {
   const doc = (supports?: (token: string) => boolean) => ({ createElement: () => ({ relList: supports ? { supports } : undefined }) });
-  assert.equal(quickLookSupported(doc(token => token === "ar")), true, "iPhone and iPad Safari");
-  assert.equal(quickLookSupported(doc(() => false)), false, "other browsers");
-  assert.equal(quickLookSupported(doc()), false, "no relList");
-  assert.equal(quickLookSupported({ createElement: () => { throw new Error("no DOM"); } }), false);
+  assert.equal(quickLookSupported(doc(token => token === "ar"), IPHONE), true, "iPhone Safari");
+  assert.equal(quickLookSupported(doc(token => token === "ar"), IPAD_DESKTOP_MODE), true, "iPad asking for desktop sites");
+  assert.equal(quickLookSupported(doc(() => false), IPHONE), false, "an iOS app's WebView that says no");
+  assert.equal(quickLookSupported(doc(), IPHONE), false, "no relList");
+  assert.equal(quickLookSupported({ createElement: () => { throw new Error("no DOM"); } }, IPHONE), false);
+});
+
+// Review of PR #158: relList.supports("ar") alone let a Mac (and some WebViews) through, where a USDZ link only downloads
+// the file. Quick Look AR is iPhone and iPad only, as model-viewer decides it.
+test("Quick Look is offered only on iPhone and iPad, never on a Mac even when its relList says yes", () => {
+  const says = (answer: boolean) => ({ createElement: () => ({ relList: { supports: () => answer } }) });
+  assert.equal(quickLookSupported(says(true), MAC_SAFARI), false, "Mac Safari");
+  assert.equal(quickLookSupported(says(true), ANDROID), false, "Android");
+  assert.equal(quickLookSupported(says(false), CHROME_IOS), true, "Chrome on iPhone opens Quick Look though its relList says no");
+  assert.equal(chooseArRoute(false, quickLookSupported(says(true), MAC_SAFARI), true), null, "flag on: still no button on a Mac");
 });
 
 test("the Quick Look flag is off unless the build says on or query, and query needs the address to ask", () => {

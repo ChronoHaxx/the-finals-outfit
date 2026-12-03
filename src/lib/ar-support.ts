@@ -44,8 +44,25 @@ export async function webXrArSupported(nav: XrNavigator, secureContext: boolean)
   }
 }
 
-/** Apple's own test for AR Quick Look: an anchor's relList supports "ar" (iOS 12+ Safari, and WebViews that show it). */
-export function quickLookSupported(doc: { createElement(tag: "a"): { relList?: { supports?(token: string): boolean } } }): boolean {
+/** The parts of `navigator` that tell an iPhone or iPad apart. */
+export interface AppleNavigator { userAgent: string; platform?: string; maxTouchPoints?: number }
+
+/** iPhone, iPod or iPad. iPadOS Safari asks for desktop sites with a Mac user agent; no Mac has a multi-touch screen, so
+ *  a "MacIntel" platform with more than one touch point is an iPad (model-viewer's IS_IOS, src/constants.ts). */
+export function isAppleMobile(nav: AppleNavigator): boolean {
+  return /iPad|iPhone|iPod/.test(nav.userAgent) || (nav.platform === "MacIntel" && (nav.maxTouchPoints ?? 0) > 1);
+}
+
+/**
+ * AR Quick Look: only on iPhone and iPad (review of #158). Apple's test, an anchor's relList supporting "ar", is not
+ * enough alone: it can answer true where Quick Look cannot show AR (a Mac; a WebView, WebKit bug 239135), and there a
+ * USDZ link would only download the file. Chrome, Edge, Firefox, the Google app and DuckDuckGo on iOS open Quick Look
+ * although their relList says no; model-viewer accepts them by name, and so does this.
+ */
+export function quickLookSupported(doc: { createElement(tag: "a"): { relList?: { supports?(token: string): boolean } } },
+  nav: AppleNavigator): boolean {
+  if (!isAppleMobile(nav)) return false;
+  if (/CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(nav.userAgent)) return true;
   try {
     return doc.createElement("a").relList?.supports?.("ar") === true;
   } catch {
@@ -89,7 +106,7 @@ export function useArRoute(): ArRoute | null {
     let live = true;
     const quickLookOn = QUICK_LOOK_ON;
     webXrArSupported(navigator as unknown as XrNavigator, window.isSecureContext)
-      .then(webXr => { if (live) setRoute(chooseArRoute(webXr, quickLookSupported(document), quickLookOn)); });
+      .then(webXr => { if (live) setRoute(chooseArRoute(webXr, quickLookSupported(document, navigator), quickLookOn)); });
     return () => { live = false; };
   }, []);
   return route;
