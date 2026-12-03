@@ -12,7 +12,8 @@ import { ItemsDrawer } from "../components/ItemsDrawer";
 import { setUrlCleaner } from "../store/useSavedOutfits";
 import { openLink } from "../store/open-link";
 import { useBuildStore } from "../store/useBuildStore";
-import { useImmersiveMode } from "../lib/immersive-mode";
+import { HOME_SCREEN_TIP, HOME_SCREEN_TIP_MS, useImmersiveMode, wantsHomeScreenTip, type FullscreenDocument,
+  type StandaloneNavigator } from "../lib/immersive-mode";
 import { useChromeLayout, useDrawerOpen, useDrawerRequests, useHideUi } from "../lib/viewer-chrome";
 import { SLOTS } from "../lib/slots";
 import { probeWebGL2 } from "../lib/webgl-support";
@@ -30,6 +31,19 @@ export default function Builder() {
   const immersive = useImmersiveMode();
   const hideUi = useHideUi();
   const stageAlone = immersive.immersive || hideUi.hidden;
+  // In an iPhone Safari tab full screen is the layout alone (no element fullscreen there): say once per visit that the
+  // home-screen app loses the address bar too (lib/immersive-mode wantsHomeScreenTip).
+  const [homeScreenTip, setHomeScreenTip] = useState(false);
+  const homeScreenTipShown = useRef(false);
+  useEffect(() => {
+    if (!immersive.immersive || homeScreenTipShown.current) return;
+    if (!wantsHomeScreenTip(document as unknown as FullscreenDocument, navigator as StandaloneNavigator,
+      window.matchMedia("(display-mode: standalone)").matches)) return;
+    homeScreenTipShown.current = true;
+    setHomeScreenTip(true);
+    const timer = window.setTimeout(() => setHomeScreenTip(false), HOME_SCREEN_TIP_MS);
+    return () => { window.clearTimeout(timer); setHomeScreenTip(false); };
+  }, [immersive.immersive]);
   // The stage fills the window; the picker is a drawer beside it (side) or a sheet under it (sheet). Open by default,
   // remembered in this browser.
   const layout = useChromeLayout();
@@ -85,7 +99,7 @@ export default function Builder() {
   const sheetOpen = layout === "sheet" && drawerOpen;
   // The page never scrolls: the stage and the drawer share the window, and the drawer scrolls inside.
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div className="flex h-frame flex-col overflow-hidden">
       {/* display:contents keeps the header's layout; hidden with the rest while the stage is alone. */}
       <div className={stageAlone ? "invisible contents" : "contents"} inert={stageAlone}>
         <TopBar page="builder" />
@@ -152,6 +166,10 @@ export default function Builder() {
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[max(2rem,env(safe-area-inset-bottom))] z-50 flex justify-center">
         {hideUi.hint && <span className="hud animate-hint bg-ink-950/85 px-3.5 py-2.5 text-fg motion-reduce:animate-none">
           {window.matchMedia("(hover: none)").matches ? "Double-tap to show UI" : "Press H to show UI"}
+        </span>}
+        {homeScreenTip && immersive.immersive && <span className="hud mx-4 animate-hint bg-ink-950/85 px-3.5 py-2.5 text-center text-fg motion-reduce:animate-none"
+          style={{ animationDuration: `${HOME_SCREEN_TIP_MS}ms` }}>
+          {HOME_SCREEN_TIP}
         </span>}
       </div>
     </div>

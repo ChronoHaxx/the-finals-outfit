@@ -80,11 +80,11 @@ function SquadPage() {
     if (record) addContestant({ ...record, name: record.name, outfitId: record.id });
   };
 
-  if (!snapshot) return <main className="grid h-dvh place-items-center"><span className="hud text-fg-muted">Opening squads…</span></main>;
+  if (!snapshot) return <main className="grid h-frame place-items-center"><span className="hud text-fg-muted">Opening squads…</span></main>;
   const status = { saved: "Saved", saving: "Saving…", off: "Saving is off in this browser", error: "Couldn’t save" }[snapshot.status];
 
   return (
-    <main className="flex h-dvh flex-col bg-ink-950 lg:flex-row">
+    <main className="flex h-frame flex-col bg-ink-950 lg:flex-row">
       <div className="relative min-h-0 flex-1">
         <SquadViewer contestants={shown} onStatus={onStatus} />
       </div>

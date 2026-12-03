@@ -56,6 +56,12 @@
   }
 }
 
+/* One screen tall, inside the home-screen app's frame (--frame-top/--frame-bottom, 0 in a browser tab): h-dvh for a
+   page that never scrolls. */
+@utility h-frame {
+  height: calc(100dvh - var(--frame-top) - var(--frame-bottom));
+}
+
 /* Small uppercase label: the "lower third" voice of the UI. */
 @utility hud {
   font-size: 10px;
@@ -155,6 +161,15 @@
     @media (min-width: 64rem) {
       --drawer-w: clamp(34rem, 40vw, 48rem);
     }
+    /* The home-screen app (index.html, display-mode standalone): on iPhone the page draws under the status bar
+       (black-translucent) and the home indicator, so the page keeps clear of both; full screen (a fixed layer) still
+       reaches every edge. In a browser tab these stay 0 and nothing moves. */
+    --frame-top: 0px;
+    --frame-bottom: 0px;
+    @media (display-mode: standalone) {
+      --frame-top: env(safe-area-inset-top, 0px);
+      --frame-bottom: env(safe-area-inset-bottom, 0px);
+    }
   }
   /* Hidden UI (H, lib/viewer-chrome): no cursor anywhere, for a clean look at the outfit. */
   html.ui-hidden,
@@ -173,6 +188,8 @@
   body {
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
+    padding-top: var(--frame-top);
+    padding-bottom: var(--frame-bottom);
   }
   /* Chinals mode's Chinese names (lib/site-mode.ts): Saira has no Han glyphs, so name the system Simplified Chinese
      fonts rather than leave the fallback to chance (a Chinese webfont is several MB, not worth a few dozen names). */

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createImmersiveController, type FullscreenDocument } from '../src/lib/immersive-mode';
+import { createImmersiveController, wantsHomeScreenTip, type FullscreenDocument } from '../src/lib/immersive-mode';
 
 // A document stand-in: a real EventTarget, a fullscreen element that changes only when a "browser" says so, and
 // requests the test settles by hand (they resolve later, as in browsers).
@@ -161,4 +161,18 @@ test('listeners hear each change once, and only real changes', () => {
   browser.grant();
   browser.set(root); // Safari can fire both the prefixed and the standard change event
   assert.equal(heard, 2);
+});
+
+// (3 Dec 2026) The home-screen tip: only where full screen can be the layout alone and the address bar stays, which is an
+// iPhone Safari tab. navigator.standalone is iOS Safari's own field (false in a tab, true from the home screen).
+test('the home-screen tip shows only in an iPhone Safari tab', () => {
+  const iphone = { fullscreenEnabled: undefined, webkitFullscreenEnabled: undefined };
+  assert.equal(wantsHomeScreenTip(iphone, { standalone: false }, false), true, 'iPhone, Safari tab');
+  assert.equal(wantsHomeScreenTip(iphone, { standalone: true }, true), false, 'iPhone, home-screen app');
+  assert.equal(wantsHomeScreenTip(iphone, { standalone: false }, true), false, 'display-mode standalone wins');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: false }, { standalone: false }, false), true, 'API present but off');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: true }, { standalone: false }, false), false, 'iPad: real fullscreen');
+  assert.equal(wantsHomeScreenTip({ webkitFullscreenEnabled: true }, { standalone: false }, false), false, 'older iPadOS');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: true }, {}, false), false, 'Android or desktop');
+  assert.equal(wantsHomeScreenTip({ fullscreenEnabled: false }, {}, false), false, 'not Safari: no home-screen tip to give');
 });
