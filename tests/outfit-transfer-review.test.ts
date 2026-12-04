@@ -284,3 +284,80 @@ test('review 5: the export message says the file also carries deleted outfits, a
     'Saved 1 outfit and 1 deleted one (kept so it stays deleted) to f.json.');
   assert.equal(message!({ outfits: 2, deleted: 0, fileName: 'f.json', fromMemory: false }), 'Saved 2 outfits to f.json.');
 });
+
+// ----------------------------------------------------------------------------------------------------------------
+// Protections no test pinned (review of PR #159): each test below fails if its protection is removed. All work over an
+// EXISTING record here, where a normal merge would keep the stored copy's unknown fields and drop the file's.
+
+/** B holds Look with a field only it has; A's later revision of Look carries a field only A has. */
+async function existingRecordSetup() {
+  const a = browser('a'), b = browser('b');
+  const tabA = await a.open();
+  const look = tabA.create({ name: 'Look', slots: { face: 'a' } })!;
+  await tabA.flush();
+  await importInto(await b.open(), await exportText(tabA));
+  await b.backend.update(look.id, raw => ({ ...(raw as object), localOnly: { from: 'b' } }));
+  const editA = await a.open();
+  editA.setContent(look.id, { face: 'from a' }, undefined, false);
+  await editA.flush();
+  await a.backend.update(look.id, raw => ({ ...(raw as object), fileOnly: { from: 'a' } }));
+  const file = await exportText(await a.open());
+  const fileRecord = (JSON.parse(file).outfits as { id: string }[]).find(r => r.id === look.id)!;
+  return { a, b, look, file, fileRecord };
+}
+
+test('protection: an imported update is stored exactly as in the file, over an existing record', async () => {
+  const { b, look, file, fileRecord } = await existingRecordSetup();
+  const tab = await b.open();
+  const { plan: p } = await importInto(tab, file);
+  assert.equal(p.counts.updated, 1);
+  assert.deepEqual(await stored(b.backend, look.id), fileRecord, 'the file\'s fields, and only those');
+});
+
+test('protection: a tab killed mid-import replays the update exactly as in the file, over an existing record', async () => {
+  const { b, look, file, fileRecord } = await existingRecordSetup();
+  const tab = await b.open();
+  const p = plan(tab, file);
+  tab.applyImport(p.actions, p.liveBefore); // killed before the write
+  const next = await b.open();
+  await next.flush();
+  assert.deepEqual(await stored(b.backend, look.id), fileRecord);
+});
+
+test('protection: a copy kept because both changed keeps the file\'s unknown fields', async () => {
+  const { b, look, file } = await existingRecordSetup();
+  const tab = await b.open();
+  tab.setContent(look.id, { face: 'changed on b too' }, undefined, false);
+  await tab.flush();
+  const { plan: p } = await importInto(tab, file);
+  assert.equal(p.counts.copies, 1);
+  const copy = tab.live().find(record => record.id !== look.id)!;
+  assert.deepEqual((await stored(b.backend, copy.id))!.fileOnly, { from: 'a' });
+  assert.equal((await stored(b.backend, copy.id))!.localOnly, undefined, 'and nothing of the copy here');
+});
+
+test('protection: Undo puts the old record back exactly, every field, over the import', async () => {
+  const { b, look, file } = await existingRecordSetup();
+  const tab = await b.open();
+  const before = { ...(await stored(b.backend, look.id))! };
+  const { receipt } = await importInto(tab, file);
+  tab.undoImport(receipt!);
+  await tab.flush();
+  const after = (await stored(b.backend, look.id))!;
+  assert.deepEqual(after.localOnly, { from: 'b' }, 'the field only this browser had is back');
+  assert.equal(after.fileOnly, undefined, 'the file\'s field is gone');
+  for (const key of ['name', 'slots', 'createdAt', 'v', 'labels']) assert.deepEqual(after[key], before[key], key);
+});
+
+test('protection: a record written back after storage was cleared under an open tab keeps its unknown fields', async () => {
+  const a = browser('a');
+  const tab = await a.open();
+  const look = tab.create({ name: 'Look', slots: {} })!;
+  await tab.flush();
+  await a.backend.update(look.id, raw => ({ ...(raw as object), dyes: { face: '#abcdef' } }));
+  const open = await a.open();
+  a.backend.records.clear(); // site data cleared while the tab is open
+  await open.refresh();
+  await open.flush();
+  assert.deepEqual((await stored(a.backend, look.id))?.dyes, { face: '#abcdef' });
+});
