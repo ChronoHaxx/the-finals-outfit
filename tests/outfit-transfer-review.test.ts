@@ -128,3 +128,93 @@ test('review 2: a deletion proven older than the file\'s edit still loses to the
   assert.equal(back.counts.restored, 1);
   assert.equal(back.actions.length, 1);
 });
+
+// ----------------------------------------------------------------------------------------------------------------
+// Finding 3: Undo stranded imported outfits. An Undo now marks what it undid, so importing that file again brings it
+// in again (as a new revision, never a rev going backwards), in this visit or after a reload.
+
+async function twoBrowsersWithShared() {
+  const a = browser('a'), b = browser('b');
+  const tabA = await a.open();
+  const shared = tabA.create({ name: 'Shared', slots: { face: 'a' } })!;
+  await tabA.flush();
+  const tabB = await b.open();
+  await importInto(tabB, await exportText(tabA));
+  return { a, b, shared };
+}
+
+test('review 3: importing a file again after undoing it adds its outfits again, past the undo', async () => {
+  const a = browser('a'), b = browser('b');
+  const tabA = await a.open();
+  const one = tabA.create({ name: 'One', slots: { face: '1' } })!;
+  tabA.create({ name: 'Two', slots: { face: '2' } });
+  await tabA.flush();
+  const file = await exportText(tabA);
+  const tabB = await b.open();
+  const { receipt } = await importInto(tabB, file);
+  tabB.undoImport(receipt!);
+  await tabB.flush();
+  const undoneRev = tabB.get(one.id)!.rev;
+  const reloaded = await b.open(); // the Undo itself is gone after a reload; the file still works
+  const again = plan(reloaded, file);
+  assert.equal(again.counts.added, 2, 'shown as new again');
+  assert.equal(again.counts.keptLocal, 0, 'never "newer here" when the only newer thing is an Undo');
+  reloaded.applyImport(again.actions, again.liveBefore);
+  await reloaded.flush();
+  assert.equal(reloaded.liveCount(), 2);
+  assert.ok(reloaded.get(one.id)!.rev > undoneRev, 'a new revision past the undo, never backwards');
+  assert.deepEqual(reloaded.get(one.id)!.slots, { face: '1' });
+  assert.equal(plan(reloaded, file).changes, false, 'and a third import is a no-op');
+});
+
+test('review 3: importing a file again after undoing its update applies the update again', async () => {
+  const { a, b, shared } = await twoBrowsersWithShared();
+  const editA = await a.open();
+  editA.setContent(shared.id, { face: 'from a' }, undefined, false);
+  await editA.flush();
+  const file = await exportText(editA);
+  const tabB = await b.open();
+  const { plan: first, receipt } = await importInto(tabB, file);
+  assert.equal(first.counts.updated, 1);
+  tabB.undoImport(receipt!);
+  await tabB.flush();
+  assert.deepEqual(tabB.get(shared.id)!.slots, { face: 'a' });
+  const again = plan(await b.open(), file);
+  assert.equal(again.counts.updated, 1, 'offered again as an update');
+  assert.equal(again.counts.keptLocal, 0);
+});
+
+test('review 3: importing a file again after undoing a copy makes the copy again', async () => {
+  const { a, b, shared } = await twoBrowsersWithShared();
+  const editA = await a.open();
+  editA.setContent(shared.id, { face: 'from a' }, undefined, false);
+  await editA.flush();
+  const editB = await b.open();
+  editB.setContent(shared.id, { face: 'from b' }, undefined, false);
+  await editB.flush();
+  const file = await exportText(editA);
+  const { plan: first, receipt } = await importInto(editB, file);
+  assert.equal(first.counts.copies, 1);
+  editB.undoImport(receipt!);
+  await editB.flush();
+  assert.equal(plan(await b.open(), file).counts.copies, 1);
+});
+
+test('review 3: an edit made after undoing an import is never overwritten by importing that file again', async () => {
+  const { a, b, shared } = await twoBrowsersWithShared();
+  const editA = await a.open();
+  editA.setContent(shared.id, { face: 'from a' }, undefined, false);
+  await editA.flush();
+  const file = await exportText(editA);
+  const tabB = await b.open();
+  const { receipt } = await importInto(tabB, file);
+  tabB.undoImport(receipt!);
+  tabB.setContent(shared.id, { face: 'typed after the undo' }, undefined, false);
+  await tabB.flush();
+  const later = await b.open();
+  const again = plan(later, file);
+  assert.equal(again.counts.updated, 0, 'not applied over the later edit');
+  assert.equal(again.counts.keptLocal, 1, 'a real edit after the undo: newer here is true');
+  assert.equal(again.changes, false);
+  assert.deepEqual(later.get(shared.id)!.slots, { face: 'typed after the undo' });
+});

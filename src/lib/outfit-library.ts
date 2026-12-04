@@ -72,11 +72,22 @@ export interface OutfitRecord {
   /** On a copy made by an import because both browsers changed the outfit: the file's revision it holds, so importing
    *  the same file again does not copy it twice. */
   importedFrom?: { id: string; rev: number; writer?: string };
+  /** Set by an import's Undo on the revision it writes: the import's revision it undid (`added`: the import had added the
+   *  outfit). Importing that file again then brings it in again instead of reading the Undo as newer work. Any later
+   *  change drops it. */
+  undoneImport?: { rev: number; writer: string; added?: boolean };
   [field: string]: unknown;
 }
 
 const KNOWN_FIELDS = ["v", "id", "rev", "writer", "name", "createdAt", "updatedAt", "slots", "labels",
-  "generated", "deletedAt", "bodyType", "playerNumber", "cameraViews", "archetype", "lineage", "importedFrom"] as const;
+  "generated", "deletedAt", "bodyType", "playerNumber", "cameraViews", "archetype", "lineage", "importedFrom",
+  "undoneImport"] as const;
+
+/** The import revision an Undo undid on this record, while the Undo's revision is still the latest. */
+export function undoneImportOf(record: OutfitRecord): (Revision & { added?: boolean }) | undefined {
+  const undone = record.undoneImport;
+  return isObject(undone) && isRevision(undone) ? undone as Revision & { added?: boolean } : undefined;
+}
 const KNOWN = new Set<string>(KNOWN_FIELDS);
 
 /** One revision of one record: its write counter and the tab session that wrote it. */
@@ -637,6 +648,7 @@ export class OutfitLibrary {
     const record = this.records.get(id)!;
     const next: OutfitRecord = { ...change(record), rev: record.rev + 1, writer: this.writer,
       updatedAt: Math.max(this.now(), record.updatedAt + 1) };
+    delete next.undoneImport; // a change after an import's Undo is newer work: the Undo mark no longer stands alone
     // The first edit by this tab: the revision it started from joins the lineage, so a file holding that revision
     // can later be recognised as older than this one.
     if (record.writer && record.writer !== this.writer) {
@@ -727,35 +739,44 @@ export class OutfitLibrary {
     return { entries };
   }
 
-  /** A copy an earlier import made of this very revision of the file's record (kept even once deleted here). */
+  /** A copy an earlier import made of this very revision of the file's record (kept even once deleted here, unless an
+   *  import's Undo deleted it: importing the file again then makes the copy again). */
   importedCopyOf(source: OutfitRecord): OutfitRecord | undefined {
     for (const record of this.records.values()) {
       const from = record.importedFrom;
+      if (record.deletedAt !== undefined && undoneImportOf(record)) continue;
       if (from && from.id === source.id && from.rev === source.rev && from.writer === source.writer) return record;
     }
     return undefined;
   }
 
-  /** Undo an import: each record it changed goes back to how it was, as a new revision (a deletion for one it added),
-   *  unless it changed again since: that later work is left alone and counted. Uncapped: it restores what was here. */
+  /** Undo an import: each record it changed goes back to how it was (a deletion for one it added), as a new revision
+   *  past the import's, marked with the revision it undid so importing that file again brings it back in. A record
+   *  changed again since is left alone and counted. Uncapped: it restores what was here. */
   undoImport(receipt: ImportReceipt): UndoReport {
     let undone = 0, changedSince = 0;
     for (const { id, before, after } of receipt.entries) {
       const now = this.records.get(id);
       if (!now || now.rev !== after.rev || (now.writer ?? "") !== after.writer) { changedSince++; continue; }
+      const mark = { rev: after.rev, writer: after.writer, ...(before ? {} : { added: true }) };
       if (!before) {
         // An added outfit is deleted (a tombstone, like any deletion); a deletion noted from the file stays noted.
-        if (now.deletedAt === undefined) this.remove(id);
+        if (now.deletedAt === undefined) this.markUndone(now, { ...now, deletedAt: this.now() }, mark, false);
       } else {
-        const next: OutfitRecord = { ...before, rev: now.rev + 1, writer: this.writer,
-          updatedAt: Math.max(this.now(), now.updatedAt + 1) };
-        const lineage = withAncestors(now.lineage, revisionOf(now));
-        if (lineage) next.lineage = lineage; else if (now.lineage !== undefined) next.lineage = now.lineage;
-        this.put(next, true);
+        this.markUndone(now, { ...before }, mark, true); // exactly as it was, every field
       }
       undone++;
     }
     return { undone, changedSince };
+  }
+
+  /** The Undo's revision: `content` as a new revision past `now`, descending from it, marked with what it undid. */
+  private markUndone(now: OutfitRecord, content: OutfitRecord, mark: OutfitRecord["undoneImport"], whole: boolean) {
+    const next: OutfitRecord = { ...content, rev: now.rev + 1, writer: this.writer,
+      updatedAt: Math.max(this.now(), now.updatedAt + 1), undoneImport: mark };
+    const lineage = withAncestors(now.lineage, revisionOf(now));
+    if (lineage) next.lineage = lineage; else if (now.lineage !== undefined) next.lineage = now.lineage; else delete next.lineage;
+    this.put(next, whole);
   }
 
   // ---------------------------------------------------------------- writing

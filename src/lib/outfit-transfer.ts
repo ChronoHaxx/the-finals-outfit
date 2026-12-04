@@ -17,7 +17,7 @@
 // - Importing the same file again changes nothing.
 import { z } from "zod";
 import {
-  descendsFrom, extraFields, isReadOnly, readRecord, revisionOf, sameContent, SCHEMA_VERSION, seenOf, uniqueName,
+  descendsFrom, extraFields, isReadOnly, readRecord, revisionOf, sameContent, SCHEMA_VERSION, seenOf, undoneImportOf, uniqueName,
   type ImportAction, type OutfitRecord,
 } from "./outfit-library";
 
@@ -216,7 +216,8 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
   options: { bringBack?: boolean } = {}): ImportPlan {
   const bringBack = options.bringBack === true;
   const byId = new Map(local.map(record => [record.id, record]));
-  const copied = new Set(local.flatMap(record => record.importedFrom
+  // Copies an earlier import made; one an import's Undo deleted does not count, so importing again copies it again.
+  const copied = new Set(local.flatMap(record => record.importedFrom && !(record.deletedAt !== undefined && undoneImportOf(record))
     ? [copyKey(record.importedFrom.id, record.importedFrom.rev, record.importedFrom.writer)] : []));
   const liveBefore = local.filter(record => record.deletedAt === undefined).length;
   const taken = local.filter(record => record.deletedAt === undefined).map(record => record.name);
@@ -243,6 +244,20 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
     const here = byId.get(theirs.id);
     const theirsLive = theirs.deletedAt === undefined;
     if (copied.has(copyKey(theirs.id, theirs.rev, theirs.writer))) { counts.same++; continue; } // copied by an earlier import
+    const undone = here && undoneImportOf(here);
+    if (here && undone && descendsFrom(theirs, undone)) {
+      // This file's revision (or a later one) was imported here and then undone, and nothing changed since the Undo:
+      // importing it again brings it in again, as a new revision past the Undo (never a revision going backwards).
+      if (sameOutfit(here, theirs)) { counts.same++; continue; }
+      const hereLive = here.deletedAt === undefined;
+      actions.push({ kind: "merge", record: theirs, raw: exact(theirs), seen: seenOf(here)! });
+      if (hereLive && theirsLive) { counts.updated++; names.updated.push(theirs.name); }
+      else if (hereLive) { counts.deleted++; names.deleted.push(here.name); delta--; }
+      else if (theirsLive && undone.added) { counts.added++; names.added.push(theirs.name); taken.push(theirs.name); delta++; }
+      else if (theirsLive) { counts.restored++; names.restored.push(theirs.name); taken.push(theirs.name); delta++; }
+      else counts.noted++;
+      continue;
+    }
     if (!here) {
       adopt(theirs, undefined);
       if (theirsLive) { counts.added++; names.added.push(theirs.name); taken.push(theirs.name); delta++; }
