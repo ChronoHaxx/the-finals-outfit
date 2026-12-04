@@ -114,5 +114,15 @@ That is the first render with the new mask beside the real index, so any hole wo
 
 Held. L/H's fresh sweep waves A and B are pinned to `a7a08a38` (none of their rows touches these 7 meshes); the release
 point is after wave B's index stage, relayed by the coordinator. Kit v2 is verified by the coordinator (§6); it goes to 602 only when the coordinator
-releases it, and 602's app check must include SeaBandolier front, side and back at full size. If the
+releases it, and 602's app check must include SeaBandolier front, side and back at full size.
+
+**Released to 602 by the coordinator, 4 Dec 23:35Z**, after it confirmed wave B's index stage finished (23:30Z, L/H's
+own log) with the active index still `a7a08a38`. Its brief to 602 carries the paths, the mask-first copy order
+(`apply()` needs the mask in place), the `f8e882ec` expectation and the SeaBandolier views. The app check queues behind
+L/H's GPU lane (~23:55Z). 602's record: `_docs/s12-refresh-tier2-2026-11-22/rw-apply-2026-12-04/`.
+
+Cleanup, 4 Dec: the proof's 11 copies (`masks/copied-paths.txt`: the three `s12t2-rwm-*` indexes and the two mirrored
+meshes) were deleted after checking each was a byte copy of an original still in the root, with no junction on its
+path; only the folders this left empty were removed. Kept until the coordinator verifies the apply: the three mask
+outputs `public/models/s12t2-cov/rw-*`, the candidate indexes `s12t2-rw-cand`, `s12t2-rw-cand-v2`, and the kit. If the
 index moves past `a7a08a38` first, the patch is rebuilt. Going live needs the user's own typed yes, as part of v22.
