@@ -10,10 +10,13 @@
 // - Delete is a tombstone with an Undo.
 import { create } from "zustand";
 import {
-  isReadOnly, makeId, OutfitLibrary, uniqueName,
-  type Draft, type LibraryOptions, type LibrarySnapshot, type OutfitRecord, type SlotMap,
+  isReadOnly, makeId, OutfitLibrary, readRecord, uniqueName,
+  type Draft, type ImportReceipt, type LibraryOptions, type LibrarySnapshot, type OutfitRecord, type SlotMap,
 } from "../lib/outfit-library";
 import { MemoryBackend, openOutfitStorage, requestPersistentStorage, type StorageEnvironment } from "../lib/outfit-storage";
+import {
+  libraryFileName, planImport, readLibraryFile, serializeLibraryFile, type ImportCounts, type ImportPlan, type LibraryFile,
+} from "../lib/outfit-transfer";
 import { keepMissing, labelsFor, resolveSavedSlots, sameBuild, type MissingPiece } from "../lib/saved-outfit-pieces";
 import { readOutfitLink } from "../lib/share-url";
 import { POSE_KEYS } from "../lib/share-pose";
@@ -45,9 +48,11 @@ interface SavedOutfitsState {
   /** Pieces of the outfit on screen that are saved but cannot be shown with today's catalogue. */
   missing: MissingPiece[];
   toast: Toast | null;
+  /** The last import in this tab, while it can still be undone (what it did, in words). */
+  lastImport?: { message: string } | null;
 }
 
-export const useSavedOutfits = create<SavedOutfitsState>(() => ({ library: null, missing: [], toast: null }));
+export const useSavedOutfits = create<SavedOutfitsState>(() => ({ library: null, missing: [], toast: null, lastImport: null }));
 
 let library: OutfitLibrary | undefined;
 /** Set while this module changes the build or the library itself, so neither is mistaken for a hand edit. */
@@ -59,6 +64,8 @@ let urlCleaner: (() => void) | undefined;
 let confirmLeave = (message: string) => { try { return window.confirm(message); } catch { return true; } };
 let toastSeq = 0;
 let teardown: (() => void)[] = [];
+/** The last import's Undo: what it changed, and the blank outfit made only because it deleted every outfit here. */
+let lastImport: { receipt: ImportReceipt; replacement?: string } | undefined;
 
 // ------------------------------------------------------------------ start / stop
 
@@ -111,7 +118,8 @@ export function stopSavedOutfits() {
   library = undefined;
   appliedSlots = undefined;
   urlCleaner = undefined;
-  useSavedOutfits.setState({ library: null, missing: [], toast: null });
+  lastImport = undefined;
+  useSavedOutfits.setState({ library: null, missing: [], toast: null, lastImport: null });
 }
 
 /** Tests and page hide: write pending changes now. */
@@ -695,6 +703,135 @@ export function deleteCameraView(id: string, now = Date.now()): (() => ViewChang
     publish();
     return { ok: true, name };
   };
+}
+
+// ------------------------------------------------------------------ export and import (lib/outfit-transfer.ts)
+//
+// A file carries saved outfits between browsers: on an iPhone a home-screen web app keeps its own storage, apart from
+// Safari's. Export writes nothing. Import shows what it will do first, merges outfit by outfit through the library's
+// journal and write queue, never evicts, and has one Undo for the whole import.
+
+/** The site build that writes a file: the deployed commit, or "dev". */
+const BUILD = (import.meta.env?.VITE_BUILD ?? "").trim().slice(0, 7) || "dev";
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+export interface ExportedLibrary {
+  text: string;
+  fileName: string;
+  /** Live outfits in the file, and deletions it carries. */
+  outfits: number;
+  deleted: number;
+  /** Storage could not be read, so the file holds this page's copies. */
+  fromMemory: boolean;
+}
+
+/** Every saved outfit, as the text of a file to save. Changes nothing. Null before saved outfits have started. */
+export async function exportSavedOutfits(now = Date.now()): Promise<ExportedLibrary | null> {
+  const lib = library;
+  if (!lib) return null;
+  const { records, fromMemory } = await lib.exportRecords();
+  let outfits = 0, deleted = 0;
+  for (const raw of records) {
+    const record = readRecord(raw);
+    if (record?.deletedAt === undefined) outfits++; else deleted++;
+  }
+  return { text: serializeLibraryFile(records, { build: BUILD, now }), fileName: libraryFileName(now), outfits, deleted, fromMemory };
+}
+
+export type ImportPreview =
+  | { ok: true; plan: ImportPlan; file: LibraryFile; fileName: string }
+  | { ok: false; message: string };
+
+/** Read a file and say what importing it would do. Writes nothing; a faulty file is refused whole. */
+export function previewImport(text: string, fileName = "this file"): ImportPreview {
+  const lib = library;
+  if (!lib) return { ok: false, message: "Saved outfits aren’t ready yet. Try again in a moment." };
+  const read = readLibraryFile(text);
+  if (!read.ok) return { ok: false, message: read.message };
+  return { ok: true, plan: planImport(lib.allRecords(), read.file, lib.cap), file: read.file, fileName };
+}
+
+/** Why an import cannot go ahead as planned, in words; undefined when it can. */
+export function importBlocker(plan: ImportPlan): string | undefined {
+  if (!plan.overCap) return undefined;
+  return `This would make ${plan.liveAfter} saved outfits, and this browser keeps ${plan.cap}. `
+    + `Delete ${plural(plan.liveAfter - plan.cap, "outfit")}, then import again.`;
+}
+
+/** What an import did (or will do), in words. */
+export function importSummary(counts: ImportCounts): string {
+  const parts = [
+    counts.added && `${counts.added} new`,
+    counts.updated && `${counts.updated} updated`,
+    counts.restored && `${counts.restored} back`,
+    counts.deleted && `${counts.deleted} deleted`,
+    counts.copies && `${plural(counts.copies, "copy", "copies")} kept beside yours`,
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : "nothing new";
+}
+
+export type ImportOutcome =
+  | { kind: "done"; message: string }
+  /** Something changed since the preview: here is a fresh one to confirm instead. Nothing was imported. */
+  | { kind: "stale"; preview: Extract<ImportPreview, { ok: true }> }
+  | { kind: "refused"; message: string };
+
+/** Import what the preview showed, with one Undo for all of it. */
+export function confirmImport(preview: Extract<ImportPreview, { ok: true }>): ImportOutcome {
+  const lib = library;
+  if (!lib) return { kind: "refused", message: "Saved outfits aren’t ready yet. Try again in a moment." };
+  const { plan } = preview;
+  const blocker = importBlocker(plan);
+  if (blocker) return { kind: "refused", message: blocker };
+  if (!plan.changes) return { kind: "done", message: "Everything in this file is already here." };
+  const receipt = own(() => lib.applyImport(plan.actions, plan.liveBefore));
+  if (receipt === "stale")
+    return { kind: "stale", preview: { ...preview, plan: planImport(lib.allRecords(), preview.file, lib.cap) } };
+  const replacement = showAfterImport(lib);
+  const entry = { receipt, replacement };
+  lastImport = entry;
+  requestPersistentStorage();
+  const message = plan.visible ? `Imported: ${importSummary(plan.counts)}.` : "Imported. Nothing you can see changed.";
+  useSavedOutfits.setState({ lastImport: { message } });
+  toast(message, "info", () => { if (lastImport === entry) undoImport(); });
+  publish();
+  return { kind: "done", message };
+}
+
+/** Undo the last import in this tab: every outfit it changed goes back, except any changed again since. */
+export function undoImport(): string | null {
+  const lib = library;
+  const entry = lastImport;
+  if (!lib || !entry) return null;
+  lastImport = undefined;
+  const report = own(() => lib.undoImport(entry.receipt));
+  // The blank outfit made only because the import deleted every outfit goes again, if it was never touched.
+  if (entry.replacement && lib.get(entry.replacement)?.rev === 1 && lib.liveCount() > 1) own(() => lib.remove(entry.replacement!));
+  showAfterImport(lib);
+  const message = report.changedSince
+    ? `Import undone, except ${plural(report.changedSince, "outfit")} changed since, kept as you left them.`
+    : "Import undone.";
+  useSavedOutfits.setState({ lastImport: null });
+  toast(message, "info");
+  publish();
+  return message;
+}
+
+/** After an import or its undo: show the outfit on screen as it now is, or another one if it was deleted. Returns the
+ *  id of a blank outfit made because none was left. */
+function showAfterImport(lib: OutfitLibrary): string | undefined {
+  const current = lib.getCurrent();
+  if (current?.kind !== "record") return undefined;
+  const record = lib.get(current.id);
+  if (record && record.deletedAt === undefined) { showRecord(record); return undefined; }
+  let replacement: string | undefined;
+  let next = lib.mostRecent();
+  if (!next) { next = createStarting(lib).id; replacement = next; }
+  const nextId = next;
+  own(() => lib.select(nextId));
+  showRecord(lib.get(nextId)!);
+  return replacement;
 }
 
 export function dismissToast() {

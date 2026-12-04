@@ -290,7 +290,7 @@ interface ForkExtras { extra?: Record<string, unknown>; importedFrom?: OutfitRec
 /** The revision of an id that an import plan saw here; null when there was no record with that id. */
 export type Seen = { rev: number; writer?: string } | null;
 
-const seenOf = (record: OutfitRecord | undefined): Seen =>
+export const seenOf = (record: OutfitRecord | undefined): Seen =>
   record ? { rev: record.rev, ...(record.writer ? { writer: record.writer } : {}) } : null;
 const sameSeen = (a: Seen, b: Seen) => a === null || b === null ? a === b : a.rev === b.rev && a.writer === b.writer;
 
