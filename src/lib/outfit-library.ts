@@ -255,9 +255,10 @@ function knownFields(record: OutfitRecord): Partial<OutfitRecord> {
   return out as Partial<OutfitRecord>;
 }
 
-/** Read, change, write back: the stored copy's unknown fields survive, the known ones are ours. */
+/** Read, change, write back: the stored copy's unknown fields survive, the known ones are ours. With no stored copy
+ *  (storage cleared under an open tab), ours come along too, as in squad-library.ts: they were read from it. */
 function mergeForWrite(stored: unknown, mine: OutfitRecord): Record<string, unknown> {
-  const base: Record<string, unknown> = isObject(stored) ? { ...stored } : {};
+  const base: Record<string, unknown> = isObject(stored) ? { ...stored } : { ...mine };
   for (const key of KNOWN_FIELDS) delete base[key];
   return { ...base, ...knownFields(mine) };
 }
@@ -286,20 +287,30 @@ const forkExtras = (record: OutfitRecord): ForkExtras =>
   ({ extra: extraFields(record), ...(record.importedFrom ? { importedFrom: record.importedFrom } : {}) });
 interface ForkExtras { extra?: Record<string, unknown>; importedFrom?: OutfitRecord["importedFrom"] }
 
-/** One step of an import (lib/outfit-transfer.ts plans them; OutfitLibrary.applyImport carries them out).
- *  `expect` is the revision the plan saw here (null: no record with that id), so a plan made before another change
- *  is refused rather than applied over it. */
+/** The revision of an id that an import plan saw here; null when there was no record with that id. */
+export type Seen = { rev: number; writer?: string } | null;
+
+const seenOf = (record: OutfitRecord | undefined): Seen =>
+  record ? { rev: record.rev, ...(record.writer ? { writer: record.writer } : {}) } : null;
+const sameSeen = (a: Seen, b: Seen) => a === null || b === null ? a === b : a.rev === b.rev && a.writer === b.writer;
+
+/** One step of an import (lib/outfit-transfer.ts plans them; OutfitLibrary.applyImport carries them out). `seen` is
+ *  the revision the plan saw here, so a plan made before some other change is refused rather than applied over it. */
 export type ImportAction =
   /** Store the file's record exactly as it is: new here, or a later revision of the one here. */
-  | { kind: "adopt"; record: OutfitRecord; expect: Revision | null | "unproved" }
-  /** Bring back an outfit deleted here that the other browser kept editing: its content, as a revision that
-   *  descends from both (a deletion never beats an edit). */
-  | { kind: "merge"; record: OutfitRecord; expect: Revision | "unproved" }
+  | { kind: "adopt"; record: OutfitRecord; seen: Seen }
+  /** Bring back an outfit deleted here that the other browser went on editing: its content, as a new revision that
+   *  descends from both copies (a deletion never beats an edit). */
+  | { kind: "merge"; record: OutfitRecord; seen: Exclude<Seen, null> }
   /** Both browsers changed it: the file's version becomes a new outfit beside the one here. */
   | { kind: "copy"; record: OutfitRecord };
 
-/** What an import changed, for its Undo: each record's revision before (undefined: it was not here) and after. */
+/** What an import changed, for its Undo: each record as it was before (undefined: not here) and the revision the
+ *  import left, so Undo only reverts records nobody has changed since. */
 export interface ImportReceipt { entries: { id: string; before?: OutfitRecord; after: Revision }[] }
+
+/** What an Undo did: records put back, and records left alone because they changed after the import. */
+export interface UndoReport { undone: number; changedSince: number }
 
 /** "Outfit" -> "Outfit 1", "Outfit 2"...; "Name (2)" style when `paren` is set. */
 export function uniqueName(stem: string, taken: Iterable<string>, opts: { numberFirst?: boolean; paren?: boolean } = {}): string {
@@ -352,6 +363,9 @@ export class OutfitLibrary {
   private readonly confirmed = new Map<string, number>();
   /** Outfits with changes the backend does not have yet. */
   private readonly dirty = new Set<string>();
+  /** Dirty outfits to be written exactly as they are, every field (an import or its undo), not merged with the stored
+   *  copy's unknown fields: the file's copy is the newer one, and its unknown fields are a newer site's content. */
+  private readonly whole = new Set<string>();
   private queue: Promise<void> = Promise.resolve();
   private cancelTimer?: () => void;
   private current: Current | null = null;
@@ -406,19 +420,25 @@ export class OutfitLibrary {
       const entry = readRecord(raw.record);
       const base = typeof raw.base === "number" ? raw.base : undefined;
       if (!entry) continue;
+      const whole = raw.whole === true;
       const stored = this.records.get(entry.id);
       const ownLater = !!stored && stored.writer === entry.writer && stored.rev < entry.rev;
-      if (stored && sameContent(stored, entry)) {
+      // An imported record landed only as that very revision: its unknown fields are part of what was imported.
+      const landed = !!stored && sameContent(stored, entry)
+        && (!whole || (stored.rev === entry.rev && stored.writer === entry.writer));
+      if (landed) {
         this.journal?.settle(entry.id, entry.rev); // it landed (or someone wrote the same thing)
       } else if (!stored || ((stored.rev === base || ownLater) && !isReadOnly(stored))) {
         // The backend never got this revision: it is the newest copy of the work. Writing it merges with
-        // the stored copy, so fields this version does not know survive.
+        // the stored copy, so fields this version does not know survive (an import is written whole).
         this.records.set(entry.id, entry);
         this.dirty.add(entry.id);
+        if (whole) this.whole.add(entry.id);
       } else {
         // Someone else changed it after this journal entry was made: keep both.
         if (entry.deletedAt === undefined) {
-          this.addRecord({ ...contentOf(entry), name: uniqueName(entry.name, this.liveNames(), { paren: true }) });
+          this.addRecord({ ...contentOf(entry), name: uniqueName(entry.name, this.liveNames(), { paren: true }) },
+            whole ? forkExtras(entry) : {});
           this.notice = `Recovered unsaved changes to “${entry.name}” as a separate outfit.`;
         }
         this.journal?.settle(entry.id, entry.rev);
@@ -510,10 +530,12 @@ export class OutfitLibrary {
     return this.addRecord(content);
   }
 
-  // Uncapped: recovered work (a conflict fork, a journal replay) is kept even past the cap.
-  private addRecord(content: OutfitContent) {
+  // Uncapped: recovered work (a conflict fork, a journal replay) is kept even past the cap. `extras` (a fork of an
+  // imported record) are written whole: a new record has no stored copy to keep its unknown fields from.
+  private addRecord(content: OutfitContent, extras: ForkExtras = {}) {
     const time = this.now();
-    const record: OutfitRecord = { v: SCHEMA_VERSION, id: this.newId(), rev: 1, writer: this.writer,
+    const extra = extras.extra && Object.keys(extras.extra).length ? extras.extra : undefined;
+    const record: OutfitRecord = { ...extra, v: SCHEMA_VERSION, id: this.newId(), rev: 1, writer: this.writer,
       name: cleanName(content.name) || "Outfit", createdAt: time, updatedAt: time, slots: { ...content.slots } };
     if (content.labels) record.labels = { ...content.labels };
     if (content.generated) record.generated = true;
@@ -522,9 +544,11 @@ export class OutfitLibrary {
     if (storedPlayerNumber(content.playerNumber) !== null) record.playerNumber = content.playerNumber;
     if (content.cameraViews !== undefined)
       record.cameraViews = Array.isArray(content.cameraViews) ? [...content.cameraViews] : content.cameraViews;
+    if (extras.importedFrom) record.importedFrom = { ...extras.importedFrom };
     this.records.set(record.id, record);
     this.dirty.add(record.id);
-    this.journal?.write(record.id, { record });
+    if (extra) this.whole.add(record.id);
+    this.journal?.write(record.id, { record, ...(extra ? { whole: true as const } : {}) });
     this.scheduleWrite();
     this.changed();
     return record;
@@ -606,11 +630,120 @@ export class OutfitLibrary {
     const record = this.records.get(id)!;
     const next: OutfitRecord = { ...change(record), rev: record.rev + 1, writer: this.writer,
       updatedAt: Math.max(this.now(), record.updatedAt + 1) };
-    this.records.set(id, next);
+    // The first edit by this tab: the revision it started from joins the lineage, so a file holding that revision
+    // can later be recognised as older than this one.
+    if (record.writer && record.writer !== this.writer) {
+      const lineage = withAncestors(next.lineage, revisionOf(record));
+      if (lineage) next.lineage = lineage;
+    }
+    this.put(next);
+  }
+
+  /** Into memory, the journal and the write queue: the one path every change takes. */
+  private put(record: OutfitRecord, whole = false) {
+    const id = record.id;
+    this.records.set(id, record);
     this.dirty.add(id);
-    this.journal?.write(id, { record: next, base: this.confirmed.get(id) });
+    if (whole) this.whole.add(id);
+    this.journal?.write(id, { record, base: this.confirmed.get(id), ...(this.whole.has(id) ? { whole: true as const } : {}) });
     this.scheduleWrite();
     this.changed();
+  }
+
+  // ---------------------------------------------------------------- export and import (lib/outfit-transfer.ts)
+
+  /** Every record here, tombstones included, as this tab holds it. Read-only: for planning an import. */
+  allRecords(): readonly OutfitRecord[] {
+    return [...this.records.values()];
+  }
+
+  /** Every record exactly as stored, every field (unknown ones and tombstones too), with this tab's changes that are
+   *  still on their way to storage in the form they will be stored. Writes nothing. If storage cannot be read, this
+   *  tab's copies stand in, so a failing browser can still hand its outfits over. */
+  async exportRecords(): Promise<{ records: unknown[]; fromMemory: boolean }> {
+    let raws: unknown[] | undefined;
+    try { raws = await this.backend.readAll(); } catch (error) { console.warn("[saved outfits] export read failed", error); }
+    const out = new Map<string, unknown>();
+    for (const raw of raws ?? []) {
+      const record = readRecord(raw);
+      if (record && !out.has(record.id)) out.set(record.id, raw);
+    }
+    for (const [id, mine] of this.records) {
+      if (this.dirty.has(id)) out.set(id, this.whole.has(id) ? { ...mine } : mergeForWrite(out.get(id), mine));
+      else if (!out.has(id)) out.set(id, { ...mine });
+    }
+    const records = [...out.values()].sort((a, b) => {
+      const left = readRecord(a)!, right = readRecord(b)!;
+      return left.createdAt - right.createdAt || left.id.localeCompare(right.id);
+    });
+    return { records, fromMemory: !raws };
+  }
+
+  /**
+   * Carry out an import plan (lib/outfit-transfer.ts). All or nothing: if any record the plan looked at has changed
+   * since, or the number of live outfits has, nothing is done and "stale" comes back (plan again). Every change goes
+   * through the journal and the write queue like an edit; imported records are written whole, every field kept.
+   */
+  applyImport(actions: readonly ImportAction[], liveBefore: number): ImportReceipt | "stale" {
+    if (this.liveCount() !== liveBefore) return "stale";
+    for (const action of actions) {
+      if (action.kind === "copy") { if (this.importedCopyOf(action.record)) return "stale"; continue; }
+      if (!sameSeen(seenOf(this.records.get(action.record.id)), action.seen)) return "stale";
+    }
+    const entries: ImportReceipt["entries"] = [];
+    for (const action of actions) {
+      const source = action.record;
+      if (action.kind === "copy") {
+        const copy = this.addRecord({ ...contentOf(source), name: uniqueName(source.name, this.liveNames(), { paren: true }) },
+          { extra: extraFields(source), importedFrom: { id: source.id, rev: source.rev, ...(source.writer ? { writer: source.writer } : {}) } });
+        entries.push({ id: copy.id, after: revisionOf(copy)! });
+        continue;
+      }
+      const before = this.records.get(source.id);
+      let next: OutfitRecord = { ...source };
+      if (action.kind === "merge" && before) {
+        // A new revision descending from both: rev past both, this tab as writer, both lineages.
+        next = { ...source, rev: Math.max(before.rev, source.rev) + 1, writer: this.writer,
+          updatedAt: Math.max(this.now(), before.updatedAt + 1, source.updatedAt + 1) };
+        delete next.deletedAt;
+        const lineage = withAncestors(before.lineage, ...readLineage(source.lineage), revisionOf(before), revisionOf(source));
+        if (lineage) next.lineage = lineage;
+      }
+      this.put(next, true);
+      entries.push({ id: next.id, ...(before ? { before } : {}), after: { rev: next.rev, writer: next.writer ?? "" } });
+    }
+    return { entries };
+  }
+
+  /** A copy an earlier import made of this very revision of the file's record (kept even once deleted here). */
+  importedCopyOf(source: OutfitRecord): OutfitRecord | undefined {
+    for (const record of this.records.values()) {
+      const from = record.importedFrom;
+      if (from && from.id === source.id && from.rev === source.rev && from.writer === source.writer) return record;
+    }
+    return undefined;
+  }
+
+  /** Undo an import: each record it changed goes back to how it was, as a new revision (a deletion for one it added),
+   *  unless it changed again since: that later work is left alone and counted. Uncapped: it restores what was here. */
+  undoImport(receipt: ImportReceipt): UndoReport {
+    let undone = 0, changedSince = 0;
+    for (const { id, before, after } of receipt.entries) {
+      const now = this.records.get(id);
+      if (!now || now.rev !== after.rev || (now.writer ?? "") !== after.writer) { changedSince++; continue; }
+      if (!before) {
+        // An added outfit is deleted (a tombstone, like any deletion); a deletion noted from the file stays noted.
+        if (now.deletedAt === undefined) this.remove(id);
+      } else {
+        const next: OutfitRecord = { ...before, rev: now.rev + 1, writer: this.writer,
+          updatedAt: Math.max(this.now(), now.updatedAt + 1) };
+        const lineage = withAncestors(now.lineage, revisionOf(now));
+        if (lineage) next.lineage = lineage; else if (now.lineage !== undefined) next.lineage = now.lineage;
+        this.put(next, true);
+      }
+      undone++;
+    }
+    return { undone, changedSince };
   }
 
   // ---------------------------------------------------------------- writing
@@ -635,23 +768,24 @@ export class OutfitLibrary {
       const mine = this.records.get(id);
       if (!mine) { this.dirty.delete(id); continue; }
       const base = this.confirmed.get(id);
+      const whole = this.whole.has(id);
       let verdict = "write" as Verdict; // assigned inside the transaction callback
       let stored = undefined as OutfitRecord | undefined;
       try {
         await this.backend.update(id, raw => {
           stored = readRecord(raw);
           verdict = judge(stored, mine, base, this.writer);
-          return verdict === "write" ? mergeForWrite(raw, mine) : undefined;
+          return verdict === "write" ? (whole ? { ...mine } : mergeForWrite(raw, mine)) : undefined;
         });
       } catch (error) {
         this.fail(error);
         return; // stays dirty (and journaled); the next change or flush retries
       }
       this.failure = undefined;
-      if (verdict === "conflict" && stored) this.resolveConflict(mine, stored);
+      if (verdict === "conflict" && stored) this.resolveConflict(mine, stored, whole);
       else {
         this.confirmed.set(id, mine.rev);
-        if (this.records.get(id)?.rev === mine.rev) this.dirty.delete(id);
+        if (this.records.get(id)?.rev === mine.rev) { this.dirty.delete(id); this.whole.delete(id); }
         this.journal?.settle(id, mine.rev);
         wrote = true;
       }
@@ -661,18 +795,20 @@ export class OutfitLibrary {
     this.changed();
   }
 
-  private resolveConflict(mine: OutfitRecord, stored: OutfitRecord) {
+  private resolveConflict(mine: OutfitRecord, stored: OutfitRecord, whole = false) {
     const id = mine.id;
     this.records.set(id, stored);
     this.confirmed.set(id, stored.rev);
     this.dirty.delete(id);
+    this.whole.delete(id);
     this.journal?.settle(id, mine.rev);
     if (mine.deletedAt !== undefined) {
       // A deletion never beats someone else's edit: their version stays.
       this.notice = `“${stored.name}” was changed in another tab, so it was not deleted.`;
       return;
     }
-    const copy = this.addRecord({ ...contentOf(mine), name: uniqueName(mine.name, this.liveNames(), { paren: true }) });
+    const copy = this.addRecord({ ...contentOf(mine), name: uniqueName(mine.name, this.liveNames(), { paren: true }) },
+      whole ? forkExtras(mine) : {});
     if (this.current?.kind === "record" && this.current.id === id) this.select(copy.id);
     this.notice = isReadOnly(stored)
       ? `“${stored.name}” was saved by a newer version of the site, so your changes were saved as “${copy.name}”.`

@@ -102,7 +102,8 @@ const SQUAD_FIELDS = [...COMMON_FIELDS, "name", "camera"] as const;
 const CONTESTANT_FIELDS = [...COMMON_FIELDS, "squad", "slots", "labels", "bodyType", "playerNumber", "from", "place", "pose"] as const;
 const fieldsOf = (record: SquadStoreRecord): readonly string[] => record.kind === "squad" ? SQUAD_FIELDS : CONTESTANT_FIELDS;
 /** An outfit's own bookkeeping, never copied into a contestant. */
-const OUTFIT_BOOKKEEPING = new Set(["v", "id", "rev", "writer", "name", "createdAt", "updatedAt", "deletedAt", "generated"]);
+const OUTFIT_BOOKKEEPING = new Set(["v", "id", "rev", "writer", "name", "createdAt", "updatedAt", "deletedAt", "generated",
+  "lineage", "importedFrom"]);
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
