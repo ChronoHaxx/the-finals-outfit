@@ -56,7 +56,8 @@ The proof (`G/reweight-review/masks/`) regenerates it with the generator the pub
 - cand: `ba5d2a43` (mesh `5906630f`).
 
 `setup.py` made the three indexes (copies, one link each; `masks/copied-paths.txt`). `slot.sh` runs `run.py` on the
-GPU lane. Result: pending.
+GPU lane. Armed 4 Dec 15:52Z with the steward's yes (WMI pid 43432): after fresh-sweep-b's GPU stage, or after
+janfeb-zfix if B has not started by 22:00Z; give-up 5 Dec 12:00Z. Result: pending.
 
 **Coordinator's rule (4 Dec):**
 - The orig run must reproduce `91a2485b` byte for byte before live and cand count.
