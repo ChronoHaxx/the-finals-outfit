@@ -15,12 +15,17 @@
 // - Another tab's write is never overwritten: if the stored copy moved on since this tab read it, this
 //   tab's version is saved as a new outfit instead ("Name (2)").
 // - The number of live outfits is capped; creating past the cap is refused, never an eviction.
+// - Each record remembers which earlier revisions it descends from (`lineage`), so a file exported from another
+//   browser (lib/outfit-transfer.ts) can be merged outfit by outfit: a newer copy here is never replaced by an
+//   older one from the file, and when both changed, both are kept.
 
 import { samePlayerNumber, storedPlayerNumber } from "./player-number";
 
 export const SCHEMA_VERSION = 1;
 export const OUTFIT_CAP = 100;
 export const NAME_MAX = 40;
+/** Writers kept in a record's lineage; past it the oldest go (a merge then keeps both copies instead of choosing). */
+export const LINEAGE_MAX = 24;
 const DEBOUNCE_MS = 300;
 
 export type SlotMap = Record<string, string>;
@@ -58,11 +63,62 @@ export interface OutfitRecord {
    *  from a newer site. Absent (every outfit saved before 22 Nov 2026) means Medium. Added without a schema bump, like
    *  bodyType: older tabs keep it as an unknown field. */
   archetype?: string;
+  /** Earlier revisions this one descends from: one entry per tab session that wrote it, holding that session's last
+   *  revision (src/lib/outfit-transfer.ts reads it to merge an exported file). A session's own revisions follow one
+   *  another, so its latest stands for all of them. Added 4 Dec 2026 without a schema bump: older tabs keep it as an
+   *  unknown field, and a revision they write is simply not listed (a merge then keeps both copies). Any value that is
+   *  not such a list (some newer format) is kept and never rewritten. */
+  lineage?: unknown;
+  /** On a copy made by an import because both browsers changed the outfit: the file's revision it holds, so importing
+   *  the same file again does not copy it twice. */
+  importedFrom?: { id: string; rev: number; writer?: string };
   [field: string]: unknown;
 }
 
 const KNOWN_FIELDS = ["v", "id", "rev", "writer", "name", "createdAt", "updatedAt", "slots", "labels",
-  "generated", "deletedAt", "bodyType", "playerNumber", "cameraViews", "archetype"] as const;
+  "generated", "deletedAt", "bodyType", "playerNumber", "cameraViews", "archetype", "lineage", "importedFrom"] as const;
+const KNOWN = new Set<string>(KNOWN_FIELDS);
+
+/** One revision of one record: its write counter and the tab session that wrote it. */
+export interface Revision { rev: number; writer: string }
+
+const isRevision = (value: unknown): value is Revision => isObject(value) && typeof value.writer === "string"
+  && !!value.writer && typeof value.rev === "number" && Number.isFinite(value.rev);
+
+/** The record's own revision, or undefined for a record with no writer (nothing can be proved about it). */
+export const revisionOf = (record: OutfitRecord): Revision | undefined =>
+  record.writer ? { rev: record.rev, writer: record.writer } : undefined;
+
+/** The lineage entries this version can read; an unreadable lineage reads as none (nothing proved, never a guess). */
+export function readLineage(value: unknown): Revision[] {
+  return Array.isArray(value) && value.every(isRevision) ? value : [];
+}
+
+/** `lineage` with `ancestors` added: one entry per writer at its latest revision, the most recent last, at most
+ *  LINEAGE_MAX. Undefined when `lineage` is something this version cannot read: it is then left exactly as it is. */
+export function withAncestors(lineage: unknown, ...ancestors: (Revision | undefined)[]): Revision[] | undefined {
+  if (lineage !== undefined && !(Array.isArray(lineage) && lineage.every(isRevision))) return undefined;
+  const latest = new Map<string, number>();
+  for (const entry of [...(lineage as Revision[] | undefined ?? []), ...ancestors]) {
+    if (!entry) continue;
+    const rev = Math.max(entry.rev, latest.get(entry.writer) ?? -Infinity);
+    latest.delete(entry.writer); // re-inserted last: the most recent writer goes to the end
+    latest.set(entry.writer, rev);
+  }
+  return [...latest].slice(-LINEAGE_MAX).map(([writer, rev]) => ({ rev, writer }));
+}
+
+/** True when `revision` is `record`'s own revision or one it descends from. False means "not proved", not "no". */
+export function descendsFrom(record: OutfitRecord, revision: Revision | undefined): boolean {
+  if (!revision) return false;
+  if (record.writer === revision.writer && revision.rev <= record.rev) return true;
+  return readLineage(record.lineage).some(entry => entry.writer === revision.writer && revision.rev <= entry.rev);
+}
+
+/** The fields of a record this version does not know (a newer site's additions), for a copy that must keep them. */
+export function extraFields(record: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(record).filter(([key]) => !KNOWN.has(key)));
+}
 
 /** What an outfit shows, as opposed to its bookkeeping. */
 export interface OutfitContent {
@@ -77,7 +133,9 @@ const archetypeKey = (value: unknown) => typeof value === "string" && value ? va
 // No camera views and an empty list are the same; anything else compares by its exact stored form.
 const viewsKey = (value: unknown) => value === undefined ? "[]" : JSON.stringify(value);
 
-export interface JournalEntry { record: OutfitRecord; base?: number }
+/** `whole`: the record is written exactly as it is, every field (an import or its undo), not merged with the stored
+ *  copy's unknown fields. */
+export interface JournalEntry { record: OutfitRecord; base?: number; whole?: true }
 
 /** Persistent storage. `update` is an atomic read-modify-write of one record; `fn` must be synchronous. */
 export interface OutfitBackend {
@@ -220,6 +278,28 @@ export function sameContent(a: OutfitRecord, b: OutfitRecord): boolean {
 const contentOf = (source: OutfitContent): OutfitContent => ({ name: source.name, slots: source.slots,
   labels: source.labels, generated: source.generated, bodyType: source.bodyType, playerNumber: source.playerNumber,
   cameraViews: source.cameraViews, archetype: source.archetype });
+
+/** A fork of a record written whole (an imported outfit) keeps everything but its identity: the fields this version
+ *  does not know are a newer site's content, and the file's revision it came from keeps a second import from copying
+ *  it again. */
+const forkExtras = (record: OutfitRecord): ForkExtras =>
+  ({ extra: extraFields(record), ...(record.importedFrom ? { importedFrom: record.importedFrom } : {}) });
+interface ForkExtras { extra?: Record<string, unknown>; importedFrom?: OutfitRecord["importedFrom"] }
+
+/** One step of an import (lib/outfit-transfer.ts plans them; OutfitLibrary.applyImport carries them out).
+ *  `expect` is the revision the plan saw here (null: no record with that id), so a plan made before another change
+ *  is refused rather than applied over it. */
+export type ImportAction =
+  /** Store the file's record exactly as it is: new here, or a later revision of the one here. */
+  | { kind: "adopt"; record: OutfitRecord; expect: Revision | null | "unproved" }
+  /** Bring back an outfit deleted here that the other browser kept editing: its content, as a revision that
+   *  descends from both (a deletion never beats an edit). */
+  | { kind: "merge"; record: OutfitRecord; expect: Revision | "unproved" }
+  /** Both browsers changed it: the file's version becomes a new outfit beside the one here. */
+  | { kind: "copy"; record: OutfitRecord };
+
+/** What an import changed, for its Undo: each record's revision before (undefined: it was not here) and after. */
+export interface ImportReceipt { entries: { id: string; before?: OutfitRecord; after: Revision }[] }
 
 /** "Outfit" -> "Outfit 1", "Outfit 2"...; "Name (2)" style when `paren` is set. */
 export function uniqueName(stem: string, taken: Iterable<string>, opts: { numberFirst?: boolean; paren?: boolean } = {}): string {
