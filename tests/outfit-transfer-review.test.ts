@@ -218,3 +218,54 @@ test('review 3: an edit made after undoing an import is never overwritten by imp
   assert.equal(again.changes, false);
   assert.deepEqual(later.get(shared.id)!.slots, { face: 'typed after the undo' });
 });
+
+// ----------------------------------------------------------------------------------------------------------------
+// Finding 4: after a two-tab race the fork of an imported record had no importedFrom, so the next import of the same
+// file copied it again.
+
+test('review 4: an imported update that loses a two-tab race is kept as a copy that a second import recognises', async () => {
+  const a = browser('a'), b = browser('b');
+  const tabA = await a.open();
+  const look = tabA.create({ name: 'Look', slots: { face: 'a' } })!;
+  await tabA.flush();
+  await importInto(await b.open(), await exportText(tabA));
+  const editA = await a.open();
+  editA.setContent(look.id, { face: 'from a' }, undefined, false);
+  await editA.flush();
+  const file = await exportText(editA);
+  const tab1 = await b.open(), tab2 = await b.open();
+  const p = plan(tab1, file);
+  assert.equal(p.counts.updated, 1);
+  tab1.applyImport(p.actions, p.liveBefore); // not written yet...
+  tab2.setContent(look.id, { face: 'tab 2 meanwhile' }, undefined, false);
+  await tab2.flush(); // ...when the other tab writes first
+  await tab1.flush();
+  const fork = tab1.live().find(record => record.id !== look.id);
+  assert.ok(fork, 'the import kept as a copy');
+  assert.deepEqual(fork!.importedFrom, { id: look.id, rev: editA.get(look.id)!.rev, writer: editA.get(look.id)!.writer });
+  const again = plan(await b.open(), file);
+  assert.equal(again.counts.copies, 0, 'not copied a second time');
+});
+
+test('review 4: a brought-back outfit that loses a two-tab race is kept as a copy that a second import recognises', async () => {
+  const a = browser('a'), b = browser('b');
+  const tabA = await a.open();
+  const look = tabA.create({ name: 'Look', slots: { face: 'a' } })!;
+  await tabA.flush();
+  const file = await exportText(tabA);
+  await importInto(await b.open(), file);
+  await b.backend.update(look.id, raw => ({ ...(raw as object), rev: 9, writer: 'old-tab', deletedAt: time }));
+  const tab1 = await b.open(), tab2 = await b.open();
+  const p = plan(tab1, file, { bringBack: true });
+  assert.equal(p.counts.restored, 1);
+  tab1.applyImport(p.actions, p.liveBefore);
+  assert.ok(tab2.undelete(look.id));
+  tab2.rename(look.id, 'Undeleted in tab 2');
+  await tab2.flush();
+  await tab1.flush();
+  const fork = tab1.live().find(record => record.id !== look.id);
+  assert.ok(fork, 'the brought-back version kept as a copy');
+  assert.equal(fork!.importedFrom?.id, look.id);
+  assert.equal(fork!.importedFrom?.rev, tabA.get(look.id)!.rev, 'naming the file\'s revision, not the merge revision');
+  assert.equal(plan(await b.open(), file, { bringBack: true }).counts.copies, 0);
+});
