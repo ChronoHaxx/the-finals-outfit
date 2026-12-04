@@ -58,6 +58,13 @@ The proof (`G/reweight-review/masks/`) regenerates it with the generator the pub
 `setup.py` made the three indexes (copies, one link each; `masks/copied-paths.txt`). `slot.sh` runs `run.py` on the
 GPU lane. Result: pending.
 
+**Coordinator's rule (4 Dec):**
+- The orig run must reproduce `91a2485b` byte for byte before live and cand count.
+- If cand is byte-identical to live, the kit stays mesh-only.
+- If it differs, the kit also carries the regenerated SeaBandolier body mask, with its own leaf in the index diff. The
+  live, candidate and diff images go to the coordinator to judge at full size.
+- Either way the final kit goes to the coordinator before 602.
+
 ## Apply
 
 Held. L/H's fresh sweep waves A and B are pinned to `a7a08a38` (none of their rows touches these 7 meshes); the release
