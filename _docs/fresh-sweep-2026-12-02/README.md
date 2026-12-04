@@ -41,3 +41,16 @@ goes into the active index later becomes a kit applied by 602, after the coordin
 
 ## Result per item (filled in as waves finish)
 Each row ends as one of: ready to merge (blue), needs the user (what to decide), or blocked (the reason).
+
+### Wave A (run 3 Dec 23:06-23:36Z on a7a08a38; review 4 Dec): `results-a.tsv`
+- **Route:** the w152 route, copied to `_docs/goal-100-2026-10-11/fresh-sweep-a/` (untracked evidence area): drift, cohort, then
+  `prepare-attached-batch.py` source, build, gpu, index, per stage (`run-stage.sh`). The index pin a7a08a38 was checked before every stage.
+- **Counts:** 80 rows. Drift left out 3 (real definition changes) and the cohort 1 (cloth-sim wrap), so 76 were built.
+  - Build: 72 materials, 4 refused (layered emission). GPU: 72 materials, 1,116 cases, max error 1.14e-05, 0 failed.
+  - Index: 70 implemented, 6 deferred. Preview `public/models/reconstructed-fresh-sweep-a-preview-v1` (local only, not merged).
+- **Review:** each item's icon beside a close chest view, front and back (`review/sheets/`), read in full; close-ups where a sheet
+  was not enough. Lower-back items sit on the same hip as the accepted broccoli and melon (`review/control-lowerback.jpg`).
+- **Pair census on the preview, before any merge:** 196,874 pairs, 0 failing (`pair-context-preview.json`). Run it again after a merge.
+- **Verdicts so far:** 61 ready, 2 need the user (the censer's smoke part, the name badge's colour), 9 blocked, 8 pending close-up
+  and base-colour views (queued in the GPU lane after wave B).
+
