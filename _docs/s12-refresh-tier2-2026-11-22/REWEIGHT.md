@@ -1,0 +1,65 @@
+# Reweight review (3–4 Dec 2026, S12 tier-2 session)
+
+**Asked by:** the coordinator, after C3 and the re-convert kit. 25 meshes whose 17 Nov read differs from live only in
+skin weights: 23 R/U rows (`G/ru-reads-v1/sort.tsv`, route "reweight review") plus SkeletonWarriorHelmetChainmail and
+EasternDemonMask (`G/oldbuild-reads-v1/`). `G` = `scripts/generated/s12-refresh-tier2-v1/` (gitignored); working files
+are in `G/reweight-review/` (`PLAN.md` has the full trail).
+
+## 1. 18 leave the review: the weights are our deliberate transfer
+
+18 of the 25 are live from the proxy weight transfer (decision #15): `w121-transfer-t1` (14) and `w125-resweep-t2/t3`
+(4). `dto-compare.py` → `dto-compare.json` `e56e17a5` compares the DTO each batch transferred FROM with the 17 Nov DTO:
+17 are byte-equal, and TigerRobotBomberJacketStraps differs only in `LocalUVDensities` (a texture-streaming hint no build
+step reads). The game did not change them, so live keeps the transfer. **Coordinator, 3 Dec: they leave; nothing ships.**
+
+## 2. The 7 that stay
+
+| Mesh | Live build | Why it differs |
+|---|---|---|
+| Traditional_LunarBoleroShortSleeve, _LunarDress, _LunarCape | reconstructed-meshes-batch-01 (own weights, 18a) | stale package |
+| FancyDress_Gloves | w76-s12-wave-a-v3 | the game changed the joint list |
+| Pirate_SeaBandolier | s12-bodytype-refresh-v1 | the game changed the joint list |
+| Medieval_SkeletonWarriorHelmetChainmail | w58 (straight build) | not deliberate |
+| Monsters_EasternDemonMask | g100 (raw, maxInfluences 1) | not deliberate |
+
+Kit (`make-kit.py`, `build-candidate.sh`): spec `refresh-spec.json` `d8ed8d4d` (mesh-only); `merge-patch-rw.json`
+`f6bc4818` on `a7a08a38` → `ba5d2a43`; staging `staging.tsv` `c090ce0e`; 7 GLBs, 3,659,532 bytes, in this worktree's
+`public/models/s12-refresh-tier2-v1/meshes-reweight/`.
+
+## 3. Captures (3 Dec 22:54–23:21Z, GPU lane, ok)
+
+Live (`a7a08a38`) against the candidate, held animation frames with sway off, Masculine, front/side/back/full:
+outfit-idle 6 s, tornado-kick 2.5 s, shoot-out 3.5 s. 168 shots, pair images with a ×30 diff in `G/reweight-review/diff/`.
+At full size none of the 7 looks broken or visibly different: the Lunar tops, bandolier and gloves differ only in
+shading; the chainmail curtain hangs slightly differently in the kick and emote; the demon mask barely changes.
+
+**Coordinator, 3 Dec ~23:35Z: all 7 PASS** on fidelity (not looks): none of the live weights is deliberate, and the
+fresh reads are the game's current weights, which matters most in poses not captured (wrist twist, a full-weight mask).
+
+## 4. Kit re-verified on the root's active index (`index-diff.py` → `index-diff.json` `f9a6eb74`)
+
+- `f6bc4818` applied in memory to the root's active `a7a08a38` gives `ba5d2a43`; skin-pairs unchanged.
+- 14 leaves change: `url` and `sha256` of the 7 meshes, each url as the spec says. No material, mask, `_L`/`_H`, held,
+  C3 or rc2 entry.
+- 7 publish files: present, one link each, sha as `staging.tsv` and the index, absent from the root.
+- Geometry, live GLB against the fresh read, all 7: the same primitives and materials, and identical positions, normals,
+  UV0 and UV1. Only the skin attributes differ (the bandolier's fresh read has one joint/weight set; live has two).
+
+## 5. Masks
+
+Only SK_Pirate_SeaBandolier_M feeds a mask (its `bodyMaskUrl`; no item mask names any of the 7). The mask generator
+projects the garment **skinned** into the A and idle poses, so new weights can move it even with identical geometry.
+The proof (`G/reweight-review/masks/`) regenerates it with the generator the published record names (the root's
+`scripts/shader-probe/build-unfitted-occlusion-masks.mjs`, `171587b9`) and the record's flags, from:
+- orig: the batch's own preview index (mesh `00619781`): must reproduce the published file (`91a2485b`, 1,555 texels);
+- live: `a7a08a38` (mesh `a6ecd955`);
+- cand: `ba5d2a43` (mesh `5906630f`).
+
+`setup.py` made the three indexes (copies, one link each; `masks/copied-paths.txt`). `slot.sh` runs `run.py` on the
+GPU lane. Result: pending.
+
+## Apply
+
+Held. L/H's fresh sweep waves A and B are pinned to `a7a08a38` (none of their rows touches these 7 meshes); the release
+point is after wave B's index stage, relayed by the coordinator. The kit goes to the coordinator first, then 602. If the
+index moves past `a7a08a38` first, the patch is rebuilt. Going live needs the user's own typed yes, as part of v22.
