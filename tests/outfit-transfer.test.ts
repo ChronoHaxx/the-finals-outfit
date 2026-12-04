@@ -306,8 +306,6 @@ test('a cut-short, damaged or foreign file is refused whole and changes nothing'
     ['empty', '', 'damaged'],
     ['wrong format', JSON.stringify({ hello: 'world', outfits: [] }), 'not-library'],
     ['a share link list', JSON.stringify([{ id: 'x' }]), 'not-library'],
-    ['a damaged outfit', good.replace('"slots": {', '"slots": "broken", "x": {'), 'bad-outfit'],
-    ['an outfit without an id', JSON.stringify({ format: LIBRARY_FORMAT, version: 1, outfits: [{ v: 1, name: 'x' }] }), 'bad-outfit'],
     ['the same outfit twice', (() => { const f = JSON.parse(good); f.outfits.push(f.outfits[0]); return JSON.stringify(f); })(), 'duplicate'],
     ['outfits not a list', JSON.stringify({ format: LIBRARY_FORMAT, version: 1, outfits: {} }), 'damaged'],
   ];
@@ -316,10 +314,11 @@ test('a cut-short, damaged or foreign file is refused whole and changes nothing'
     assert.equal(read.ok, false, label);
     assert.equal(!read.ok && read.reason, reason, label);
   }
-  // A damaged record late in the file: the good ones before it are not imported either.
+  // One record the merge cannot read (review of PR #159): skipped and counted, the others still import.
   const lateDamage = JSON.parse(good);
   lateDamage.outfits[2].rev = 'three';
-  assert.equal(readLibraryFile(JSON.stringify(lateDamage)).ok, false);
+  const partly = readLibraryFile(JSON.stringify(lateDamage));
+  assert.ok(partly.ok && partly.file.skipped === 1 && partly.file.records.length === 2);
   assert.deepEqual(await storedAll(b.backend), before);
   assert.deepEqual(b.storage.keys(), journal);
   assert.deepEqual(liveNames(tabB), ['Mine']);

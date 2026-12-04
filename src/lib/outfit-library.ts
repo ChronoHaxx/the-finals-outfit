@@ -297,11 +297,12 @@ const sameSeen = (a: Seen, b: Seen) => a === null || b === null ? a === b : a.re
 /** One step of an import (lib/outfit-transfer.ts plans them; OutfitLibrary.applyImport carries them out). `seen` is
  *  the revision the plan saw here, so a plan made before some other change is refused rather than applied over it. */
 export type ImportAction =
-  /** Store the file's record exactly as it is: new here, or a later revision of the one here. */
-  | { kind: "adopt"; record: OutfitRecord; seen: Seen }
-  /** Bring back an outfit deleted here that the other browser went on editing: its content, as a new revision that
-   *  descends from both copies (a deletion never beats an edit). */
-  | { kind: "merge"; record: OutfitRecord; seen: Exclude<Seen, null> }
+  /** Store the file's record exactly as it is (`raw`, every field as the file has it; `record` is how this version
+   *  reads it): new here, or a later revision of the one here. */
+  | { kind: "adopt"; record: OutfitRecord; raw: Record<string, unknown>; seen: Seen }
+  /** The file's record as a new revision here, past the one here and descending from both: an outfit deleted here that
+   *  the other browser went on editing, or a file revision imported once and undone. */
+  | { kind: "merge"; record: OutfitRecord; raw: Record<string, unknown>; seen: Exclude<Seen, null> }
   /** Both browsers changed it: the file's version becomes a new outfit beside the one here. */
   | { kind: "copy"; record: OutfitRecord };
 
@@ -366,6 +367,9 @@ export class OutfitLibrary {
   /** Dirty outfits to be written exactly as they are, every field (an import or its undo), not merged with the stored
    *  copy's unknown fields: the file's copy is the newer one, and its unknown fields are a newer site's content. */
   private readonly whole = new Set<string>();
+  /** For a whole write of a record exactly as an import file has it: that exact form (the in-memory record is how this
+   *  version reads it). Dropped as soon as the record changes again. */
+  private readonly exact = new Map<string, Record<string, unknown>>();
   private queue: Promise<void> = Promise.resolve();
   private cancelTimer?: () => void;
   private current: Current | null = null;
@@ -433,7 +437,10 @@ export class OutfitLibrary {
         // the stored copy, so fields this version does not know survive (an import is written whole).
         this.records.set(entry.id, entry);
         this.dirty.add(entry.id);
-        if (whole) this.whole.add(entry.id);
+        if (whole) {
+          this.whole.add(entry.id);
+          this.exact.set(entry.id, raw.record as Record<string, unknown>); // journaled exactly as it is to be stored
+        }
       } else {
         // Someone else changed it after this journal entry was made: keep both.
         if (entry.deletedAt === undefined) {
@@ -639,13 +646,16 @@ export class OutfitLibrary {
     this.put(next);
   }
 
-  /** Into memory, the journal and the write queue: the one path every change takes. */
-  private put(record: OutfitRecord, whole = false) {
+  /** Into memory, the journal and the write queue: the one path every change takes. `exact`: for a whole write, the
+   *  form to store, field for field (an import file's record), when it differs from how this version reads it. */
+  private put(record: OutfitRecord, whole = false, exact?: Record<string, unknown>) {
     const id = record.id;
     this.records.set(id, record);
     this.dirty.add(id);
     if (whole) this.whole.add(id);
-    this.journal?.write(id, { record, base: this.confirmed.get(id), ...(this.whole.has(id) ? { whole: true as const } : {}) });
+    if (exact) this.exact.set(id, exact); else this.exact.delete(id);
+    const journaled = (exact ?? record) as OutfitRecord;
+    this.journal?.write(id, { record: journaled, base: this.confirmed.get(id), ...(this.whole.has(id) ? { whole: true as const } : {}) });
     this.scheduleWrite();
     this.changed();
   }
@@ -669,7 +679,7 @@ export class OutfitLibrary {
       if (record && !out.has(record.id)) out.set(record.id, raw);
     }
     for (const [id, mine] of this.records) {
-      if (this.dirty.has(id)) out.set(id, this.whole.has(id) ? { ...mine } : mergeForWrite(out.get(id), mine));
+      if (this.dirty.has(id)) out.set(id, this.whole.has(id) ? { ...(this.exact.get(id) ?? mine) } : mergeForWrite(out.get(id), mine));
       else if (!out.has(id)) out.set(id, { ...mine });
     }
     const records = [...out.values()].sort((a, b) => {
@@ -701,15 +711,17 @@ export class OutfitLibrary {
       }
       const before = this.records.get(source.id);
       let next: OutfitRecord = { ...source };
+      let exact: Record<string, unknown> = { ...action.raw };
       if (action.kind === "merge" && before) {
         // A new revision descending from both: rev past both, this tab as writer, both lineages.
-        next = { ...source, rev: Math.max(before.rev, source.rev) + 1, writer: this.writer,
+        const bookkeeping: Record<string, unknown> = { rev: Math.max(before.rev, source.rev) + 1, writer: this.writer,
           updatedAt: Math.max(this.now(), before.updatedAt + 1, source.updatedAt + 1) };
-        delete next.deletedAt;
         const lineage = withAncestors(before.lineage, ...readLineage(source.lineage), revisionOf(before), revisionOf(source));
-        if (lineage) next.lineage = lineage;
+        if (lineage) bookkeeping.lineage = lineage;
+        next = { ...source, ...bookkeeping } as OutfitRecord;
+        exact = { ...action.raw, ...bookkeeping };
       }
-      this.put(next, true);
+      this.put(next, true, exact);
       entries.push({ id: next.id, ...(before ? { before } : {}), after: { rev: next.rev, writer: next.writer ?? "" } });
     }
     return { entries };
@@ -769,13 +781,14 @@ export class OutfitLibrary {
       if (!mine) { this.dirty.delete(id); continue; }
       const base = this.confirmed.get(id);
       const whole = this.whole.has(id);
+      const exact = this.exact.get(id);
       let verdict = "write" as Verdict; // assigned inside the transaction callback
       let stored = undefined as OutfitRecord | undefined;
       try {
         await this.backend.update(id, raw => {
           stored = readRecord(raw);
           verdict = judge(stored, mine, base, this.writer);
-          return verdict === "write" ? (whole ? { ...mine } : mergeForWrite(raw, mine)) : undefined;
+          return verdict === "write" ? (whole ? { ...(exact ?? mine) } : mergeForWrite(raw, mine)) : undefined;
         });
       } catch (error) {
         this.fail(error);
@@ -785,7 +798,7 @@ export class OutfitLibrary {
       if (verdict === "conflict" && stored) this.resolveConflict(mine, stored, whole);
       else {
         this.confirmed.set(id, mine.rev);
-        if (this.records.get(id)?.rev === mine.rev) { this.dirty.delete(id); this.whole.delete(id); }
+        if (this.records.get(id)?.rev === mine.rev) { this.dirty.delete(id); this.whole.delete(id); this.exact.delete(id); }
         this.journal?.settle(id, mine.rev);
         wrote = true;
       }
@@ -801,6 +814,7 @@ export class OutfitLibrary {
     this.confirmed.set(id, stored.rev);
     this.dirty.delete(id);
     this.whole.delete(id);
+    this.exact.delete(id);
     this.journal?.settle(id, mine.rev);
     if (mine.deletedAt !== undefined) {
       // A deletion never beats someone else's edit: their version stays.

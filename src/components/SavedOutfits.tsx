@@ -190,6 +190,7 @@ function ImportPlanView({ preview }: { preview: Extract<ImportPreview, { ok: tru
     [counts.keptLocal, "kept as they are (newer here)", ""],
     [counts.same, "already here", ""],
     [counts.newer, "skipped (saved by a newer version of the site)", ""],
+    [counts.skipped, "skipped (damaged in the file)", ""],
   ];
   return <ul className="flex flex-col gap-0.5 text-[11px] leading-snug text-fg-dim">
     {rows.filter(([count]) => count > 0).map(([count, what, list]) => <li key={what}>

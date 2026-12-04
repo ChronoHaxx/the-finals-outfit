@@ -56,31 +56,22 @@ export function libraryFileName(now: number): string {
 // ------------------------------------------------------------------------------------------------------------- read
 
 const finite = z.number().finite();
-const revisionSchema = z.object({ rev: finite, writer: z.string().min(1) }).passthrough();
-const stringMap = z.record(z.string());
 
-/** Just enough to tell which version wrote a record. */
-const recordHead = z.object({ id: z.string().min(1).max(200), v: z.number().int().min(1) }).passthrough();
+/** A record's id, checked first: duplicates refuse the whole file. */
+const recordId = z.object({ id: z.string().min(1).max(200) }).passthrough();
 
-/** A record this version writes: every field it knows has the type it writes; the rest is kept untouched. */
+/** Only what the merge reads. Every other field (lineage, slots, camera views, a newer site's additions) is kept exactly
+ *  as the file has it: a field in a shape this version does not know must not make the file unimportable, not even one
+ *  it exported itself. A record failing this much is skipped and counted. */
 const recordSchema = z.object({
-  v: z.number().int().min(1),
   id: z.string().min(1).max(200),
+  v: z.number().int().min(1),
   rev: z.number().int().min(0),
   writer: z.string().optional(),
-  name: z.string(),
-  createdAt: finite,
-  updatedAt: finite,
-  slots: stringMap,
-  labels: stringMap.optional(),
-  generated: z.boolean().optional(),
   deletedAt: finite.optional(),
-  bodyType: z.string().optional(),
-  playerNumber: finite.optional(),
-  archetype: z.string().optional(),
-  cameraViews: z.unknown().optional(),
-  lineage: z.array(revisionSchema).optional(),
-  importedFrom: z.object({ id: z.string().min(1), rev: finite, writer: z.string().optional() }).passthrough().optional(),
+  createdAt: finite.optional(),
+  updatedAt: finite.optional(),
+  name: z.string().optional(),
 }).passthrough();
 
 const envelopeSchema = z.object({
@@ -93,22 +84,27 @@ const envelopeSchema = z.object({
 const ENVELOPE_KEYS = new Set(["format", "version", "build", "exportedAt", "outfits"]);
 
 export interface LibraryFile {
-  /** The outfits this version can merge, each as stored in the file (read through readRecord). */
+  /** The outfits this version can merge, as this version reads them (readRecord), for the plan. */
   records: OutfitRecord[];
+  /** Each of those exactly as the file has it, by id: what an import stores. */
+  exact: ReadonlyMap<string, Record<string, unknown>>;
   /** Outfits saved by a newer version of the site: skipped. */
   newer: number;
+  /** Outfits missing what a merge needs (an id, a revision): skipped. */
+  skipped: number;
   exportedAt?: string;
   build?: string;
   /** Other parts of the file this version does not read (a newer site's additions): left out, and said so. */
   otherParts: number;
 }
 
-export type ReadFailure = "too-big" | "damaged" | "not-library" | "newer-format" | "bad-outfit" | "duplicate";
+export type ReadFailure = "too-big" | "damaged" | "not-library" | "newer-format" | "duplicate";
 export type ReadResult = { ok: true; file: LibraryFile } | { ok: false; reason: ReadFailure; message: string };
 
 const fail = (reason: ReadFailure, message: string): ReadResult => ({ ok: false, reason, message });
 
-/** Check the whole file before anything is written: any fault and nothing is imported. */
+/** Check the whole file before anything is written. A cut-short or foreign file, a newer format or an id listed twice
+ *  refuses it whole; a single record the merge cannot read is skipped and counted. */
 export function readLibraryFile(text: string): ReadResult {
   if (text.length > MAX_FILE_BYTES) return fail("too-big", "This file is too large to be an outfits file. Nothing was imported.");
   let json: unknown;
@@ -131,21 +127,23 @@ export function readLibraryFile(text: string): ReadResult {
     return fail("newer-format", "This file comes from a newer version of the site. Reload this page to update it, then import again.");
 
   const records: OutfitRecord[] = [];
+  const exact = new Map<string, Record<string, unknown>>();
   const ids = new Set<string>();
-  let newer = 0;
-  for (const [index, raw] of envelope.data.outfits.entries()) {
-    const head = recordHead.safeParse(raw);
-    if (!head.success) return fail("bad-outfit", `Outfit ${index + 1} in this file is damaged, so nothing was imported.`);
+  let newer = 0, skipped = 0;
+  for (const raw of envelope.data.outfits) {
+    const head = recordId.safeParse(raw);
+    if (!head.success) { skipped++; continue; }
     if (ids.has(head.data.id)) return fail("duplicate", "This file lists the same outfit twice, so nothing was imported.");
     ids.add(head.data.id);
-    if (head.data.v > SCHEMA_VERSION) { newer++; continue; }
-    const full = recordSchema.safeParse(raw);
-    const record = full.success ? readRecord(raw) : undefined;
-    if (!record) return fail("bad-outfit", `Outfit ${index + 1} in this file is damaged, so nothing was imported.`);
+    const version = (raw as Record<string, unknown>).v;
+    if (typeof version === "number" && Number.isInteger(version) && version > SCHEMA_VERSION) { newer++; continue; }
+    const record = recordSchema.safeParse(raw).success ? readRecord(raw) : undefined;
+    if (!record) { skipped++; continue; }
     records.push(record);
+    exact.set(record.id, raw as Record<string, unknown>);
   }
   const extra = Object.keys(envelope.data).filter(key => !ENVELOPE_KEYS.has(key));
-  return { ok: true, file: { records, newer, exportedAt: envelope.data.exportedAt, build: envelope.data.build,
+  return { ok: true, file: { records, exact, newer, skipped, exportedAt: envelope.data.exportedAt, build: envelope.data.build,
     otherParts: extra.length } };
 }
 
@@ -170,6 +168,8 @@ export interface ImportCounts {
   noted: number;
   /** Saved by a newer version of the site: skipped. */
   newer: number;
+  /** Missing what a merge needs: skipped. */
+  skipped: number;
 }
 
 export interface ImportPlan {
@@ -212,12 +212,14 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
   const liveBefore = local.filter(record => record.deletedAt === undefined).length;
   const taken = local.filter(record => record.deletedAt === undefined).map(record => record.name);
   const counts: ImportCounts = { added: 0, updated: 0, restored: 0, deleted: 0, keptLocal: 0, copies: 0, same: 0, noted: 0,
-    newer: file.newer };
+    newer: file.newer, skipped: file.skipped };
   const names: ImportPlan["names"] = { added: [], updated: [], restored: [], deleted: [], copies: [], keptLocal: [] };
   const actions: ImportAction[] = [];
   let delta = 0;
 
-  const adopt = (record: OutfitRecord, here: OutfitRecord | undefined) => actions.push({ kind: "adopt", record, seen: seenOf(here) });
+  const exact = (record: OutfitRecord) => file.exact.get(record.id) ?? record;
+  const adopt = (record: OutfitRecord, here: OutfitRecord | undefined) =>
+    actions.push({ kind: "adopt", record, raw: exact(record), seen: seenOf(here) });
   const copy = (record: OutfitRecord) => {
     actions.push({ kind: "copy", record });
     const name = uniqueName(record.name, taken, { paren: true });
@@ -256,7 +258,7 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
     if (!theirsLive) { if (hereLive) keep(here); else counts.same++; continue; } // a deletion never beats an edit
     if (!hereLive && !isReadOnly(here)) {
       // Deleted here, changed there: the edit wins, as one revision descending from both.
-      actions.push({ kind: "merge", record: theirs, seen: seenOf(here)! });
+      actions.push({ kind: "merge", record: theirs, raw: exact(theirs), seen: seenOf(here)! });
       counts.restored++; names.restored.push(theirs.name); taken.push(theirs.name); delta++;
       continue;
     }
