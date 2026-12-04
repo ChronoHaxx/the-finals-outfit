@@ -183,13 +183,13 @@ function ImportPlanView({ preview }: { preview: Extract<ImportPreview, { ok: tru
   const { counts, names, liveAfter, cap } = preview.plan;
   const rows: [number, string, string][] = [
     [counts.added, "new", someNames(names.added)],
-    [counts.updated, "updated from the file", someNames(names.updated)],
-    [counts.restored, "back: changed in the file after you deleted them here", someNames(names.restored)],
-    [counts.deleted, "deleted: deleted in the file after this copy", someNames(names.deleted)],
-    [counts.copies, "kept as copies: changed both here and in the file", someNames(names.copies)],
-    [counts.keptLocal, "kept as they are here: changed here more recently", ""],
+    [counts.updated, "updated (changed in the file since)", someNames(names.updated)],
+    [counts.restored, "back (deleted here, but changed in the file since)", someNames(names.restored)],
+    [counts.deleted, "deleted (deleted in the file after this copy)", someNames(names.deleted)],
+    [counts.copies, "kept as copies (changed both here and in the file)", someNames(names.copies)],
+    [counts.keptLocal, "kept as they are (newer here)", ""],
     [counts.same, "already here", ""],
-    [counts.newer, "skipped: saved by a newer version of the site", ""],
+    [counts.newer, "skipped (saved by a newer version of the site)", ""],
   ];
   return <ul className="flex flex-col gap-0.5 text-[11px] leading-snug text-fg-dim">
     {rows.filter(([count]) => count > 0).map(([count, what, list]) => <li key={what}>
@@ -282,7 +282,7 @@ function OutfitFile() {
     </div>
     {preview && <div role="region" aria-label="Import" className="flex flex-col gap-2 border border-ink-600 bg-ink-900 p-2.5">
       <p className="text-xs leading-snug text-fg">
-        {preview.plan.changes ? <>Import <b className="break-all">{preview.fileName}</b>?</> : <>Everything in <b className="break-all">{preview.fileName}</b> is already here.</>}
+        {preview.plan.changes ? <>Import <b className="break-all">{preview.fileName}</b>?</> : <>Nothing to import: everything in <b className="break-all">{preview.fileName}</b> is already here, or newer here.</>}
       </p>
       <ImportPlanView preview={preview} />
       {blocker && <p className={`${notice} ${amber}`}>{blocker}</p>}
