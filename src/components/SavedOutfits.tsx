@@ -11,7 +11,7 @@ import type { MissingPiece } from "../lib/saved-outfit-pieces";
 import { MAX_FILE_BYTES } from "../lib/outfit-transfer";
 import { saveFile, shareFile, textFile } from "../lib/save-file";
 import {
-  confirmImport, deleteOutfit, dismissNotice, dismissToast, duplicateOutfit, exportSavedOutfits, forgetMissing,
+  confirmImport, deleteOutfit, dismissNotice, dismissToast, duplicateOutfit, exportMessage, exportSavedOutfits, forgetMissing,
   importBlocker, newOutfit, previewImport, renameOutfit, replanImport, saveDraft, selectOutfit, undoImport, useSavedOutfits,
   type ImportPreview,
 } from "../store/useSavedOutfits";
@@ -167,7 +167,6 @@ export function OutfitSwitcher() {
   </div>;
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const fileButton = "hud flex h-9 flex-1 items-center justify-center border border-ink-600 px-2 text-fg-dim transition-colors hover:border-fg hover:text-fg disabled:opacity-40";
 
 /** "Red, Blue and 3 more" */
@@ -221,7 +220,7 @@ function OutfitFile() {
   const [status, setStatus] = useState<{ text: string; warn?: boolean } | null>(null);
   const [preview, setPreview] = useState<Extract<ImportPreview, { ok: true }> | null>(null);
   /** A file ready to share, when the share sheet needs a fresh tap (a home-screen app). */
-  const [ready, setReady] = useState<File | null>(null);
+  const [ready, setReady] = useState<{ file: File; message: string } | null>(null);
 
   const report = (text: string, warn = false) => setStatus({ text, warn });
   const failed = (what: string, error: unknown) =>
@@ -234,9 +233,8 @@ function OutfitFile() {
       if (!result) { report("Saved outfits aren’t ready yet. Try again in a moment.", true); return; }
       const file = textFile(result.text, result.fileName);
       const outcome = await saveFile(file);
-      const what = `${plural(result.outfits, "outfit")}${result.fromMemory ? " (as this page has them: the browser’s storage couldn’t be read)" : ""}`;
-      if (outcome === "needs-tap") { setReady(file); report(`${what} ready to save.`); }
-      else if (outcome !== "cancelled") report(`Saved ${what} to ${result.fileName}.`);
+      if (outcome === "needs-tap") { setReady({ file, message: exportMessage(result) }); report("Your file is ready to save."); }
+      else if (outcome !== "cancelled") report(exportMessage(result));
     } catch (error) {
       failed("export", error);
     } finally {
@@ -245,11 +243,10 @@ function OutfitFile() {
   };
 
   const shareReady = async () => {
-    const file = ready;
-    if (!file) return;
+    if (!ready) return;
     try {
-      const outcome = await shareFile(file);
-      if (outcome === "shared") { setReady(null); report(`Saved ${file.name}.`); }
+      const outcome = await shareFile(ready.file);
+      if (outcome === "shared") { setReady(null); report(ready.message); }
     } catch (error) { failed("save the file", error); }
   };
 

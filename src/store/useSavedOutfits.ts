@@ -726,6 +726,16 @@ export interface ExportedLibrary {
   fromMemory: boolean;
 }
 
+/** What an export saved, in words. Deleted outfits travel in the file too (with their content), so another browser
+ *  cannot bring them back from an older copy: the message says so rather than leaving them unmentioned. */
+export function exportMessage(result: Pick<ExportedLibrary, "outfits" | "deleted" | "fileName" | "fromMemory">): string {
+  const deleted = result.deleted
+    ? ` and ${plural(result.deleted, "deleted one", "deleted ones")} (kept so ${result.deleted === 1 ? "it stays" : "they stay"} deleted)`
+    : "";
+  const memory = result.fromMemory ? " This page’s copies were used: the browser’s storage couldn’t be read." : "";
+  return `Saved ${plural(result.outfits, "outfit")}${deleted} to ${result.fileName}.${memory}`;
+}
+
 /** Every saved outfit, as the text of a file to save. Changes nothing. Null before saved outfits have started. */
 export async function exportSavedOutfits(now = Date.now()): Promise<ExportedLibrary | null> {
   const lib = library;

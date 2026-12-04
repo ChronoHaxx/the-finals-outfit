@@ -269,3 +269,18 @@ test('review 4: a brought-back outfit that loses a two-tab race is kept as a cop
   assert.equal(fork!.importedFrom?.rev, tabA.get(look.id)!.rev, 'naming the file\'s revision, not the merge revision');
   assert.equal(plan(await b.open(), file, { bringBack: true }).counts.copies, 0);
 });
+
+// ----------------------------------------------------------------------------------------------------------------
+// Finding 5: deleted outfits travel in the file (so they stay deleted elsewhere), and the export now says so.
+
+test('review 5: the export message says the file also carries deleted outfits, and why', async () => {
+  await import('./helpers/load-catalog');
+  const store = await import('../src/store/useSavedOutfits') as Record<string, unknown>;
+  const message = store.exportMessage as ((result: { outfits: number; deleted: number; fileName: string; fromMemory: boolean }) => string) | undefined;
+  assert.equal(typeof message, 'function');
+  assert.equal(message!({ outfits: 3, deleted: 2, fileName: 'f.json', fromMemory: false }),
+    'Saved 3 outfits and 2 deleted ones (kept so they stay deleted) to f.json.');
+  assert.equal(message!({ outfits: 1, deleted: 1, fileName: 'f.json', fromMemory: false }),
+    'Saved 1 outfit and 1 deleted one (kept so it stays deleted) to f.json.');
+  assert.equal(message!({ outfits: 2, deleted: 0, fileName: 'f.json', fromMemory: false }), 'Saved 2 outfits to f.json.');
+});
