@@ -80,3 +80,51 @@ test('review 1: a record the merge cannot read is skipped and counted; the rest 
     ['duplicate ids', fileOf([good, good])]] as const)
     assert.equal(readLibraryFile(text).ok, false, label);
 });
+
+// ----------------------------------------------------------------------------------------------------------------
+// Finding 2: a deleted outfit could come back when nothing proves which came first. The deletion is kept by default; an
+// unticked "bring back" choice lists those outfits, and ticking it restores them.
+
+test('review 2: a deletion whose order is unproven stays deleted unless the visitor ticks bring back', async () => {
+  const a = browser('a'), b = browser('b');
+  const tabA = await a.open();
+  const outfit = tabA.create({ name: 'Look', slots: { face: 'a' } })!;
+  await tabA.flush();
+  const file = await exportText(tabA);
+  // This browser has the outfit, then deletes it in a tab that records no lineage (an older version of the site).
+  const tabB = await b.open();
+  await importInto(tabB, file);
+  await b.backend.update(outfit.id, raw => ({ ...(raw as object), rev: 9, writer: 'old-tab', deletedAt: time, updatedAt: time }));
+  const visit = await b.open();
+  const kept = plan(visit, file);
+  assert.equal(kept.counts.restored, 0, 'not brought back by default');
+  assert.equal((kept.counts as { keptDeleted?: number }).keptDeleted, 1);
+  assert.deepEqual((kept.names as { bringBack?: string[] }).bringBack, ['Look'], 'offered by name');
+  assert.equal(kept.changes, false);
+  const ticked = plan(visit, file, { bringBack: true });
+  assert.equal(ticked.counts.restored, 1);
+  visit.applyImport(ticked.actions, ticked.liveBefore);
+  assert.equal(visit.get(outfit.id)?.deletedAt, undefined, 'ticked: it comes back');
+  assert.ok(visit.get(outfit.id)!.rev > 9, 'as a new revision past the deletion');
+});
+
+test('review 2: a deletion proven older than the file\'s edit still loses to the edit, no tick needed', async () => {
+  const a = browser('a'), b = browser('b');
+  const tabA = await a.open();
+  const outfit = tabA.create({ name: 'Look', slots: { face: 'a' } })!;
+  await tabA.flush();
+  // B gets it and deletes it; A gets the deletion, brings the outfit back by hand and edits it; B imports that.
+  const tabB = await b.open();
+  await importInto(tabB, await exportText(tabA));
+  const deleteOnB = await b.open();
+  deleteOnB.remove(outfit.id);
+  await deleteOnB.flush();
+  const onA = await a.open();
+  await importInto(onA, await exportText(deleteOnB));
+  assert.ok(onA.undelete(outfit.id));
+  onA.setContent(outfit.id, { face: 'edited after the deletion' }, undefined, false);
+  await onA.flush();
+  const back = plan(await b.open(), await exportText(onA));
+  assert.equal(back.counts.restored, 1);
+  assert.equal(back.actions.length, 1);
+});

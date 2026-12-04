@@ -204,7 +204,7 @@ test('an outfit deleted here after the file was made stays deleted', async () =>
   assert.notEqual(later.get(outfit.id)?.deletedAt, undefined, 'not brought back');
 });
 
-test('deleted here while the other browser kept editing it: the edit comes back, once', async () => {
+test('deleted here while the other browser kept editing it: it stays deleted unless brought back, then comes back once', async () => {
   const a = browser('a'), b = browser('b');
   const tabA = await a.open();
   const outfit = tabA.create({ name: 'Look', slots: { face: 'a' } })!;
@@ -217,7 +217,16 @@ test('deleted here while the other browser kept editing it: the edit comes back,
   deleteOnA.remove(outfit.id);
   await deleteOnA.flush();
   const text = await exportText(editOnB);
-  const result = await importInto(deleteOnA, text);
+  // Both changed since they parted: nothing proves which came first, so the deletion stays unless the visitor ticks
+  // "bring back" (review of PR #159).
+  const unticked = plan(deleteOnA, text);
+  assert.equal(unticked.counts.keptDeleted, 1);
+  assert.deepEqual(unticked.names.bringBack, ['Look']);
+  assert.equal(unticked.changes, false);
+  const ticked = planImport(deleteOnA.allRecords(), (readLibraryFile(text) as { file: never }).file, deleteOnA.cap, { bringBack: true });
+  deleteOnA.applyImport(ticked.actions, ticked.liveBefore);
+  await deleteOnA.flush();
+  const result = { plan: ticked };
   assert.equal(result.plan.counts.restored, 1);
   assert.deepEqual(deleteOnA.get(outfit.id)?.slots, { face: 'edited' });
   assert.equal(deleteOnA.get(outfit.id)?.deletedAt, undefined);

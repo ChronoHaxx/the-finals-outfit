@@ -12,7 +12,7 @@ import { MAX_FILE_BYTES } from "../lib/outfit-transfer";
 import { saveFile, shareFile, textFile } from "../lib/save-file";
 import {
   confirmImport, deleteOutfit, dismissNotice, dismissToast, duplicateOutfit, exportSavedOutfits, forgetMissing,
-  importBlocker, newOutfit, previewImport, renameOutfit, saveDraft, selectOutfit, undoImport, useSavedOutfits,
+  importBlocker, newOutfit, previewImport, renameOutfit, replanImport, saveDraft, selectOutfit, undoImport, useSavedOutfits,
   type ImportPreview,
 } from "../store/useSavedOutfits";
 import { ChevronIcon, CloseIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon } from "./Icons";
@@ -179,8 +179,9 @@ function someNames(names: readonly string[]): string {
 }
 
 /** What an import will do, before it does it. */
-function ImportPlanView({ preview }: { preview: Extract<ImportPreview, { ok: true }> }) {
-  const { counts, names, liveAfter, cap } = preview.plan;
+function ImportPlanView({ preview, onBringBack }: { preview: Extract<ImportPreview, { ok: true }>;
+  onBringBack: (bringBack: boolean) => void }) {
+  const { counts, names, liveAfter, cap, bringBack } = preview.plan;
   const rows: [number, string, string][] = [
     [counts.added, "new", someNames(names.added)],
     [counts.updated, "updated (changed in the file since)", someNames(names.updated)],
@@ -188,6 +189,7 @@ function ImportPlanView({ preview }: { preview: Extract<ImportPreview, { ok: tru
     [counts.deleted, "deleted (deleted in the file after this copy)", someNames(names.deleted)],
     [counts.copies, "kept as copies (changed both here and in the file)", someNames(names.copies)],
     [counts.keptLocal, "kept as they are (newer here)", ""],
+    [counts.keptDeleted, "stay deleted (deleted here, changed in the file; which came first is unknown)", ""],
     [counts.same, "already here", ""],
     [counts.newer, "skipped (saved by a newer version of the site)", ""],
     [counts.skipped, "skipped (damaged in the file)", ""],
@@ -196,6 +198,12 @@ function ImportPlanView({ preview }: { preview: Extract<ImportPreview, { ok: tru
     {rows.filter(([count]) => count > 0).map(([count, what, list]) => <li key={what}>
       <b className="tabular-nums text-fg">{count}</b> {what}{list && <>: {list}</>}
     </li>)}
+    {names.bringBack.length > 0 && <li className="mt-1">
+      <label className="flex items-start gap-2 text-fg">
+        <input type="checkbox" checked={bringBack} onChange={event => onBringBack(event.target.checked)} className="mt-0.5 shrink-0" />
+        <span>Bring back {someNames(names.bringBack)}: deleted here, but changed in the file.</span>
+      </label>
+    </li>}
     {preview.file.otherParts > 0 && <li>Parts of this file need a newer version of the site and are left out.</li>}
     <li className="mt-1 text-fg">Afterwards: {liveAfter} of {cap} saved outfits.</li>
   </ul>;
@@ -285,7 +293,7 @@ function OutfitFile() {
       <p className="text-xs leading-snug text-fg">
         {preview.plan.changes ? <>Import <b className="break-all">{preview.fileName}</b>?</> : <>Nothing to import: everything in <b className="break-all">{preview.fileName}</b> is already here, or newer here.</>}
       </p>
-      <ImportPlanView preview={preview} />
+      <ImportPlanView preview={preview} onBringBack={bringBack => setPreview(replanImport(preview, bringBack))} />
       {blocker && <p className={`${notice} ${amber}`}>{blocker}</p>}
       <div className="flex gap-2">
         {preview.plan.changes && <button type="button" onClick={runImport} disabled={!!blocker}

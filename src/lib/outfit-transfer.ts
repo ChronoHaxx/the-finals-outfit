@@ -160,6 +160,9 @@ export interface ImportCounts {
   deleted: number;
   /** Changed here after the file's copy (or deleted here, or changed here while the file deleted it): kept as is. */
   keptLocal: number;
+  /** Deleted here while the file changed them, with nothing to prove which came first: they stay deleted unless the
+   *  visitor ticks `bringBack`. */
+  keptDeleted: number;
   /** Changed on both sides: the file's version kept beside this one. */
   copies: number;
   /** Already here exactly. */
@@ -176,7 +179,11 @@ export interface ImportPlan {
   actions: ImportAction[];
   counts: ImportCounts;
   /** Names to show beside the counts that change what the visitor sees. */
-  names: { added: string[]; updated: string[]; restored: string[]; deleted: string[]; copies: string[]; keptLocal: string[] };
+  names: { added: string[]; updated: string[]; restored: string[]; deleted: string[]; copies: string[]; keptLocal: string[];
+    /** Deleted here, changed in the file, order unproven: what the "bring back" choice lists (ticked or not). */
+    bringBack: string[] };
+  /** Whether those are brought back in this plan. */
+  bringBack: boolean;
   liveBefore: number;
   liveAfter: number;
   cap: number;
@@ -205,15 +212,17 @@ const copyKey = (id: string, rev: number, writer: string | undefined) => `${id}\
  * Decide, outfit by outfit, what importing `file` into the records here would do. Pure: nothing is written; the plan is
  * shown first and carried out by OutfitLibrary.applyImport, which refuses it if anything it looked at changed since.
  */
-export function planImport(local: readonly OutfitRecord[], file: LibraryFile, cap: number): ImportPlan {
+export function planImport(local: readonly OutfitRecord[], file: LibraryFile, cap: number,
+  options: { bringBack?: boolean } = {}): ImportPlan {
+  const bringBack = options.bringBack === true;
   const byId = new Map(local.map(record => [record.id, record]));
   const copied = new Set(local.flatMap(record => record.importedFrom
     ? [copyKey(record.importedFrom.id, record.importedFrom.rev, record.importedFrom.writer)] : []));
   const liveBefore = local.filter(record => record.deletedAt === undefined).length;
   const taken = local.filter(record => record.deletedAt === undefined).map(record => record.name);
-  const counts: ImportCounts = { added: 0, updated: 0, restored: 0, deleted: 0, keptLocal: 0, copies: 0, same: 0, noted: 0,
+  const counts: ImportCounts = { added: 0, updated: 0, restored: 0, deleted: 0, keptLocal: 0, keptDeleted: 0, copies: 0, same: 0, noted: 0,
     newer: file.newer, skipped: file.skipped };
-  const names: ImportPlan["names"] = { added: [], updated: [], restored: [], deleted: [], copies: [], keptLocal: [] };
+  const names: ImportPlan["names"] = { added: [], updated: [], restored: [], deleted: [], copies: [], keptLocal: [], bringBack: [] };
   const actions: ImportAction[] = [];
   let delta = 0;
 
@@ -257,7 +266,11 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
     // Both changed since they parted (or nothing proves which came first), or the copy here is a newer site's.
     if (!theirsLive) { if (hereLive) keep(here); else counts.same++; continue; } // a deletion never beats an edit
     if (!hereLive && !isReadOnly(here)) {
-      // Deleted here, changed there: the edit wins, as one revision descending from both.
+      // Deleted here, changed there, and nothing proves which came first (an older tab, a long lineage, a lineage this
+      // version cannot read): the deletion stays unless the visitor chooses to bring it back. A deletion proved older
+      // than the edit was handled above: the edit wins.
+      names.bringBack.push(theirs.name);
+      if (!bringBack) { counts.keptDeleted++; continue; }
       actions.push({ kind: "merge", record: theirs, raw: exact(theirs), seen: seenOf(here)! });
       counts.restored++; names.restored.push(theirs.name); taken.push(theirs.name); delta++;
       continue;
@@ -268,5 +281,5 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
   const liveAfter = liveBefore + delta;
   const overCap = liveAfter > cap && liveAfter > liveBefore;
   const visible = counts.added + counts.updated + counts.restored + counts.deleted + counts.copies > 0;
-  return { actions, counts, names, liveBefore, liveAfter, cap, overCap, changes: actions.length > 0, visible };
+  return { actions, counts, names, bringBack, liveBefore, liveAfter, cap, overCap, changes: actions.length > 0, visible };
 }

@@ -752,6 +752,14 @@ export function previewImport(text: string, fileName = "this file"): ImportPrevi
   return { ok: true, plan: planImport(lib.allRecords(), read.file, lib.cap), file: read.file, fileName };
 }
 
+/** The same file planned again with the "bring back" choice ticked or not (outfits deleted here that the file changed,
+ *  with nothing to prove which came first). Unticked, they stay deleted. */
+export function replanImport(preview: Extract<ImportPreview, { ok: true }>, bringBack: boolean): Extract<ImportPreview, { ok: true }> {
+  const lib = library;
+  if (!lib) return preview;
+  return { ...preview, plan: planImport(lib.allRecords(), preview.file, lib.cap, { bringBack }) };
+}
+
 /** Why an import cannot go ahead as planned, in words; undefined when it can. */
 export function importBlocker(plan: ImportPlan): string | undefined {
   if (!plan.overCap) return undefined;
@@ -787,7 +795,7 @@ export function confirmImport(preview: Extract<ImportPreview, { ok: true }>): Im
   if (!plan.changes) return { kind: "done", message: "Nothing to import: everything in this file is already here, or newer here." };
   const receipt = own(() => lib.applyImport(plan.actions, plan.liveBefore));
   if (receipt === "stale")
-    return { kind: "stale", preview: { ...preview, plan: planImport(lib.allRecords(), preview.file, lib.cap) } };
+    return { kind: "stale", preview: replanImport(preview, plan.bringBack) };
   const replacement = showAfterImport(lib);
   const entry = { receipt, replacement };
   lastImport = entry;
