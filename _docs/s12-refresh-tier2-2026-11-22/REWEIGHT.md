@@ -95,9 +95,24 @@ files, 3,705,065 bytes. v1's `f6bc4818` is superseded.
 - 8 publish files present, one link each, sha as staging, the patch and the index, absent from the root;
 - the mask is the cand run's output, projected from the staged mesh `5906630f`; geometry as in section 4.
 
+**Coordinator, 4 Dec: kit v2 (`3e91d307`) VERIFIED; the mask PASSES.** Its own checks:
+- The root's active index: `a7a08a38`, skin-pairs `f15a73a2`, supported-items `54e8789c`.
+- Dry-applied with `apply-merge-patch.py --garments-only` to a scratch copy of the root's index, with the mask placed
+  beside it: 7 meshes and 1 mask repointed, assets `f8e882ec` (as expected), skin-pairs unchanged.
+- Its own leaf walker: 51,675 leaves, exactly 15 changed (url ×7, sha256 ×7, bodyMaskUrl ×1), only in the 7 mesh
+  entries; nothing added or removed.
+- The old fitmaskf1 mask URL is used once in the active index.
+- Publish set: 8 files, one link each, sha as staging, 3,705,065 bytes, none in the root. The cand PNG is the kit
+  mask `990b3c92`; live is `91a2485b`.
+- The mask at full size (sheet-0, sheet-1, diff): green only, no red. It fits the reweighted strap sitting slightly
+  further in.
+
+**Condition for 602's apply:** the post-apply app check must include SeaBandolier front, side and back at full size.
+That is the first render with the new mask beside the real index, so any hole would show there.
+
 ## Apply
 
 Held. L/H's fresh sweep waves A and B are pinned to `a7a08a38` (none of their rows touches these 7 meshes); the release
-point is after wave B's index stage, relayed by the coordinator. Kit v2 went to the coordinator on 4 Dec with the mask images; it goes to 602 only on the
-coordinator's word. If the
+point is after wave B's index stage, relayed by the coordinator. Kit v2 is verified by the coordinator (§6); it goes to 602 only when the coordinator
+releases it, and 602's app check must include SeaBandolier front, side and back at full size. If the
 index moves past `a7a08a38` first, the patch is rebuilt. Going live needs the user's own typed yes, as part of v22.
