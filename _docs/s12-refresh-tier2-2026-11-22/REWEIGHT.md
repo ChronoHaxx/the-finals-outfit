@@ -57,7 +57,19 @@ The proof (`G/reweight-review/masks/`) regenerates it with the generator the pub
 
 `setup.py` made the three indexes (copies, one link each; `masks/copied-paths.txt`). `slot.sh` runs `run.py` on the
 GPU lane. Armed 4 Dec 15:52Z with the steward's yes (WMI pid 43432): after fresh-sweep-b's GPU stage, or after
-janfeb-zfix if B has not started by 22:00Z; give-up 5 Dec 12:00Z. Result: pending.
+janfeb-zfix if B has not started by 22:00Z; give-up 5 Dec 12:00Z.
+
+**Ran 4 Dec 22:00:16–22:02:26Z** (L/H stopped wave B's hung run at 21:59Z, so B's `.done` released the waiter; slot
+`.done` result ok, ports closed). `masks/compare.json`:
+- orig reproduces `91a2485b` **byte for byte** (1,555 texels), so the regeneration is sound;
+- live (`a6ecd955`) also gives exactly `91a2485b`: the live weights give the published mask;
+- cand (`5906630f`) **differs**: 1,646 texels, the live 1,555 plus 91, none lost (166 body triangles covered in both
+  poses, against 165). `masks/where.py` → `where.json`: all 91 sit on body triangles weighted to `chest_vpj_l`, at the
+  edge of the existing patch on the left upper chest (bind pose x 0.12, y 1.55 m). In UV space they are a 1–3 texel band
+  along the small patch's inner edge with a short tail, and 5 single texels along the long strip's edge
+  (`masks/sheet-0.png`, `sheet-1.png`; full masks and `diff-live-vs-cand.png` beside them).
+
+So, by the coordinator's rule, the kit carries the regenerated mask.
 
 **Coordinator's rule (4 Dec):**
 - The orig run must reproduce `91a2485b` byte for byte before live and cand count.
@@ -66,8 +78,26 @@ janfeb-zfix if B has not started by 22:00Z; give-up 5 Dec 12:00Z. Result: pendin
   live, candidate and diff images go to the coordinator to judge at full size.
 - Either way the final kit goes to the coordinator before 602.
 
+## 6. Kit v2: the 7 meshes and the SeaBandolier mask (4 Dec)
+
+`make-kit-v2.py` (v1 files unchanged) copies the cand mask to this worktree's
+`public/models/s12-refresh-tier2-v1/coverage-rw/SK_Pirate_SeaBandolier_M.bodymask.png` (`990b3c92`, one link) and
+writes `refresh-spec-v2.json` `865c2e23` (v1 plus the bandolier's `bodyMask`) and `staging-v2.tsv` `e4f840dc` (v1's 7
+rows plus the mask row). `build-kit-v2.sh` → `merge-patch-rw-v2.json` `3e91d307` on `a7a08a38` → `f8e882ec`; 8 publish
+files, 3,705,065 bytes. v1's `f6bc4818` is superseded.
+
+`index-diff-v2.py` → `index-diff-v2.json` `82ad5bfc`, all checks pass:
+- the patch applied in memory (to the worktree's copy of `a7a08a38`; `assets.json` and `skin-pairs.json` checked equal
+  to the root's, because `apply()` requires a new mask to be in place beside the index) gives `f8e882ec`; skin-pairs
+  unchanged;
+- 15 leaves: url and sha256 of the 7 meshes, and the bandolier's `bodyMaskUrl` (no other mesh uses the old mask); no
+  material, item mask, `_L`/`_H`, held, C3 or rc2 entry;
+- 8 publish files present, one link each, sha as staging, the patch and the index, absent from the root;
+- the mask is the cand run's output, projected from the staged mesh `5906630f`; geometry as in section 4.
+
 ## Apply
 
 Held. L/H's fresh sweep waves A and B are pinned to `a7a08a38` (none of their rows touches these 7 meshes); the release
-point is after wave B's index stage, relayed by the coordinator. The kit goes to the coordinator first, then 602. If the
+point is after wave B's index stage, relayed by the coordinator. Kit v2 went to the coordinator on 4 Dec with the mask images; it goes to 602 only on the
+coordinator's word. If the
 index moves past `a7a08a38` first, the patch is rebuilt. Going live needs the user's own typed yes, as part of v22.
