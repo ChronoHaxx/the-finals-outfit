@@ -78,3 +78,25 @@ They are never uploaded. `scripts/stage-assets.mjs --reconstruction-only` stages
 `collectReconstructionAssetRefs` reaches by walking references from the catalog and the active index
 (`RECONSTRUCTION_ROOTS`), and nothing references a staging folder. 168 `reconstructed-merge-staging-*` folders already
 sit in the root's `public/models`, and none has appeared in a release plan.
+
+## Coordinator, 5 Dec: VERIFIED (`kit.json` `64599cea`)
+Its own checks:
+- Active `f8e882ec` / `f15a73a2` / `54e8789c`; plan `46a6742a`.
+- Its leaf walker, from the active index to `expected/`:
+  - `assets.json` `f67cc873`: 51,675 → 52,013 leaves, 0 changed and 0 removed (+46 meshes, +100 materials);
+  - `supported-items.json` `8de1f46b`: items and ready 2,955 → 3,052, with the old order kept as an exact prefix;
+    exceptions and the review blocks unchanged.
+- Staged, with the prefix stripped, is JSON-equal to `expected/` for both files.
+- The 97 added items equal the added ready rows and the candidate's implemented ids.
+- The bronze medal has its own ready verdict; the held rows are out.
+- All 651 runtime files and all 146 added URLs resolve under `reconstructed-fresh-sweep-v2/`.
+- No reweight or SeaBandolier entry is touched.
+- `expected.py` was read: read-only on the root.
+
+**Apply HELD for the user's board go** (asked of the steward). Then the coordinator briefs 602:
+- the same plan and evidence folder;
+- the three expected shas;
+- the census rerun on the active index (0 failing);
+- a 12-item app check.
+
+If the index moves past `f8e882ec` first, the kit is rebuilt.
