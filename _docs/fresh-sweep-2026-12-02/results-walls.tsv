@@ -1,0 +1,26 @@
+id	verdict	reason	evidence
+attachment-pressuregauge-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Glass_Weapon_01, which needs support first	walls-25.tsv
+attachments-leaguediamond-s4-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leaguediamond-s5-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leaguediamond-s6-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leaguediamond-s7-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leaguediamond-s8-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueemerald-s3-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueemerald-s4-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueemerald-s5-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueemerald-s6-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueemerald-s7-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueemerald-s8-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueruby-s3-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueruby-s4-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueruby-s5-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueruby-s6-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueruby-s7-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachments-leagueruby-s8-01	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_Diamond, which needs support first	walls-25.tsv
+attachment-valentinesheart	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_PanningHologram, which needs support first	walls-25.tsv
+attachment-mask-gasmask-03-alfaacta	blocked	not run: the source stage's material gate refuses it; blocked by its master M_CharacterGlass_01, which needs support first	walls-25.tsv
+attachments-militaryglasses-volpe	blocked	not run: the source stage's material gate refuses it; blocked by its master M_CharacterGlass_02, which needs support first	walls-25.tsv
+attachment-roundsunglasses-metallic-arenase-b682	blocked	not run: the source stage's material gate refuses it; blocked by its master M_CharacterGlass_02, which needs support first	walls-25.tsv
+head-face-25-base	blocked	not run: the source stage's material gate refuses it; blocked by its master M_EyeOcclusion, which needs support first	walls-25.tsv
+sport-glasses-metal-goldbrown	blocked	not run: the source stage's material gate refuses it; blocked by its master M_CharacterGlass_02, which needs support first	walls-25.tsv
+streetwear-vaporwaveglasses-plastic-cns	blocked	not run: the source stage's material gate refuses it; blocked by its master M_Character_PanningHologram, which needs support first	walls-25.tsv
