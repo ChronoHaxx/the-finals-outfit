@@ -51,6 +51,38 @@ Each row ends as one of: ready to merge (blue), needs the user (what to decide),
 - **Review:** each item's icon beside a close chest view, front and back (`review/sheets/`), read in full; close-ups where a sheet
   was not enough. Lower-back items sit on the same hip as the accepted broccoli and melon (`review/control-lowerback.jpg`).
 - **Pair census on the preview, before any merge:** 196,874 pairs, 0 failing (`pair-context-preview.json`). Run it again after a merge.
-- **Verdicts so far:** 61 ready, 2 need the user (the censer's smoke part, the name badge's colour), 9 blocked, 8 pending close-up
-  and base-colour views (queued in the GPU lane after wave B).
+- **Diagnostic views** (GPU lane, 4 Dec 23:34:20-23:36:49Z): lit and base colour at temporal=0 for the pins (`review/diag-base-1.jpg`,
+  `review/diag-base-2.jpg`), a side view of the discs (`review/diag-side-hands.jpg`) and both hands for the rings (`review/diag-rings-zoom.jpg`).
+- **Final verdicts (5 Dec): 64 ready, 5 need the user, 11 blocked.**
+  - Need the user: the censer (may its base smoke part be dropped?), the name badge (orange render, yellow icon), the gold and silver
+    sport medals (metal reading pale with a faithful base colour, so purple under decision #3: merge as purple or hold?), the strawberry
+    plushie (crimson material, hot-pink icon).
+  - Blocked: the coin and the sports medal (a wedge of the disc is hidden: centred pivot, face only 2.4 mm in front of the socket, so the
+    default T-shirt pokes through), 4 layered-emission programs (two bananas, two flashlights) plus the Team Secret katana, 3 drifted
+    definitions (binoculars, Anubis collar, sci-fi knight helmet) and 1 cloth wrap (elegant knight legs).
 
+### Wave B (gpu, index and captures 4 Dec 23:27:34-23:34:15Z on a7a08a38; review 5 Dec): `results-b.tsv`
+- **Route:** the same, copied to `_docs/goal-100-2026-10-11/fresh-sweep-b/`. Drift: 47 identical; meta-bot-alfaacta differs in Slots only and
+  was admitted as neutral. The cohort left out the vampire dress (proxy wrap without evidence), so 47 were built.
+  - Build: 46 materials pass, 9 sections refused (5 layered emission, 4 masked-discard reads). GPU: 46 materials, 978 cases, max error
+    1.14e-05, 0 failed. Index: 37 implemented, 10 deferred. Preview `public/models/reconstructed-fresh-sweep-b-preview-v1` (local only).
+- **Review:** icon beside front and back captures (`review/sheets/`), read in full; a wrist close-up for the tech gloves.
+- **Pair census on the preview:** 98,803 pairs, 8 failing, all on the OSPUZE sponsor baseball cap: under it, the straight buzzcut (7 colours)
+  and the black high ponytail 02 switch to under-hat meshes that are not in the index (`pair-context-preview.json`).
+- **Final verdicts: 33 ready, 3 need the user, 12 blocked.**
+  - Need the user: 3 body cosmetics (wraith body paint 02, emissive blue eyes 03, casual make-up 01) have no mesh of their own and only
+    override the body or face material (decision #8 class): route them through the body/face override path, or leave them out?
+  - Blocked: meta-bot and meta-bot-alfaacta (the app throws "Unsupported source skin pair placement or replacement" and shows the bare
+    body), the sponsor tech gloves (wrist label missing), the OSPUZE cap (census), the bot head and its wood skin (masked-discard read),
+    5 layered-emission programs (the BlackIVADA bot legs and torso, the WhiteVAIIYA torso, two space pilot radios) and the vampire dress (wrap).
+
+### Walls (not run): `results-walls.tsv`
+- All 25 are blocked by their master: `M_Character_Diamond` 17, `M_CharacterGlass_02` 3, `M_CharacterGlass_01` 1, `M_Glass_Weapon_01` 1,
+  `M_Character_PanningHologram` 2, `M_EyeOcclusion` 1.
+
+### Before any merge
+- **Both waves were built on a7a08a38.** The active index is now f8e882ec (602's reweight kit v2). A merge kit must rebuild these rows
+  on the index active at merge time (f8e882ec or later) and rerun the pair census there. It must never merge the a7a08a38 outputs.
+- **SK_Pirate_SeaBandolier_M:** no sweep row uses it or its body mask (both cohorts, the skipped rows' stored definitions and all 153
+  fresh-read definitions were checked). The OSPUZE toddler bandolier uses SK_OSPUZE_ToddlerBandolier_M.
+- Evidence stays in `_docs/goal-100-2026-10-11/fresh-sweep-{a,b}/` (untracked); the `C:\work` hot sets were regenerable and are deleted.
