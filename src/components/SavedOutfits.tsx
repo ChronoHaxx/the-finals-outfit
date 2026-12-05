@@ -8,9 +8,12 @@ import { hideBroken } from "../lib/hide-broken";
 import type { LibrarySnapshot, OutfitRecord } from "../lib/outfit-library";
 import { NAME_MAX } from "../lib/outfit-library";
 import type { MissingPiece } from "../lib/saved-outfit-pieces";
+import { MAX_FILE_BYTES } from "../lib/outfit-transfer";
+import { saveFile, shareFile, textFile } from "../lib/save-file";
 import {
-  deleteOutfit, dismissNotice, dismissToast, duplicateOutfit, forgetMissing, newOutfit, renameOutfit, saveDraft,
-  selectOutfit, useSavedOutfits,
+  confirmImport, deleteOutfit, dismissNotice, dismissToast, duplicateOutfit, exportMessage, exportSavedOutfits, forgetMissing,
+  importBlocker, newOutfit, previewImport, renameOutfit, replanImport, saveDraft, selectOutfit, undoImport, useSavedOutfits,
+  type ImportPreview,
 } from "../store/useSavedOutfits";
 import { ChevronIcon, CloseIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon } from "./Icons";
 
@@ -159,6 +162,155 @@ export function OutfitSwitcher() {
           <PlusIcon size={13} />New outfit
         </button>
       </div>
+      <OutfitFile />
+    </div>}
+  </div>;
+}
+
+const fileButton = "hud flex h-9 flex-1 items-center justify-center border border-ink-600 px-2 text-fg-dim transition-colors hover:border-fg hover:text-fg disabled:opacity-40";
+
+/** "Red, Blue and 3 more" */
+function someNames(names: readonly string[]): string {
+  if (!names.length) return "";
+  const shown = names.slice(0, 3).map(name => `“${name}”`);
+  return names.length > 3 ? `${shown.join(", ")} and ${names.length - 3} more` : shown.length > 1
+    ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : shown[0];
+}
+
+/** What an import will do, before it does it. */
+function ImportPlanView({ preview, onBringBack }: { preview: Extract<ImportPreview, { ok: true }>;
+  onBringBack: (bringBack: boolean) => void }) {
+  const { counts, names, liveAfter, cap, bringBack } = preview.plan;
+  const rows: [number, string, string][] = [
+    [counts.added, "new", someNames(names.added)],
+    [counts.updated, "updated (changed in the file since)", someNames(names.updated)],
+    [counts.restored, "back (deleted here, but changed in the file since)", someNames(names.restored)],
+    [counts.deleted, "deleted (deleted in the file after this copy)", someNames(names.deleted)],
+    [counts.copies, "kept as copies (changed both here and in the file)", someNames(names.copies)],
+    [counts.keptLocal, "kept as they are (newer here)", ""],
+    [counts.keptDeleted, "stay deleted (deleted here, changed in the file; which came first is unknown)", ""],
+    [counts.same, "already here", ""],
+    [counts.newer, "skipped (saved by a newer version of the site)", ""],
+    [counts.skipped, "skipped (damaged in the file)", ""],
+  ];
+  return <ul className="flex flex-col gap-0.5 text-[11px] leading-snug text-fg-dim">
+    {rows.filter(([count]) => count > 0).map(([count, what, list]) => <li key={what}>
+      <b className="tabular-nums text-fg">{count}</b> {what}{list && <>: {list}</>}
+    </li>)}
+    {names.bringBack.length > 0 && <li className="mt-1">
+      <label className="flex items-start gap-2 text-fg">
+        <input type="checkbox" checked={bringBack} onChange={event => onBringBack(event.target.checked)} className="mt-0.5 shrink-0" />
+        <span>Bring back {someNames(names.bringBack)}: deleted here, but changed in the file.</span>
+      </label>
+    </li>}
+    {counts.undone > 0 && <li>{counts.undone === 1 ? "1 of these was" : `${counts.undone} of these were`} imported from
+      this file before and then undone here: importing brings {counts.undone === 1 ? "it" : "them"} in again.</li>}
+    {preview.file.otherParts > 0 && <li>Parts of this file need a newer version of the site and are left out.</li>}
+    <li className="mt-1 text-fg">Afterwards: {liveAfter} of {cap} saved outfits.</li>
+  </ul>;
+}
+
+/** Export and import every saved outfit as a file: to keep a copy, or to carry them to another browser (an iPhone's
+ *  home-screen app keeps its own storage, apart from Safari's). Export writes nothing; import shows what it will do
+ *  first and has one Undo. */
+function OutfitFile() {
+  const exportFeature = useFeature("export-outfits", "Save every outfit to a file");
+  const importFeature = useFeature("import-outfits", "Add the outfits from an exported file");
+  const lastImport = useSavedOutfits(state => state.lastImport);
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ text: string; warn?: boolean } | null>(null);
+  const [preview, setPreview] = useState<Extract<ImportPreview, { ok: true }> | null>(null);
+  /** A file ready to share, when the share sheet needs a fresh tap (a home-screen app). */
+  const [ready, setReady] = useState<{ file: File; message: string } | null>(null);
+
+  const report = (text: string, warn = false) => setStatus({ text, warn });
+  const failed = (what: string, error: unknown) =>
+    report(`Couldn’t ${what}: ${error instanceof Error ? error.message : String(error)}`, true);
+
+  const runExport = async () => {
+    setBusy(true); setStatus(null); setPreview(null); setReady(null);
+    try {
+      const result = await exportSavedOutfits();
+      if (!result) { report("Saved outfits aren’t ready yet. Try again in a moment.", true); return; }
+      const file = textFile(result.text, result.fileName);
+      const outcome = await saveFile(file);
+      if (outcome === "needs-tap") { setReady({ file, message: exportMessage(result) }); report("Your file is ready to save."); }
+      else if (outcome !== "cancelled") report(exportMessage(result));
+    } catch (error) {
+      failed("export", error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shareReady = async () => {
+    if (!ready) return;
+    try {
+      const outcome = await shareFile(ready.file);
+      if (outcome === "shared") { setReady(null); report(ready.message); }
+    } catch (error) { failed("save the file", error); }
+  };
+
+  const choose = async (file: File | undefined) => {
+    if (input.current) input.current.value = ""; // the same file can be chosen again
+    if (!file) return;
+    setStatus(null); setPreview(null); setReady(null);
+    if (file.size > MAX_FILE_BYTES) { report("This file is too large to be an outfits file. Nothing was imported.", true); return; }
+    setBusy(true);
+    try {
+      const result = previewImport(await file.text(), file.name);
+      if (result.ok) setPreview(result); else report(result.message, true);
+    } catch (error) {
+      failed("read the file", error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runImport = () => {
+    if (!preview) return;
+    const outcome = confirmImport(preview);
+    if (outcome.kind === "stale") {
+      setPreview(outcome.preview);
+      report("Your outfits changed while this was open, so here is the import again. Nothing was imported yet.");
+      return;
+    }
+    setPreview(null);
+    report(outcome.message, outcome.kind === "refused");
+  };
+
+  const blocker = preview && importBlocker(preview.plan);
+  return <div className="flex flex-col gap-2 border-t border-line p-2">
+    <div className="flex gap-2">
+      <button type="button" onClick={() => void runExport()} disabled={busy} {...exportFeature} className={fileButton}>Export outfits</button>
+      <button type="button" onClick={() => input.current?.click()} disabled={busy} {...importFeature} className={fileButton}>Import outfits</button>
+      <input ref={input} type="file" accept="application/json,.json" hidden tabIndex={-1} aria-hidden="true"
+        onChange={event => void choose(event.target.files?.[0])} />
+    </div>
+    {preview && <div role="region" aria-label="Import" className="flex flex-col gap-2 border border-ink-600 bg-ink-900 p-2.5">
+      <p className="text-xs leading-snug text-fg">
+        {preview.plan.changes ? <>Import <b className="break-all">{preview.fileName}</b>?</>
+          : preview.plan.names.bringBack.length > 0
+            ? <>Nothing changes from <b className="break-all">{preview.fileName}</b> unless you bring back {preview.plan.names.bringBack.length === 1 ? "the outfit" : "the outfits"} below.</>
+            : <>Nothing to import: everything in <b className="break-all">{preview.fileName}</b> is already here, or newer here.</>}
+      </p>
+      <ImportPlanView preview={preview} onBringBack={bringBack => setPreview(replanImport(preview, bringBack))} />
+      {blocker && <p className={`${notice} ${amber}`}>{blocker}</p>}
+      <div className="flex gap-2">
+        {preview.plan.changes && <button type="button" onClick={runImport} disabled={!!blocker}
+          className="hud h-8 flex-1 bg-fg px-3 text-ink-950 hover:bg-white disabled:opacity-40">Import</button>}
+        <button type="button" onClick={() => setPreview(null)}
+          className="hud h-8 flex-1 border border-ink-600 px-3 text-fg-dim hover:border-fg hover:text-fg">{preview.plan.changes ? "Cancel" : "Close"}</button>
+      </div>
+    </div>}
+    {ready && <button type="button" onClick={() => void shareReady()}
+      className="hud h-8 bg-fg px-3 text-ink-950 hover:bg-white">Save the file</button>}
+    {status && <p role="status" className={`text-[11px] leading-snug ${status.warn ? "text-kept" : "text-fg-dim"}`}>{status.text}</p>}
+    {lastImport && !preview && <div className="flex items-center gap-2 text-[11px] leading-snug text-fg-dim">
+      <p className="flex-1">{lastImport.message}</p>
+      <button type="button" onClick={() => { const message = undoImport(); if (message) report(message); }}
+        className="hud shrink-0 underline underline-offset-2 hover:text-fg">Undo import</button>
     </div>}
   </div>;
 }
