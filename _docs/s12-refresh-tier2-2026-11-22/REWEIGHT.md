@@ -161,7 +161,7 @@ main `2068b14`, bare torso, 602's cameras and poses. `G/reweight-review/mask-ab/
 only in the bandolier's `bodyMaskUrl`), `serve-ab.mjs` (602's copy server with port and index as arguments),
 `capture-ab.mjs` (602's bare-torso pick, cam and q read from its `picks-baretorso.json`; A then B per shot),
 `sheets-ab.py`, `slot.sh` (marker `s12-rw-cross`, the steward's yes, idle GPU lane only). The app ran from a `git
-archive` of `2068b14` plus `npm ci` in `C:\work	he-finals-outfit\mask-ab-2068b14` (removed after the run).
+archive` of `2068b14` plus `npm ci` in `C:\work\the-finals-outfit\mask-ab-2068b14` (removed after the run).
 
 - **Run 1** (02:30:56–02:32:13Z) was **invalid**: the servers lacked `VITE_ANIMATIONS_BASE`, so the app loaded no clips
   and all 8 shots were the still pose (filed in `mask-ab/run1-still/`). Run 2 sets it and fails unless the idle, kick
