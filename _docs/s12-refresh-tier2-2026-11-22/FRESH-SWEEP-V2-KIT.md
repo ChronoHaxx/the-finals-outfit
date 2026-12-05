@@ -49,6 +49,10 @@ to the same file, not that the string was the same. `expected.py` replaces it:
 | `skin-pairs.json` | `f15a73a2` | **`f15a73a2`** (unchanged) |
 | `supported-items.json` | `60d25f15` | **`8de1f46b`** |
 
+**602's independent check, 5 Dec:** the staged copy has 7 such refs in `assets.json` and 9 in `supported-items.json`.
+Stripping the prefix from the staged bytes in memory gives exactly `f67cc873` and `8de1f46b`. 602 gates any activation
+on those values, with the same plan and evidence folder (`STAGE.md`).
+
 `additive-merge` writes nothing else: no catalog and no `src/data` file. Activation also rewrites `assets.json` from
 602's compact form into its indented form, as every earlier wave did.
 
