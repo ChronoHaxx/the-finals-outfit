@@ -152,3 +152,18 @@ meshes) were deleted after checking each was a byte copy of an original still in
 path; only the folders this left empty were removed. Kept until the coordinator verifies the apply: the three mask
 outputs `public/models/s12t2-cov/rw-*`, the candidate indexes `s12t2-rw-cand`, `s12t2-rw-cand-v2`, and the kit. If the
 index moves past `a7a08a38` first, the patch is rebuilt. Going live needs the user's own typed yes, as part of v22.
+
+## 7. Cross render (follow-up, low priority; prepared 5 Dec)
+
+`G/reweight-review/cross/`: `setup.py` (ran) made the one new index, `public/models/s12t2-rwx-on/` (`54a528d0`:
+`a7a08a38` with the bandolier's `bodyMaskUrl` string replaced; that leaf only), and `variants.json`: nn (new mesh, new
+mask = `f8e882ec`), no (new mesh, old mask = `ba5d2a43`), on (old mesh, new mask), oo (old mesh, old mask = `a7a08a38`).
+Every mesh and mask is served from the root. `capture.mjs`: 602's bare-torso slots, cameras, poses, viewport and fov;
+the bandolier at idle front, idle lshoulder-front, idle lshoulder-back and emote lshoulder-front on all four, plus the
+body with no bandolier; each shot must request exactly its variant's mesh and mask. `sheets.py`: 2 x 2 crops per shot.
+This worktree's app draws masks the same way as main `2068b14` (the `BodyDecals.ts` diff is decal layering only), and
+nn is the control that must reproduce the specks. `slot.sh` (marker `s12-rw-cross`, ports 5261–5264) waits for an idle
+GPU lane; not armed until the steward says yes.
+
+Reading it: specks in nn and no but not on/oo → the new mesh (the strap's position or shading); in nn and on but not
+no → the new mask's texels.
