@@ -327,9 +327,10 @@ export type ImportAction =
   /** Both browsers changed it: the file's version becomes a new outfit beside the one here. */
   | { kind: "copy"; record: OutfitRecord };
 
-/** What an import changed, for its Undo: each record as it was before (undefined: not here) and the revision the
- *  import left, so Undo only reverts records nobody has changed since. */
-export interface ImportReceipt { entries: { id: string; before?: OutfitRecord; after: Revision }[] }
+/** What an import changed, for its Undo: each record as it was before (undefined: not here), the revision the import
+ *  left (so Undo only reverts records nobody has changed since), and the file's revision it applied (what the Undo
+ *  marks as undone: for a merge the revision left is this tab's, not the file's). */
+export interface ImportReceipt { entries: { id: string; before?: OutfitRecord; after: Revision; applied?: ImportedFrom }[] }
 
 /** What an Undo did: records put back, and records left alone because they changed after the import. */
 export interface UndoReport { undone: number; changedSince: number }
@@ -733,10 +734,11 @@ export class OutfitLibrary {
     const entries: ImportReceipt["entries"] = [];
     for (const action of actions) {
       const source = action.record;
+      const applied: ImportedFrom = { id: source.id, rev: source.rev, ...(source.writer ? { writer: source.writer } : {}) };
       if (action.kind === "copy") {
         const copy = this.addRecord({ ...contentOf(source), name: uniqueName(source.name, this.liveNames(), { paren: true }) },
-          { extra: extraFields(source), importedFrom: { id: source.id, rev: source.rev, ...(source.writer ? { writer: source.writer } : {}) } });
-        entries.push({ id: copy.id, after: revisionOf(copy)! });
+          { extra: extraFields(source), importedFrom: applied });
+        entries.push({ id: copy.id, after: revisionOf(copy)!, applied });
         continue;
       }
       const before = this.records.get(source.id);
@@ -751,8 +753,8 @@ export class OutfitLibrary {
         next = { ...source, ...bookkeeping } as OutfitRecord;
         exact = { ...action.raw, ...bookkeeping };
       }
-      this.put(next, true, exact, { id: source.id, rev: source.rev, ...(source.writer ? { writer: source.writer } : {}) });
-      entries.push({ id: next.id, ...(before ? { before } : {}), after: { rev: next.rev, writer: next.writer ?? "" } });
+      this.put(next, true, exact, applied);
+      entries.push({ id: next.id, ...(before ? { before } : {}), after: { rev: next.rev, writer: next.writer ?? "" }, applied });
     }
     return { entries };
   }
@@ -769,14 +771,16 @@ export class OutfitLibrary {
   }
 
   /** Undo an import: each record it changed goes back to how it was (a deletion for one it added), as a new revision
-   *  past the import's, marked with the revision it undid so importing that file again brings it back in. A record
-   *  changed again since is left alone and counted. Uncapped: it restores what was here. */
+   *  past the import's, marked with the FILE's revision it undid, so importing that file again brings it back in (for a
+   *  merge, a bring-back or a re-import after an Undo, the revision the import left is this tab's own). A record changed
+   *  again since is left alone and counted. Uncapped: it restores what was here. */
   undoImport(receipt: ImportReceipt): UndoReport {
     let undone = 0, changedSince = 0;
-    for (const { id, before, after } of receipt.entries) {
+    for (const { id, before, after, applied } of receipt.entries) {
       const now = this.records.get(id);
       if (!now || now.rev !== after.rev || (now.writer ?? "") !== after.writer) { changedSince++; continue; }
-      const mark = { rev: after.rev, writer: after.writer, ...(before ? {} : { added: true }) };
+      const undoneRevision = applied?.writer ? { rev: applied.rev, writer: applied.writer } : after;
+      const mark = { ...undoneRevision, ...(before ? {} : { added: true }) };
       if (!before) {
         // An added outfit is deleted (a tombstone, like any deletion); a deletion noted from the file stays noted.
         if (now.deletedAt === undefined) this.markUndone(now, { ...now, deletedAt: this.now() }, mark, false);

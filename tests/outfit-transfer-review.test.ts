@@ -361,3 +361,49 @@ test('protection: a record written back after storage was cleared under an open 
   await open.flush();
   assert.deepEqual((await stored(a.backend, look.id))?.dyes, { face: '#abcdef' });
 });
+
+// ----------------------------------------------------------------------------------------------------------------
+// Browser check (5 Dec): Undo of a brought-back outfit stranded it. The Undo's mark named the merge revision this tab
+// wrote, not the file's revision, so importing the same file again read the Undo as newer work.
+
+test('review 6: after undoing a brought-back outfit, the same file offers it again (no tick), also after undoing that', async () => {
+  const b = browser('b');
+  const tab = await b.open();
+  tab.create({ name: 'Outfit 1', slots: { face: '1' } });
+  const two = tab.create({ name: 'Outfit 2', slots: { face: '2' } })!;
+  await tab.flush();
+  tab.remove(two.id);
+  await tab.flush();
+  // The browser repro: the export edited so Outfit 2 is live, from another browser, with no lineage.
+  const edited = JSON.parse(await exportText(tab));
+  const record = edited.outfits.find((r: { id: string }) => r.id === two.id);
+  delete record.deletedAt; delete record.lineage;
+  Object.assign(record, { rev: 5, writer: 'other-browser-test' });
+  const file = JSON.stringify(edited);
+
+  const visit = await b.open();
+  assert.deepEqual(plan(visit, file).names.bringBack, ['Outfit 2'], 'offered, unticked');
+  const ticked = plan(visit, file, { bringBack: true });
+  assert.equal(ticked.counts.restored, 1);
+  const first = visit.applyImport(ticked.actions, ticked.liveBefore);
+  assert.notEqual(first, 'stale');
+  await visit.flush();
+  visit.undoImport(first as Exclude<typeof first, 'stale'>);
+  await visit.flush();
+  assert.notEqual(visit.get(two.id)?.deletedAt, undefined, 'undone: deleted again');
+
+  for (const round of ['after undoing the bring-back', 'after undoing the re-import']) {
+    const again = await b.open(); // after a reload too
+    const p = plan(again, file);
+    assert.equal(p.counts.keptLocal, 0, `${round}: never "newer here" when only an Undo is newer`);
+    assert.equal(p.counts.restored, 1, `${round}: offered again, without ticking bring back again`);
+    assert.equal((p.counts as { undone?: number }).undone, 1, `${round}: the summary says it was imported and undone`);
+    const receipt = again.applyImport(p.actions, p.liveBefore);
+    assert.notEqual(receipt, 'stale');
+    await again.flush();
+    assert.equal(again.get(two.id)?.deletedAt, undefined, `${round}: back`);
+    assert.deepEqual(again.get(two.id)?.slots, { face: '2' });
+    again.undoImport(receipt as Exclude<typeof receipt, 'stale'>);
+    await again.flush();
+  }
+});

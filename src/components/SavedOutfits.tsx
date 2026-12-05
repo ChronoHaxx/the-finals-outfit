@@ -203,6 +203,8 @@ function ImportPlanView({ preview, onBringBack }: { preview: Extract<ImportPrevi
         <span>Bring back {someNames(names.bringBack)}: deleted here, but changed in the file.</span>
       </label>
     </li>}
+    {counts.undone > 0 && <li>{counts.undone === 1 ? "1 of these was" : `${counts.undone} of these were`} imported from
+      this file before and then undone here: importing brings {counts.undone === 1 ? "it" : "them"} in again.</li>}
     {preview.file.otherParts > 0 && <li>Parts of this file need a newer version of the site and are left out.</li>}
     <li className="mt-1 text-fg">Afterwards: {liveAfter} of {cap} saved outfits.</li>
   </ul>;
@@ -288,7 +290,10 @@ function OutfitFile() {
     </div>
     {preview && <div role="region" aria-label="Import" className="flex flex-col gap-2 border border-ink-600 bg-ink-900 p-2.5">
       <p className="text-xs leading-snug text-fg">
-        {preview.plan.changes ? <>Import <b className="break-all">{preview.fileName}</b>?</> : <>Nothing to import: everything in <b className="break-all">{preview.fileName}</b> is already here, or newer here.</>}
+        {preview.plan.changes ? <>Import <b className="break-all">{preview.fileName}</b>?</>
+          : preview.plan.names.bringBack.length > 0
+            ? <>Nothing changes from <b className="break-all">{preview.fileName}</b> unless you bring back {preview.plan.names.bringBack.length === 1 ? "the outfit" : "the outfits"} below.</>
+            : <>Nothing to import: everything in <b className="break-all">{preview.fileName}</b> is already here, or newer here.</>}
       </p>
       <ImportPlanView preview={preview} onBringBack={bringBack => setPreview(replanImport(preview, bringBack))} />
       {blocker && <p className={`${notice} ${amber}`}>{blocker}</p>}

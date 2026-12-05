@@ -173,6 +173,9 @@ export interface ImportCounts {
   newer: number;
   /** Missing what a merge needs: skipped. */
   skipped: number;
+  /** Of the counts above, outfits this file brought in before and an Undo took out again: importing brings them in again
+   *  (a bring-back too, without ticking it a second time: the visitor chose it once). */
+  undone: number;
 }
 
 export interface ImportPlan {
@@ -222,7 +225,7 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
   const liveBefore = local.filter(record => record.deletedAt === undefined).length;
   const taken = local.filter(record => record.deletedAt === undefined).map(record => record.name);
   const counts: ImportCounts = { added: 0, updated: 0, restored: 0, deleted: 0, keptLocal: 0, keptDeleted: 0, copies: 0, same: 0, noted: 0,
-    newer: file.newer, skipped: file.skipped };
+    newer: file.newer, skipped: file.skipped, undone: 0 };
   const names: ImportPlan["names"] = { added: [], updated: [], restored: [], deleted: [], copies: [], keptLocal: [], bringBack: [] };
   const actions: ImportAction[] = [];
   let delta = 0;
@@ -249,6 +252,7 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
       // This file's revision (or a later one) was imported here and then undone, and nothing changed since the Undo:
       // importing it again brings it in again, as a new revision past the Undo (never a revision going backwards).
       if (sameOutfit(here, theirs)) { counts.same++; continue; }
+      counts.undone++;
       const hereLive = here.deletedAt === undefined;
       actions.push({ kind: "merge", record: theirs, raw: exact(theirs), seen: seenOf(here)! });
       if (hereLive && theirsLive) { counts.updated++; names.updated.push(theirs.name); }
