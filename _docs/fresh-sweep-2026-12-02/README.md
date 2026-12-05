@@ -87,14 +87,26 @@ Each row ends as one of: ready to merge (blue), needs the user (what to decide),
   fresh-read definitions were checked). The OSPUZE toddler bandolier uses SK_OSPUZE_ToddlerBandolier_M.
 - Evidence stays in `_docs/goal-100-2026-10-11/fresh-sweep-{a,b}/` (untracked); the `C:\work` hot sets were regenerable and are deleted.
 
-## v2: the READY rows rebuilt on f8e882ec (5 Dec, in progress)
+## v2: the READY rows rebuilt on f8e882ec (5 Dec): `results-v2.tsv`
 - **Scope:** the 97 READY rows (A 64, B 33) on the active index f8e882ec25b58f94 (602's reweight kit v2, verified final
   02:14Z), pinned before every stage. Same route; batch `_docs/goal-100-2026-10-11/fresh-sweep-v2/`, outputs
   `public/models/reconstructed-fresh-sweep-v2` and `-v2-preview` (local only). No apply, no merge.
 - **Progress** (a stop at the usage cap resumes from the last line here):
   - drift (02:17Z): 97 identical. Cohort (02:18Z): 97 rows, 0 skipped.
   - source (02:20Z): 100 materials, 46 meshes, 419 textures, nothing unresolved. Build (02:24Z): 100 materials pass, 0 refused.
-  - gpu + index: queued in the GPU lane (`gpu-run.sh`, claim `fresh-sweep-v2`).
+  - gpu (GPU lane, claim 02:25:13-02:29:27Z): 100 materials, 1,800 cases, max error 1.14e-05, 0 failed. Index (02:29Z):
+    97 of 97 implemented, 46 meshes, 100 materials; activation candidate in
+    `scripts/generated/shader-probe/fresh-sweep-v2/activation-candidate/` (not applied).
+  - Compare with v1 (`compare-v1.py`, `compare-v1.json`): 69 rows byte-identical. In the other 28, the materials, shaders
+    and textures are identical too. Their 12 meshes (13 glb copies) keep a byte-identical binary chunk; only three
+    colourDefault provenance hashes in the glb JSON differ (sourceRunSha256, sourceAssetsSha256, policySha256). The preview
+    globals every attached row reads (attachment body and frames, archetypes, flags) match v1. So no row renders
+    differently, none needed new captures, and every v1 READY verdict carries over.
+  - Pair census on the v2 preview (f8e882ec base): 271,527 pairs, 0 failing (`pair-context-preview.json`).
+- **Merge-kit candidates: all 97 rows** in `results-v2.tsv`. Any apply is a 602 kit after coordinator verification plus its
+  own go; rerun the census if the active index moves past f8e882ec first.
+- **Still out of the kit:** the sport medals (decision #3, held), the strawberry plushie (tint check below), the censer and the
+  name badge (user questions), every blocked row, the 25 walls, and the 3 body cosmetics.
 - **Strawberry plushie tint check (held row, not rebuilt):** MI_StrawberryPlushie_Cotton_Red sets ColorA `D8004D` (raspberry)
   and ColorA2 `EC0026` (red), blended by the red channel of T_StrawberryPlushie_BaseColor. The built shader carries exactly
   those values (`0.682292 + 0.151041 * t`, the red term from ColorA to ColorA2). No tint parameter is missing or dropped, so
