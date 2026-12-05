@@ -93,6 +93,8 @@ Each row ends as one of: ready to merge (blue), needs the user (what to decide),
   `public/models/reconstructed-fresh-sweep-v2` and `-v2-preview` (local only). No apply, no merge.
 - **Progress** (a stop at the usage cap resumes from the last line here):
   - drift (02:17Z): 97 identical. Cohort (02:18Z): 97 rows, 0 skipped.
+  - source (02:20Z): 100 materials, 46 meshes, 419 textures, nothing unresolved. Build (02:24Z): 100 materials pass, 0 refused.
+  - gpu + index: queued in the GPU lane (`gpu-run.sh`, claim `fresh-sweep-v2`).
 - **Strawberry plushie tint check (held row, not rebuilt):** MI_StrawberryPlushie_Cotton_Red sets ColorA `D8004D` (raspberry)
   and ColorA2 `EC0026` (red), blended by the red channel of T_StrawberryPlushie_BaseColor. The built shader carries exactly
   those values (`0.682292 + 0.151041 * t`, the red term from ColorA to ColorA2). No tint parameter is missing or dropped, so
