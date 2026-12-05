@@ -1,0 +1,76 @@
+# Fresh-sweep v2 merge kit (5 Dec 2026, S12 tier-2 session)
+
+**Routed by:** the coordinator, because L/H was near its usage cap. **Source:** L/H's fresh-sweep v2 activation
+candidate, `scripts/generated/shader-probe/fresh-sweep-v2/activation-candidate/` (97 implemented, 651 runtime files,
+preview `public/models/reconstructed-fresh-sweep-v2-preview`; draft PR #157 at `e464224`, `results-v2.tsv`).
+**Kit folder** (gitignored): `scripts/generated/fresh-sweep-v2-kit/`. `kit.json` (`64599cea`) has every sha below.
+**Apply:** needs the coordinator's verification and the user's board go. The steward's sweep OK excluded any merge into
+the active index. Then 602 activates.
+
+## Gate
+Active `assets.json` `f8e882ec`, `skin-pairs.json` `f15a73a2`, `supported-items.json` `54e8789c`, `face-cosmetics.json`
+`df8dbfc6`: checked before every step and byte-unchanged after 602's stage. If any moves before the apply, the kit is
+rebuilt.
+
+## Route (coordinator's option B: the real code, stage only)
+`merge.py` always activates straight after staging. So the stage step is its own `additive-merge.py` call without
+`--activate`:
+- **Plan:** `makeplan.py` → `fresh-sweep-v2-20261205-plan.json` `46a6742a`, built exactly as `merge.py` builds one.
+  602 copied it to `_docs/goal-100-2026-10-11/`.
+- **602 ran the stage, 02:52Z:** exit 0, not activated. Its record is
+  `_docs/goal-100-2026-10-11/fresh-sweep-v2-20261205-stage-602/STAGE.md`. It added 97 ids, 46 meshes and 100
+  materials; readiness went from 2,944 to 3,041. Staging is in `public/models/reconstructed-merge-staging-fresh-sweep-v2-20261205`.
+- Option A (my own wrapper staging in this worktree, `dryrun.py`) was declined and never ran.
+
+## The staged files are not the activation bytes
+Stage serialises `merged_documents(plan, STAGING)`; `--activate` serialises `merged_documents(plan, ACTIVE)`.
+`rebase_strings` makes each file reference relative to its target folder.
+
+A material whose JSON sits inside `reconstructed-assemblies-v1` therefore differs by target:
+- from the active folder it is `x.json`;
+- from the sibling staging folder it is `../reconstructed-assemblies-v1/x.json`.
+
+The activation guard compares only the resolved shape, and that is equal.
+
+The difference (`staged-vs-expected.json`) is that prefix and nothing else:
+- 7 existing material URLs in `assets.json`;
+- 9 URLs in 4 existing ready rows: the long coat in leather black, leather camo and satin, and the medieval tactical
+  knight top in cotton.
+
+So `verify-stage.py`'s "staged = activation" verdict (`stage.json`) was wrong. It checked that each reference resolved
+to the same file, not that the string was the same. `expected.py` replaces it:
+- it calls `merged_documents(plan, ACTIVE)` read-only from the root, through the root's `additive-merge.py`, unchanged;
+- it writes the result the way `--activate` does, only into the kit;
+- the activation guard passes; the root's active files and its `public/models` listing are unchanged.
+
+| File the merge writes | Staged (602) | Expected post-merge (activation) |
+|---|---|---|
+| `assets.json` | `158d077a` | **`f67cc873`** |
+| `skin-pairs.json` | `f15a73a2` | **`f15a73a2`** (unchanged) |
+| `supported-items.json` | `60d25f15` | **`8de1f46b`** |
+
+`additive-merge` writes nothing else: no catalog and no `src/data` file. Activation also rewrites `assets.json` from
+602's compact form into its indented form, as every earlier wave did.
+
+## Checks
+- **Leaf diff, activation bytes against `f8e882ec`** (`leafdiff.json`): **additions only.**
+  - `assets.json`: 46 meshes and 100 materials added.
+  - `supported-items.json`: `items` and `ready` each gain 97, appended with the old order kept.
+  - 0 changed or removed leaves; `skin-pairs.json` unchanged.
+  - Against the staged copy (`leafdiff-vs-staged.json`) the only changes are the prefix strings above.
+- **Ids** (`checks.json`): the 97 equal `results-v2.tsv`'s ready rows and the preview's additions.
+- **Held and user-question rows out:** the censer, the name badge, the gold and silver sport medals, the strawberry
+  plushie and the 3 body-material cosmetics. The bronze medal is a separate row, accepted against its icon.
+- **No blocked row** is in the kit.
+- **Runtime files:** all 651 in `reconstructed-fresh-sweep-v2/` are present, one link each, sha as the candidate.
+- **Reweight:** no added or changed path names the 7 reweighted meshes, SeaBandolier, `meshes-reweight`, `coverage-rw`
+  or the fitmaskf1 mask.
+- **No collisions:** none of the 46 meshes and 100 materials is already active.
+- **Pair census on the staged result** (`census-staged.json`): 271,527 pairs, **0 failing**. The staged copy has the same
+  mesh keys, advertised list and ready ids as the activation bytes.
+
+## Staging folders and the release upload
+They are never uploaded. `scripts/stage-assets.mjs --reconstruction-only` stages only what
+`collectReconstructionAssetRefs` reaches by walking references from the catalog and the active index
+(`RECONSTRUCTION_ROOTS`), and nothing references a staging folder. 168 `reconstructed-merge-staging-*` folders already
+sit in the root's `public/models`, and none has appeared in a release plan.
