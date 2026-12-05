@@ -126,7 +126,17 @@ L/H's GPU lane (~23:55Z). 602's record: `_docs/s12-refresh-tier2-2026-11-22/rw-a
 poses and cameras. A bare-torso pass (15 shots) and a before pass on the `a7a08a38` entry plus a no-bandolier body
 (30 shots) show no hole, gap or poke-through introduced at the strap edge.
 
-**Open (the coordinator decides):** a faint row of dark specks on the skin just outside the strap's lower edge at the
+**Coordinator, 5 Dec: the apply is VERIFIED** (active `f8e882ec`; its verification is in `APPLY.md`). The speck note
+below is a low-priority follow-up with no kit change: a cross render at idle lshoulder-front (new mesh `5906630f` with
+the old mask `91a2485b`, and old mesh `a6ecd955` with the new mask `990b3c92`) to tell the mask edge from the strap's
+contact shading, only when a GPU slot is idle.
+
+Cleanup, 5 Dec: the three mask outputs (`public/models/s12t2-cov/rw-{orig,live,cand}-seabandolier`, 9 files) moved to
+`masks/records/` (byte-checked, then deleted by literal path; the other 488 coverage runs untouched).
+`compare.json` still names their old paths. `s12t2-rw-cand` (`ba5d2a43`) and `s12t2-rc-cand-v2` (`a7a08a38`) stay
+for the cross render.
+
+**Follow-up note (from 602's apply):** a faint row of dark specks on the skin just outside the strap's lower edge at the
 left shoulder, on a bare torso at close range only. In idle they appear after the reweight, where the strap rides
 slightly higher; in the emote they were already there before it (`compare/zoom3-idle-lsf.png`, `z-idle-front.png`,
 `z-emote-lsf.png`). Likely mask pinholes: the body discards wherever the linearly sampled mask exceeds 0.5
