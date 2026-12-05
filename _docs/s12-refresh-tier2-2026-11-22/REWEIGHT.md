@@ -121,6 +121,22 @@ own log) with the active index still `a7a08a38`. Its brief to 602 carries the pa
 (`apply()` needs the mask in place), the `f8e882ec` expectation and the SeaBandolier views. The app check queues behind
 L/H's GPU lane (~23:55Z). 602's record: `_docs/s12-refresh-tier2-2026-11-22/rw-apply-2026-12-04/`.
 
+**Applied locally by 602, 5 Dec 01:42:31Z: `a7a08a38` → `f8e882ec`** (`rw-apply-2026-12-04/APPLY.md`). Gates passed;
+`index-diff.json` byte-equal to `82ad5bfc`; leaf diff 15/0/0; app check 36/36 at full size on this kit's outfits,
+poses and cameras. A bare-torso pass (15 shots) and a before pass on the `a7a08a38` entry plus a no-bandolier body
+(30 shots) show no hole, gap or poke-through introduced at the strap edge.
+
+**Open (the coordinator decides):** a faint row of dark specks on the skin just outside the strap's lower edge at the
+left shoulder, on a bare torso at close range only. In idle they appear after the reweight, where the strap rides
+slightly higher; in the emote they were already there before it (`compare/zoom3-idle-lsf.png`, `z-idle-front.png`,
+`z-emote-lsf.png`). Likely mask pinholes: the body discards wherever the linearly sampled mask exceeds 0.5
+(`src/rig/BodyDecals.ts`), so a hidden texel the strap does not cover in that frame shows the darker inside of the
+body, and their sparse spacing looks like isolated texels. Not yet shown: whether the idle ones are some of the 91 new
+texels or old texels uncovered by the strap's new position. Proposed A/B (sent to the coordinator 5 Dec): the active
+meshes with the old mask (`s12t2-rw-cand`, `ba5d2a43`) against the new, bare torso, idle and emote close-ups. If the new
+texels cause them: prune isolated and 1-texel edge texels (or fall back to v1's mask); if not, it is the general
+mask-edge-across-poses question for the generator, not this kit.
+
 Cleanup, 4 Dec: the proof's 11 copies (`masks/copied-paths.txt`: the three `s12t2-rwm-*` indexes and the two mirrored
 meshes) were deleted after checking each was a byte copy of an original still in the root, with no junction on its
 path; only the folders this left empty were removed. Kept until the coordinator verifies the apply: the three mask
