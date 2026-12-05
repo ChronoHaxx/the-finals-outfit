@@ -86,3 +86,23 @@ Each row ends as one of: ready to merge (blue), needs the user (what to decide),
 - **SK_Pirate_SeaBandolier_M:** no sweep row uses it or its body mask (both cohorts, the skipped rows' stored definitions and all 153
   fresh-read definitions were checked). The OSPUZE toddler bandolier uses SK_OSPUZE_ToddlerBandolier_M.
 - Evidence stays in `_docs/goal-100-2026-10-11/fresh-sweep-{a,b}/` (untracked); the `C:\work` hot sets were regenerable and are deleted.
+
+## v2: the READY rows rebuilt on f8e882ec (5 Dec, in progress)
+- **Scope:** the 97 READY rows (A 64, B 33) on the active index f8e882ec25b58f94 (602's reweight kit v2, verified final
+  02:14Z), pinned before every stage. Same route; batch `_docs/goal-100-2026-10-11/fresh-sweep-v2/`, outputs
+  `public/models/reconstructed-fresh-sweep-v2` and `-v2-preview` (local only). No apply, no merge.
+- **Progress** (a stop at the usage cap resumes from the last line here):
+  - drift (02:17Z): 97 identical. Cohort (02:18Z): 97 rows, 0 skipped.
+- **Strawberry plushie tint check (held row, not rebuilt):** MI_StrawberryPlushie_Cotton_Red sets ColorA `D8004D` (raspberry)
+  and ColorA2 `EC0026` (red), blended by the red channel of T_StrawberryPlushie_BaseColor. The built shader carries exactly
+  those values (`0.682292 + 0.151041 * t`, the red term from ColorA to ColorA2). No tint parameter is missing or dropped, so
+  the crimson render follows the game material. The icon's hot pink is not in the material values (icon lighting or an
+  older material). Still held: accept as faithful, or keep holding? (needs the user)
+- **The 3 material-only body cosmetics: left out, so they join open decision #8.** None fits the existing paths cleanly:
+  - wraith body paint 02: the M_Skin body-paint route fits in principle (wraith 01 is live through it), but its BodyPaintColor
+    and BodyPaintData textures (T_BodyCosmetics_Makeup_Wraith_02_BodyHands_C/_M) were never read. The 2 Dec fresh read holds
+    only its definition and two MIs.
+  - casual make-up 01: its head MI was never read (only the definition), so the M_Face make-up route has no input.
+  - emissive blue eyes 03: ReplaceMaterial with its own MI (parent MI_HeadMaster_Eyes) and the IrisColor texture
+    T_EyeIrisBaseColor_LensMask_03_C, which was never read. The live emissive blue 01 and 02 use a static eye decal.
+  - Each needs a new read of those packages first; that is beyond this run.
