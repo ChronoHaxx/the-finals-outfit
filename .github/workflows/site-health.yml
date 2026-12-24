@@ -22,6 +22,20 @@ on:
       - 'scripts/lib/release-hosts.mjs'
       - 'scripts/release-hosts*'
       - 'tests/release-hosts.test.mjs'
+      # The release tools: planning on earlier hosts, checking them, and the current release's gate.
+      - 'scripts/lib/asset-shards.mjs'
+      - 'scripts/lib/verify-shards.mjs'
+      - 'scripts/lib/frozen-files.mjs'
+      - 'scripts/lib/unchanged-files.mjs'
+      - 'scripts/lib/reconstruction-assets.mjs'
+      - 'scripts/stage-asset*.mjs'
+      - 'scripts/validate-asset-shards.mjs'
+      - 'scripts/check-frozen-files.mjs'
+      - 'tests/asset-shards.test.mjs'
+      - 'tests/frozen-*.test.mjs'
+      - 'tests/release-*.test.mjs'
+      - 'tests/helpers/shard-release.mjs'
+      - '_docs/release-*/gate.py'
       - 'src/data/reconstruction-routes.json'
       - 'src/lib/asset-routing.mjs'
       - 'src/lib/analytics.ts'
@@ -70,3 +84,6 @@ jobs:
       - run: npm ci
       - name: Test the monitor and the analytics gate
         run: node --import tsx --test scripts/lib/site-health.test.mjs tests/release-hosts.test.mjs tests/analytics.test.ts
+      # Here and not in the deploy job, so a slow runner can't hold up a deploy.
+      - name: Test the release tools
+        run: node --import tsx --test tests/asset-shards.test.mjs tests/frozen-hosts.test.mjs tests/frozen-files.test.mjs tests/release-rollback.test.mjs tests/release-gate.test.mjs
