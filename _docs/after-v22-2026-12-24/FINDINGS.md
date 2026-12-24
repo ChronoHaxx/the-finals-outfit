@@ -3,8 +3,9 @@
 Three independent reviews of what v22 changes (377666c against the live 2068b14), stopped early at the user's wish. The proof
 scripts are in `scripts/`, one folder per review. "Proven" means a script showed it; the rest was only read in the code.
 
-**With the coordinator, not on this list:** an undone import that travels back, a re-import after a rollback, a backup that can't
-bring back a deleted outfit, and the home-screen app's `id`. Those decide whether v22 is ready.
+**Fixed for v22 in 241a0df, not on this list:** an undone import that travels back, a re-import after a rollback, a backup that
+can't bring back a deleted outfit, an old backup replacing newer work after a visit without the browser's database, and the
+home-screen app's `id`.
 
 ## Saving outfits
 
@@ -12,9 +13,8 @@ bring back a deleted outfit, and the home-screen app's `id`. Those decide whethe
 |---|---|---|
 | Renaming, then tapping outside the panel, loses the new name | `SavedOutfits.tsx:118` | Already live. Shown on a stand-in page; try once in a real browser |
 | At 100 outfits, edits to the unsaved draft are lost on reload | `useSavedOutfits.ts:268` | Already live. Proven |
-| If the browser's database hangs for one visit, importing a backup and editing it can replace newer work on the next visit | `outfit-storage.ts:367` | Old code, reachable through import since v22. Proven with a stand-in database |
 | 100 outfits can't be imported into a fresh browser: the automatic "Outfit 1" makes 101, and deleting it makes another | `outfit-transfer.ts:301` | New in v22. Proven |
-| Two deletes in a row leave one Undo; a second import drops the first one's Undo | `useSavedOutfits.ts` | Partly live. Proven |
+| Two deletes in a row leave one Undo; a second import drops the first one's Undo (the preview now says so) | `useSavedOutfits.ts` | Partly live. Proven |
 | An edit made while another tab's write is landing leaves the page until the next visit | `outfit-library.ts:857` | Already live, needs milliseconds. Proven |
 | A squad's name field may undo another tab's rename; "Add the builder's outfit" may drop pieces missing from the catalogue | `Squad.tsx`, `useSquads.ts` | Read only |
 
