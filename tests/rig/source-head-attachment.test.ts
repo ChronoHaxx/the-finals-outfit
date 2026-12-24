@@ -288,10 +288,10 @@ test("a chest item comes out over a thick top, and goes back exactly when the to
   assert.deepEqual(mesh.skeleton.boneInverses[0].toArray(), bind, "a hidden top pushes nothing");
   rig.setAssemblyVisibility("upperBody", true);
   const moved = drawn().sub(before);
-  assert.ok(Math.abs(moved.dot(outward) * 1000 - 12.5) < 0.1, `${moved.dot(outward) * 1000} mm outwards`);
+  assert.ok(Math.abs(moved.dot(outward) * 1000 - 14) < 0.1, `${moved.dot(outward) * 1000} mm outwards`);
   assert.ok(moved.addScaledVector(outward, -moved.dot(outward)).length() < 1e-6, "straight outwards");
   rig.setAssemblyVisibility("upperBody", true); // measured again from its own bind, not from where it sits now
-  assert.ok(Math.abs(drawn().sub(before).dot(outward) * 1000 - 12.5) < 0.1);
+  assert.ok(Math.abs(drawn().sub(before).dot(outward) * 1000 - 14) < 0.1);
   rig.unequip("upperBody" as never);
   assert.deepEqual(mesh.skeleton.boneInverses[0].toArray(), bind, "and with the top gone it is back");
 });

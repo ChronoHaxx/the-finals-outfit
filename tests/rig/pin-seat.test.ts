@@ -20,17 +20,22 @@ test("a pin that already shows whole does not move, thick or thin", () => {
 
 test("a sunk flat pin comes up just clear of the cloth, on level and on 10-degree sloped cloth", () => {
   const level = seatPin(field(() => 3, () => 10));
-  near(level.lift, 7.5); assert.equal(level.hiddenBefore, 1); assert.equal(level.hiddenAfter, 0);
+  near(level.lift, 9); assert.equal(level.hiddenBefore, 1); assert.equal(level.hiddenAfter, 0);
   const slope = seatPin(field(() => 3, x => 3 + x * Math.tan(10 * Math.PI / 180)));
   assert.ok(slope.hiddenBefore > 0.4 && slope.hiddenAfter < 0.03, `${slope.hiddenBefore} -> ${slope.hiddenAfter}`);
-  near(slope.lift, 3.6);
+  near(slope.lift, 5.1);
+});
+
+test("a pin that only just shows gets the same 2 mm, as the cloth moves a little under it", () => {
+  const close = seatPin(field(() => 3, () => 2.5));
+  assert.equal(close.hiddenBefore, 0); near(close.lift, 1.5, 0.05);
 });
 
 test("a strap lying over part of the pin does not push it out, whichever way it runs", () => {
   for (const over of [(x: number) => Math.abs(x) < 7, (_: number, y: number) => y > 6, (x: number, y: number) => Math.abs(x - y) < 9])
-    assert.equal(seatPin(field(() => 3, (x, y) => over(x, y) ? 14 : 1)).lift, 0);
+    assert.equal(seatPin(field(() => 3, (x, y) => over(x, y) ? 14 : 0)).lift, 0);
   // And when the cloth beside the strap also covers the pin, only the cloth counts.
-  near(seatPin(field(() => 3, x => Math.abs(x) < 7 ? 18 : 6)).lift, 3.5);
+  near(seatPin(field(() => 3, x => Math.abs(x) < 7 ? 18 : 6)).lift, 5);
 });
 
 test("no pin moves past the cap or inwards, and bare skin or broken data moves nothing", () => {
@@ -44,7 +49,7 @@ test("no pin moves past the cap or inwards, and bare skin or broken data moves n
 
 test("the cloth's own folds count as cloth", () => {
   const folds = seatPin(field(() => 3, x => 4 + 2 * Math.sin(x / 3)));
-  assert.ok(folds.hiddenAfter < 0.03, String(folds.hiddenAfter)); near(folds.lift, 3.5);
+  assert.ok(folds.hiddenAfter < 0.03, String(folds.hiddenAfter)); near(folds.lift, 5);
 });
 
 test("a wide pin over a curved lapel with something behind one corner still finds the lapel", () => {
@@ -57,7 +62,7 @@ test("heights are read along the outward axis, and cloth far behind the pin is n
   const sheet = (size: number, height: number) => ({ index: null, points: Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]
     .flatMap(([x, y]) => new THREE.Vector3(x * size, y * size, height).applyQuaternion(turn).toArray())) });
   const over = seatPin(seatField([sheet(0.02, 0)], [sheet(0.1, 0.009)], axis));
-  near(over.lift, 9.5, 0.1); assert.equal(over.hiddenBefore, 1);
+  near(over.lift, 11, 0.1); assert.equal(over.hiddenBefore, 1);
   assert.equal(seatPin(seatField([sheet(0.02, 0)], [sheet(0.1, -0.15)], axis)).reason, "no-surface");
   assert.equal(seatPin(seatField([sheet(0.02, 0)], [], axis)).lift, 0);
 });

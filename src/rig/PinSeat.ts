@@ -36,8 +36,9 @@ export interface Seat {
 export const SURFACE_BAND = 0.005;
 /** The furthest a pin may move. The cropped puffer, the thickest top measured, needs about 31 mm. */
 export const MAX_LIFT = 0.04;
-/** Clearance left between cloth and face, and the share of the face allowed to stay under (single stray cells). */
-const CLEARANCE = 0.0005, STRAY = 0.02;
+/** The face must stand this far above the cloth at rest: with the arms hanging the cloth moves 1 to 2 mm against the pin, so
+ *  less left small bites in a pin that was clear at rest. And the share of it that may stay under (single stray cells). */
+const CLEARANCE = 0.002, STRAY = 0.02;
 const MIN_SURFACE_SHARE = 0.4;
 
 type Cell = { x: number; y: number; face: number; cloth: number };
@@ -90,7 +91,7 @@ export function seatPin(field: SeatField): Seat {
   if (surfaceShare < MIN_SURFACE_SHARE) return stay("no-surface", surfaceShare);
   const needed = surface.map(c => c.cloth - c.face).sort((p, q) => p - q);
   const depth = needed[Math.min(needed.length - 1, Math.floor(needed.length * (1 - STRAY)))];
-  if (depth <= 0) return stay("clear", surfaceShare);
+  if (depth + CLEARANCE <= 0) return stay("clear", surfaceShare);
   const lift = Math.min(MAX_LIFT, depth + CLEARANCE);
   return { lift, reason: depth + CLEARANCE > MAX_LIFT ? "capped" : "lifted", hiddenBefore, hiddenAfter: hidden(lift), surfaceShare };
 }
