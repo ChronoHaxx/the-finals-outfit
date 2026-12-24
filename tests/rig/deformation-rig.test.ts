@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { clavicleAttachmentJoint, DeformationRig } from "../../src/rig/DeformationRig";
+import { clone as cloneHierarchy } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { restPose } from "../../src/rig/OutfitExport";
 import { BODY_GLB, hasBody, loadBodySkeleton } from "./body-skeleton-fixture";
 
 // The ported deformation rig (showcase animation, 5 Nov 2026) on the real body skeleton, read from the GLB (node rest
@@ -134,4 +136,22 @@ test("there is one joint for the chest items, and an item bound before playback 
   const rig = DeformationRig.find(root)!;
   assert.equal(clavicleAttachmentJoint(bone("spine_03")), joint);
   assert.ok(rig.driven.includes(joint));
+});
+
+test("the rest-pose export puts the chest items back too, whatever pose the outfit was in", { skip }, async () => {
+  const { root, bone } = await loadBodySkeleton();
+  const rig = DeformationRig.find(root)!, joint = clavicleAttachmentJoint(bone("spine_03"));
+  // As in the app, the body's skin binds to the bones' own rest.
+  const mesh = root.getObjectsByProperty("isSkinnedMesh", true)[0] as THREE.SkinnedMesh;
+  mesh.skeleton.bones.forEach((b, i) => mesh.skeleton.boneInverses[i].copy(b.matrixWorld).invert());
+  const at = (o: THREE.Object3D) => o.getObjectByName(joint.name)!.localToWorld(new THREE.Vector3(0.24, -0.05, -0.09));
+  const rest = at(root);
+  bone("clavicle_l").quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.44));
+  rig.apply();
+  root.updateMatrixWorld(true);
+  assert.ok(at(root).distanceTo(rest) > 0.03, "the pose moves it");
+  const copy = cloneHierarchy(root);
+  restPose(copy);
+  copy.updateMatrixWorld(true);
+  assert.ok(at(copy).distanceTo(rest) < 1e-5, `${at(copy).distanceTo(rest) * 1000} mm off its rest place`);
 });

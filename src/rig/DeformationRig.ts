@@ -69,6 +69,15 @@ export function clavicleAttachmentJoint(spine: THREE.Bone): THREE.Bone {
   return joint;
 }
 
+/** Puts that joint back to rest anywhere under `root` (a copy of the outfit, which no rig drives). */
+export function restClavicleAttachment(root: THREE.Object3D): void {
+  for (const joint of root.getObjectsByProperty("name", CLAVICLE_JOINT)) {
+    joint.position.set(0, 0, 0);
+    joint.quaternion.identity();
+    joint.scale.copy(ONE);
+  }
+}
+
 interface Pose { position: THREE.Vector3; quaternion: THREE.Quaternion; scale: THREE.Vector3 }
 
 export class DeformationRig {
