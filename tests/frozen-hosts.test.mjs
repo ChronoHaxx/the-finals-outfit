@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { planAssetShards, validateShardPlan, shardHosts, routesForShards, stagedControlBytes, routedShard, digest,
   WHOLE_FOLDERS } from '../scripts/lib/asset-shards.mjs';
+import { verifyShardRelease } from '../scripts/lib/verify-shards.mjs';
 import { modelUrlFor, parseReconstructionRoutes } from '../src/lib/asset-routing.mjs';
 import { shardLab, asPrevious, FIRST, glb, FOLDER, ASSETS, PAIRS, WRAPS, CATALOG, ONE, BODY, COMMON, RETIRED, OUTFIT } from './helpers/shard-release.mjs';
 
@@ -196,4 +197,84 @@ test('the planner routes exactly as the app does', t => {
   // models/reconstructed/ is a folder of its own and can be routed; a bare prefix still can't.
   assert.deepEqual(parseReconstructionRoutes({ 'models/reconstructed/': 'https://a.example' }), { 'models/reconstructed/': 'https://a.example/' });
   assert.throws(() => parseReconstructionRoutes({ 'models/reconstructed-': 'https://a.example' }), /Invalid reconstruction route prefix/);
+});
+
+// Two staged releases on made-up hosts, checked over `serve`.
+function hosted(t) {
+  const { l, v1, v2 } = pair(t), one = l.stage(v1, ['--gzip-meshes']);
+  // Staging pinned v1's real manifests, so v2 is planned again on top of them.
+  const two = l.stage(l.plan('v2', v2.files, [asPrevious(one)]), ['--gzip-meshes']);
+  const verify = (release = two, previous = [one.plan], fetcher = l.serve) => verifyShardRelease(release.plan, release.config, fetcher, { previous });
+  return { l, one, two, verify, oldLeaf: l.served.get('v1-1.example') };
+}
+
+test('a release with frozen hosts verifies: new hosts by this plan, frozen ones by their own', async t => {
+  const { l, one, verify } = hosted(t);
+  l.requests.length = 0;
+  const report = await verify();
+  assert.deepEqual(report.shards.map(s => [s.shard, !!s.frozen]), [['reconstruction-000', false], ['reconstruction-001', false],
+    ['v1-reconstruction-000', true], ['v1-reconstruction-001', true]]);
+  assert.ok(report.shards.every(s => s.sampled.length > 0));
+  assert.ok(report.shards[2].planSha256 === one.config.planSha256 && report.planSha256 !== one.config.planSha256);
+  // Nothing of the old release's own indexes is even asked for.
+  assert.ok(!l.requests.some(r => /v1-\d\.example\/models\/reconstructed-assemblies-v1/.test(r)));
+});
+
+test('the previous release still verifies on its own afterwards, for a rollback', async t => {
+  const { one, verify } = hosted(t);
+  assert.equal((await verify(one, [])).shards.length, 2);
+});
+
+test('a frozen host must be the deployment that was pinned', async t => {
+  const { l, two, verify } = hosted(t), manifest = path.join(l.served.get('v1-0.example'), 'manifest.json'), text = fs.readFileSync(manifest, 'utf8');
+  await assert.rejects(verify(two, []), /needs the plan it was staged from/);
+  // A plan edited after planning, with one route that reaches the retired file, is refused before any request.
+  const careless = structuredClone(two); careless.plan.prefixShards[RETIRED] = 3; careless.config.planSha256 = digest(JSON.stringify(careless.plan));
+  l.requests.length = 0;
+  await assert.rejects(verify(careless), new RegExp(`old file on a frozen host: ${RETIRED}`));
+  assert.equal(l.requests.length, 0);
+  // Another deployment answering at that address: its manifest is valid in itself but not the pinned one.
+  l.served.set('v1-1.example', l.served.get('v1-0.example'));
+  await assert.rejects(verify(), /Hosted manifest differs from staged bytes: v1-reconstruction-001/);
+  l.served.delete('v1-1.example');
+  await assert.rejects(verify(), /Manifest HTTP 404: https:\/\/v1-1\.example/);
+  fs.writeFileSync(manifest, text.replace('"count":', '"count": '));
+  await assert.rejects(verify(), /Hosted manifest differs from staged bytes: v1-reconstruction-000/);
+});
+
+// Today's rule is "a manifest carries this plan's hash". A frozen host's carries the old plan's, and the new plan pins which
+// one. Each case forges the old manifest before the new release pins it, so the pin itself matches and only the checks
+// behind it can object.
+test('a frozen manifest must name the old plan and hold every file this release takes, unchanged', async t => {
+  const { l, one, two, oldLeaf } = hosted(t), file = path.join(oldLeaf, 'manifest.json'), real = JSON.parse(fs.readFileSync(file));
+  const kept = 'models/reconstructed-a/texture.bin';
+  let n = 0;
+  const verifyOn = change => {
+    const manifest = structuredClone(real), config = structuredClone(one.config); change(manifest);
+    fs.writeFileSync(file, JSON.stringify(manifest));
+    config.shards['reconstruction-001'].manifestSha256 = digest(fs.readFileSync(file));
+    const release = l.stage(l.plan(`forged${++n}`, two.files, [{ plan: one.plan, config }]));
+    return verifyShardRelease(release.plan, release.config, l.serve, { previous: [one.plan] });
+  };
+  assert.equal((await verifyOn(() => {})).shards.length, 4);
+  for (const [change, message] of [
+    [m => { m.planSha256 = two.config.planSha256; }, /membership differs from plan: v1-reconstruction-001/],
+    [m => { m.version = 'v2'; }, /membership differs from plan: v1-reconstruction-001/],
+    [m => { m.shard = 'reconstruction-000'; }, /membership differs from plan: v1-reconstruction-001/],
+    [m => { m.paths = m.paths.filter(p => p !== kept); m.count--; delete m.files[kept]; }, /membership differs from plan: v1-reconstruction-001/],
+    [m => { delete m.files[kept]; }, /Invalid file manifest: v1-reconstruction-001/],
+    [m => { m.files[kept].sha256 = digest('other'); }, /Hosted file differs from planned source: models\/reconstructed-a\/texture\.bin/],
+    [m => { m.files[kept].bytes++; }, /Hosted file differs from planned source: models\/reconstructed-a\/texture\.bin/],
+  ]) await assert.rejects(verifyOn(change), message, String(change));
+});
+
+test('a file missing or altered on a frozen host fails the download check', async t => {
+  const { one, verify, oldLeaf } = hosted(t), sampled = (await verify()).shards[3].sampled.find(p => p.endsWith('.bin')), file = path.join(oldLeaf, sampled);
+  const bytes = fs.readFileSync(file);
+  fs.writeFileSync(file, 'altered');
+  await assert.rejects(verify(), new RegExp(`Hosted asset bytes differ: ${sampled}`));
+  fs.rmSync(file);
+  await assert.rejects(verify(), new RegExp(`Asset HTTP 404: ${sampled}`));
+  fs.writeFileSync(file, bytes);
+  assert.equal((await verify(one, [])).shards.length, 2);
 });
