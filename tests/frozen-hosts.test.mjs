@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { planAssetShards, validateShardPlan, shardHosts, routesForShards, stagedControlBytes, routedShard, digest,
   WHOLE_FOLDERS } from '../scripts/lib/asset-shards.mjs';
 import { verifyShardRelease } from '../scripts/lib/verify-shards.mjs';
@@ -218,6 +219,30 @@ test('a release with frozen hosts verifies: new hosts by this plan, frozen ones 
   assert.ok(report.shards[2].planSha256 === one.config.planSha256 && report.planSha256 !== one.config.planSha256);
   // Nothing of the old release's own indexes is even asked for.
   assert.ok(!l.requests.some(r => /v1-\d\.example\/models\/reconstructed-assemblies-v1/.test(r)));
+});
+
+test('staging publishes only this release\'s own shards, and the settings name every host', async t => {
+  const { l, one, two } = hosted(t), run = (script, ...args) => spawnSync(process.execPath, [script, two.planFile, ...args], { encoding: 'utf8',
+    env: { ...process.env, ASSET_SOURCE_DIR: two.source, ASSET_SHARD_OUT: path.join(l.root, 'never') } });
+  const refused = run('scripts/stage-asset-shard.mjs', '2');
+  assert.match(refused.stderr, /Nothing to stage: v1-reconstruction-000 is already published at https:\/\/v1-0\.example\//);
+  assert.ok(!fs.existsSync(path.join(l.root, 'never')));
+  // The staged indexes link old files on the old hosts, new ones on the new leaf, and never the old control folder.
+  for (const index of [ASSETS, PAIRS]) {
+    const text = fs.readFileSync(path.join(l.served.get('v2-0.example'), index), 'utf8');
+    assert.ok(text.includes(`https://v1-0.example/${BODY}`), index);
+    assert.ok(!/v1-\d\.example\/models\/reconstructed-assemblies-v1/.test(text), index);
+  }
+  assert.ok(fs.readFileSync(path.join(l.served.get('v2-0.example'), ASSETS), 'utf8').includes(`https://v2-1.example/${NEW}`));
+  const settings = run('scripts/asset-shard-config.mjs', two.hostsFile);
+  assert.equal(settings.status, 0, settings.stderr);
+  const { VITE_RECONSTRUCTION_BASE: base, VITE_RECONSTRUCTION_ROUTES: routes } = JSON.parse(settings.stdout).build;
+  assert.equal(base, 'https://v2-0.example/');
+  assert.deepEqual([...new Set(Object.values(parseReconstructionRoutes(routes)))].sort(), ['https://v1-0.example/', 'https://v1-1.example/',
+    'https://v2-0.example/', 'https://v2-1.example/']); // v2-0 takes back the retired file
+  // The repo's own release check, run as a command.
+  assert.match(run('scripts/validate-asset-shards.mjs', two.hostsFile).stderr, /needs the plan it was staged from/);
+  assert.equal(one.config.planSha256, two.plan.frozen[0].planSha256);
 });
 
 test('the previous release still verifies on its own afterwards, for a rollback', async t => {
