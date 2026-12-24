@@ -1,0 +1,139 @@
+{
+  "formatVersion": 1,
+  "live": {
+    "release": "v21-release-20261201",
+    "hosts": [
+      {
+        "url": "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+        "role": "ASSETS_BASE",
+        "files": [
+          "manifest.json",
+          "items/blush/bodycosmetics-makeup-americanfootball-01.webp"
+        ]
+      },
+      {
+        "url": "https://a029b249.the-finals-outfit-assets.pages.dev/",
+        "role": "MODELS_BASE",
+        "files": [
+          "manifest.json",
+          "models/earring/barricadespike-01.glb"
+        ]
+      },
+      {
+        "url": "https://8dfa5134.the-finals-outfit-assets.pages.dev/",
+        "role": "RECONSTRUCTION_BASE",
+        "files": [
+          "manifest.json",
+          "models/reconstructed-all-reuse-casual-basic-shorts-a41449c5-v1/coverage/SK_Ballerina_BallerinaTights_M.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://fd946744.the-finals-outfit-assets.pages.dev/",
+        "role": "ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-6/HM_Frontend_Outfit_L_Idle_01.json"
+        ]
+      },
+      {
+        "url": "https://7c9add72.the-finals-outfit-chinals-assets.pages.dev/",
+        "role": "CHINALS_ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-3/cn-outfit-idle.json"
+        ]
+      },
+      {
+        "url": "https://1d367244.the-finals-outfit-assets.pages.dev/",
+        "role": "SCENES_BASE",
+        "files": [
+          "s12-tunnel/plate-v1.webp"
+        ]
+      },
+      {
+        "url": "https://fd6c80d7.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/heads/blankface.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://01b0e1a4.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/cosmetics/ballerina-ballerina-top.bodymask.png"
+        ]
+      }
+    ]
+  },
+  "rollback": {
+    "release": "v20-release-20261129",
+    "hosts": [
+      {
+        "url": "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+        "role": "ASSETS_BASE",
+        "files": [
+          "manifest.json",
+          "items/blush/bodycosmetics-makeup-americanfootball-01.webp"
+        ]
+      },
+      {
+        "url": "https://a029b249.the-finals-outfit-assets.pages.dev/",
+        "role": "MODELS_BASE",
+        "files": [
+          "manifest.json",
+          "models/earring/barricadespike-01.glb"
+        ]
+      },
+      {
+        "url": "https://ec3f22af.the-finals-outfit-assets.pages.dev/",
+        "role": "RECONSTRUCTION_BASE",
+        "files": [
+          "manifest.json",
+          "models/reconstructed-archetypes-v1/coverage/SK_Casual_BasicTshirt_L.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://fd946744.the-finals-outfit-assets.pages.dev/",
+        "role": "ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-6/HM_Frontend_Outfit_L_Idle_01.json"
+        ]
+      },
+      {
+        "url": "https://7c9add72.the-finals-outfit-chinals-assets.pages.dev/",
+        "role": "CHINALS_ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-3/cn-outfit-idle.json"
+        ]
+      },
+      {
+        "url": "https://1d367244.the-finals-outfit-assets.pages.dev/",
+        "role": "SCENES_BASE",
+        "files": [
+          "s12-tunnel/plate-v1.webp"
+        ]
+      },
+      {
+        "url": "https://141bb377.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/heads/blankface.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://41925c06.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/cosmetics/ballerina-ballerina-top.bodymask.png"
+        ]
+      }
+    ]
+  }
+}

@@ -4,12 +4,16 @@
 // reconstruction routes file. A release that swaps hosts therefore needs no edit here, and a live bundle that does
 // not match them means main's latest deploy did not reach the site.
 //
+// scripts/release-hosts.json adds the hosts of the release before this one: the way back from a bad release must work too,
+// and nothing in the live app would show that one of them is gone.
+//
 // HTTP availability and configuration only. Rendering stays with the release scenarios, and large files are
 // probed with HEAD so a run downloads about 1 MB.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HOSTS_FILE, listProblems, listedHosts, parseReleaseHosts } from './release-hosts.mjs';
 import { compactReconstructionRoutes, joinBase, modelBase, parseReconstructionRoutes } from '../../src/lib/asset-routing.mjs';
 
 export const SITE_URL = 'https://chronohaxx.github.io/the-finals-outfit/';
@@ -62,7 +66,8 @@ export function readDeployConfig({ root = REPO_ROOT,
     reconstructionBase: raw.reconstruction ? httpsBase('RECONSTRUCTION_BASE', raw.reconstruction) : undefined,
     reconstructionRoutes: parseReconstructionRoutes(routesJson),
   };
-  const routed = compactReconstructionRoutes(bases.reconstructionRoutes).hosts;
+  // The control host is also a route when it takes a file back from another host's folder; it is one host all the same.
+  const routed = compactReconstructionRoutes(bases.reconstructionRoutes).hosts.filter(host => host.baseUrl !== bases.reconstructionBase);
   const hosts = [
     { role: 'icons', base: bases.assetsBase },
     bases.modelsBase && { role: 'models', base: bases.modelsBase },
@@ -78,7 +83,10 @@ export function readDeployConfig({ root = REPO_ROOT,
   const routedBases = routesJson.formatVersion === 1 ? routesJson.hosts.map(host => host.baseUrl) : Object.values(routesJson);
   const bundleStrings = [...baseLines.map(line => line.value), ...routedBases].filter(Boolean);
   const hostname = base => new URL(base).hostname;
-  return { bases, hosts, animationsBase, sharePreviewBase: raw.sharePreview || null,
+  // Every host that holds release files: all but the share-preview Worker, which stores only what visitors upload.
+  const assetHosts = [...baseLines.filter(line => line.name !== 'SHARE_PREVIEW_BASE').map(({ name, base }) => ({ name, base })),
+    ...routed.map(host => ({ name: 'reconstruction routes', base: host.baseUrl }))];
+  return { bases, hosts, assetHosts, animationsBase, sharePreviewBase: raw.sharePreview || null,
     bundleStrings: [...new Set(bundleStrings)],
     expectedHostnames: [...new Set([...hosts.map(host => hostname(host.base)), ...baseLines.map(line => hostname(line.base))])],
     namedOnly: baseLines.filter(line => !probed.has(line.base)).map(({ name, base }) => ({ name, base })) };
@@ -112,7 +120,8 @@ const EXPECTED_TYPES = { glb: /^(model\/gltf-binary|application\/octet-stream)/,
 
 /** Fetch the live app and probe every expected host. Throws on the first failure. */
 export async function checkSiteHealth({ site = SITE_URL, config = readDeployConfig(),
-  items = JSON.parse(readFileSync(resolve(REPO_ROOT, 'src/data/items.json'), 'utf8')), fetcher = fetch } = {}) {
+  items = JSON.parse(readFileSync(resolve(REPO_ROOT, 'src/data/items.json'), 'utf8')),
+  releases = parseReleaseHosts(readFileSync(resolve(REPO_ROOT, HOSTS_FILE), 'utf8')), fetcher = fetch } = {}) {
   const origin = new URL(site).origin;
   const checks = [];
 
@@ -171,6 +180,13 @@ export async function checkSiteHealth({ site = SITE_URL, config = readDeployConf
   const samples = sampleAssets(items, config);
   for (const sample of samples) await request(sample.role, new URL(sample.path, sample.base), { method: 'HEAD', asset: true });
 
+  // Every host the live release and its rollback rely on: its manifest and one file, headers only. Named by release, so
+  // the failure says what a missing host breaks.
+  assert.deepEqual(listProblems(releases, config), [], `${HOSTS_FILE} does not match deploy.yml and the routes file`);
+  const listed = listedHosts(releases);
+  for (const host of listed) for (const file of host.files)
+    await request(`host of ${host.usedBy.join(' and ')}`, new URL(file, host.url), { method: 'HEAD', asset: true });
+
   // The showcase animation: the app hides its controls when the clip manifest is missing or empty.
   let animation = null;
   if (config.animationsBase) {
@@ -192,8 +208,9 @@ export async function checkSiteHealth({ site = SITE_URL, config = readDeployConf
   }
 
   return { checkedAt: new Date().toISOString(), site, bundles: scripts.map(url => url.pathname.split('/').pop()),
-    catalogueFiles: preloads.length, hosts: samples, animationsBase: config.animationsBase, animation,
-    sharePreviewBase: config.sharePreviewBase, namedOnly: config.namedOnly ?? [], checks };
+    catalogueFiles: preloads.length, hosts: samples, listed, releases: [releases.live.release, releases.rollback.release],
+    animationsBase: config.animationsBase, animation, sharePreviewBase: config.sharePreviewBase,
+    namedOnly: (config.namedOnly ?? []).filter(line => !listed.some(host => host.url === line.base)), checks };
 }
 
 export function healthSummary(report) {
@@ -206,6 +223,7 @@ export function healthSummary(report) {
   return `## Site health: passed\n\nChecked ${report.checkedAt}: ${report.site}\n\n` +
     `- App: \`${report.bundles.join('`, `')}\` names every host in main's deploy.yml and no other asset host; ` +
     `${report.catalogueFiles} preloaded catalogue files respond.\n` +
+    `- All ${report.listed.length} hosts of the live release (${report.releases[0]}) and its rollback (${report.releases[1]}) respond.\n` +
     (namedOnly.length ? `- Named by the app but not probed: ${namedOnly.join(', ')}.\n` : '') +
     `- ${report.checks.length} requests, all HTTP 200; assets allow cross-origin reads and are cached for at least a day.\n\n` +
     `| Host | Deployment | Sample |\n| --- | --- | --- |\n${rows.join('\n')}\n\n` +

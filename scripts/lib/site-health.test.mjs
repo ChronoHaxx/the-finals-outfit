@@ -69,7 +69,14 @@ function site({ bundle, change = {} } = {}) {
   };
   return { calls, fetcher };
 }
-const check = (fake, cfg = config()) => checkSiteHealth({ config: cfg, items: ITEMS, fetcher: fake.fetcher });
+// The hosts of the live release (as config has them) and of the one before it, whose control host nothing live names.
+const OLD = host('old-control');
+const releases = (cfg = config()) => {
+  const hosts = cfg.assetHosts.map(({ name, base }) => ({ url: base, role: name, files: base === host('scenes') ? ['plate.webp'] : ['manifest.json', 'models/x.glb'] }));
+  return { formatVersion: 1, live: { release: 'v2', hosts }, rollback: { release: 'v1', hosts: [...hosts.filter(h => h.url !== host('control')),
+    { url: OLD, role: 'RECONSTRUCTION_BASE', files: ['manifest.json', 'models/old.glb'] }] } };
+};
+const check = (fake, cfg = config(), list = releases(cfg)) => checkSiteHealth({ config: cfg, items: ITEMS, releases: list, fetcher: fake.fetcher });
 
 test('reads the hosts from the deploy workflow and the routes file', () => {
   const cfg = config();
@@ -95,8 +102,8 @@ test('every *_BASE line is an expected host, including lines added later, with n
     assert(cfg.bundleStrings.includes(base));
   }
   const report = await check(site());
-  assert.deepEqual(report.namedOnly.map(line => line.name), ['SHARE_PREVIEW_BASE', 'CHINALS_ANIMATIONS_BASE', 'SCENES_BASE']);
-  assert.match(healthSummary(report), /not probed: `SHARE_PREVIEW_BASE`.*`CHINALS_ANIMATIONS_BASE` \(`chin`\), `SCENES_BASE` \(`scenes`\)/);
+  assert.deepEqual(report.namedOnly.map(line => line.name), ['SHARE_PREVIEW_BASE'], 'the clip and scene hosts are probed through the host list');
+  assert.match(healthSummary(report), /not probed: `SHARE_PREVIEW_BASE` \(`share`\)\./);
 
   // A base line nobody has written yet: expected once deploy.yml has it, required in the bundle, foreign without it.
   const future = config(WORKFLOW.replace('      RECONSTRUCTION_ROUTES_FILE', `      FUTURE_BASE: ${host('future')}\n      RECONSTRUCTION_ROUTES_FILE`));
@@ -162,6 +169,37 @@ test('a healthy site passes with one HEAD per host and no large downloads', asyn
     `${host('anim')}manifest.json`, `${host('anim')}props-1/props.json`]);
   assert(fake.calls.some(c => c.method === 'HEAD' && c.url === `${host('anim')}set-1/idle.json`));
   assert(fake.calls.some(c => c.method === 'HEAD' && c.url === `${host('anim')}props-1/Prop.glb`));
+});
+
+test('every host of the live release and its rollback is asked for its manifest and one file, headers only', async () => {
+  const fake = site(), report = await check(fake), asked = fake.calls.filter(c => c.method === 'HEAD').map(c => c.url);
+  for (const base of [...ALL.filter(h => !h.includes('share.')), OLD]) {
+    if (base !== host('scenes')) assert(asked.includes(`${base}manifest.json`), base);
+    assert(asked.some(url => url.startsWith(base) && !url.endsWith('manifest.json')), base);
+  }
+  assert.equal(report.listed.length, 9);
+  assert.match(healthSummary(report), /All 9 hosts of the live release \(v2\) and its rollback \(v1\) respond/);
+});
+
+test('a missing host fails the check and says which release loses it', async () => {
+  const gone = label => site({ change: { [`${label}.the-finals-outfit`]: () => ({ status: 404, headers: { 'content-type': 'text/html' } }) } });
+  await assert.rejects(check(gone('old-control')), /host of the rollback release v1 \(RECONSTRUCTION_BASE\): HEAD https:\/\/old-control\..*manifest\.json returned HTTP 404/);
+  await assert.rejects(check(gone('chin')), /host of the live release v2 \(CHINALS_ANIMATIONS_BASE\) and the rollback release v1/);
+  // A host that is up but lost the file.
+  await assert.rejects(check(site({ change: { 'models/old.glb': () => ({ status: 404 }) } })), /rollback release v1 .*models\/old\.glb returned HTTP 404/);
+});
+
+test('fails when the host list and deploy.yml disagree, either way', async () => {
+  const short = releases(); short.live.hosts = short.live.hosts.filter(h => h.url !== host('leaf2'));
+  await assert.rejects(check(site(), config(), short), /release-hosts\.json does not match deploy\.yml/);
+  const stale = releases(); stale.live.hosts.push({ url: OLD, role: 'reconstruction routes', files: ['manifest.json'] });
+  await assert.rejects(check(site(), config(), stale), /release-hosts\.json does not match deploy\.yml/);
+});
+
+test('a control host that takes files back through a route is still one host', () => {
+  const cfg = config(WORKFLOW, { formatVersion: 1, hosts: [...ROUTES.hosts, { baseUrl: host('control'), prefixes: ['models/reconstructed-family-a-v1/gone.bin'] }] });
+  assert.equal(cfg.hosts.filter(h => h.base === host('control')).length, 1);
+  assert.deepEqual(cfg.assetHosts.filter(h => h.base === host('control')).map(h => h.name), ['RECONSTRUCTION_BASE']);
 });
 
 test('fails when the live app was not built from main\'s deploy.yml', async () => {

@@ -1,7 +1,8 @@
 name: Site health
 
-# HTTP check of the live app and every asset host it is built against (scripts/lib/site-health.mjs). The hosts come
-# from deploy.yml and the committed routes file, so a release that swaps hosts needs no change here.
+# HTTP check of the live app and every asset host it is built against (scripts/lib/site-health.mjs), and of every host
+# the release before it needs, for a rollback (scripts/release-hosts.json). The hosts come from deploy.yml and committed
+# files, so a release that swaps hosts needs no change here.
 on:
   workflow_dispatch:
   # Hourly, off the hour. Asset deployments are immutable, so a tighter schedule mostly spends runner minutes
@@ -18,6 +19,9 @@ on:
       - '.github/workflows/deploy.yml'
       - 'scripts/check-site-health.mjs'
       - 'scripts/lib/site-health*'
+      - 'scripts/lib/release-hosts.mjs'
+      - 'scripts/release-hosts*'
+      - 'tests/release-hosts.test.mjs'
       - 'src/data/reconstruction-routes.json'
       - 'src/lib/asset-routing.mjs'
       - 'src/lib/analytics.ts'
@@ -65,4 +69,4 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Test the monitor and the analytics gate
-        run: node --import tsx --test scripts/lib/site-health.test.mjs tests/analytics.test.ts
+        run: node --import tsx --test scripts/lib/site-health.test.mjs tests/release-hosts.test.mjs tests/analytics.test.ts
