@@ -5,6 +5,7 @@
 # and every file that stays on v21's hosts (about 18 minutes of small requests: not while the user is playing online).
 # The live site doesn't change: it moves only when the release PR merges with the new RECONSTRUCTION_BASE and routes.
 # Everything is read from the NVMe copy, so a later local index change can't leak into this release.
+# Unchanged files stay on v21's hosts, so this uploads two folders: the control and one leaf of new files.
 # STAGING_ROOT and V must be the ones stage-local.sh used.
 set -u
 LOG=run-upload.log
@@ -15,16 +16,18 @@ BLOCKED="$(rel "r.blockedBy.join('; ')")"
 [ -z "$BLOCKED" ] || { log "FAIL release.json still names a blocker: $BLOCKED"; exit 1; }
 grep -q "local staging done" "$G/stage-local.log" 2>/dev/null || { log "FAIL stage-local.sh has not finished"; exit 1; }
 [ -e "$W" ] || { log "FAIL no wrangler at $W"; exit 1; }
-# npm's global folder has no drive letter here, and wrangler finds its login helper through it, so run it from E:.
-case "$WT" in E:/*) ;; *) log "FAIL run this from the worktree on E: (wrangler can't read its login from $WT)"; exit 1;; esac
+# npm's global folder has no drive letter here, and wrangler finds its login helper through it, so wrangler alone starts
+# in a folder on E:. That folder is no git repository, so no commit is recorded with the upload.
+WRANGLER_CWD="${WRANGLER_CWD:-E:/Coding}"
 MSG="$(check_controls "$MIRROR/public")" || { log "FAIL in the copy: $MSG"; exit 1; }
 log "go: $RELEASE_GO"
 BRANCH="$(rel r.pagesBranch)"
+SHARDS="$(shards)"; [ "$SHARDS" -ge 2 ] || { log "FAIL no plan at $PLAN"; exit 1; }
 LEAF_IDS=$(seq -s, 1 $((SHARDS - 1)))
 upload() { # shard
   local L="$G/wrangler-$V-shard-00$1.log"
   grep -aq 'Deployment complete' "$L" 2>/dev/null && { log "shard $1 already uploaded"; return; }
-  node "$W" pages deploy "$(staged $1)" --project-name the-finals-outfit-assets --branch "$BRANCH$1" --commit-dirty=true > "$L" 2>&1 \
+  (cd "$WRANGLER_CWD" && node "$W" pages deploy "$(staged $1)" --project-name the-finals-outfit-assets --branch "$BRANCH$1" --commit-dirty=true) > "$L" 2>&1 \
     || { log "FAIL upload $1 (${L##*/})"; exit 6; }
   log "uploaded $1 $(tr '\r' '\n' < "$L" | grep -ao 'Uploaded [0-9]* files.*' | tail -1)"
 }
@@ -39,7 +42,7 @@ if [ ! -s "$J" ]; then
   log "staged control 0"
 fi
 C="$G/staged-sample-$V-shard-000"
-[ -e "$C.json" ] || ASSET_SOURCE_DIR="$MIRROR/public" node $OLD_TOOLS/verify-staged-sample.mjs "$WT" "$PLAN" "$J" 200 "$C.json" > "$C.log" 2>&1 || { log "FAIL verify staged 0"; exit 5; }
+[ -e "$C.json" ] || ASSET_SOURCE_DIR="$MIRROR/public" node $R/tools/verify-staged-sample.mjs "$WT" "$PLAN" "$J" 200 "$C.json" > "$C.log" 2>&1 || { log "FAIL verify staged 0"; exit 5; }
 upload 0
 [ -e "$G/hosts-$V.json" ] || node $R/tools/write-hosts.mjs "$PLAN" "$G" $V "0,$LEAF_IDS" "$G/hosts-$V.json" || { log "FAIL hosts"; exit 7; }
 
@@ -69,4 +72,4 @@ if [ -n "$FAILED" ]; then
   log "STOPPED: checks failed:$FAILED do NOT bump RECONSTRUCTION_BASE (see the logs above)"
   exit 1
 fi
-log "done: every check passed. Next: README.md step 4 (the bump commit on the release PR)"
+log "done: every check passed. Next, README.md step 4: node scripts/release-hosts.mjs bump $PLAN $G/hosts-$V.json"

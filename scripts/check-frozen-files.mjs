@@ -18,8 +18,8 @@ if (!planPath || (!reportPath && !estimate) || !(atOnce >= 1 && atOnce <= 32) ||
 const plan = JSON.parse(readFileSync(planPath, 'utf8')), planSha256 = digest(JSON.stringify(plan));
 const files = (plan.frozen ?? []).reduce((sum, f) => sum + f.paths.length, 0);
 // Measured 24 Dec 2026 against v21's hosts: 3.8 header requests a second for each one in flight.
-const minutes = left => Math.max(1, Math.round(left / (3.8 * atOnce) / 60));
-if (estimate) { console.log(`${files} header-only requests and ${sample} or more downloads, about ${minutes(files)} minutes at ${atOnce} at once`); process.exit(0); }
+const minutes = left => { const n = Math.max(1, Math.round(left / (3.8 * atOnce) / 60)); return `${n} minute${n === 1 ? '' : 's'}`; };
+if (estimate) { console.log(`${files} header-only requests and ${sample} or more downloads, about ${minutes(files)} at ${atOnce} at once`); process.exit(0); }
 if (existsSync(reportPath)) throw new Error(`Preserve ${reportPath}`);
 
 const foundPath = `${reportPath}.found`, done = new Set();
@@ -29,7 +29,7 @@ if (existsSync(foundPath)) {
   lines.slice(0, -1).forEach(line => done.add(line)); // the last piece is empty, or a line cut off when a run was stopped
   if (lines.at(-1)) writeFileSync(foundPath, [first, ...lines.slice(0, -1), ''].join('\n'));
 } else writeFileSync(foundPath, `${planSha256}\n`, { flag: 'wx' });
-console.log(`${files} files on ${plan.frozen?.length ?? 0} earlier hosts, ${done.size} already found; about ${minutes(files - done.size)} minutes at ${atOnce} at once`);
+console.log(`${files} files on ${plan.frozen?.length ?? 0} earlier hosts, ${done.size} already found; about ${minutes(files - done.size)} at ${atOnce} at once`);
 
 const started = Date.now();
 const report = await checkFrozenFiles(plan, { atOnce, sample, retries, done, onFound: key => appendFileSync(foundPath, `${key}\n`), onProgress: text => console.log(text) });

@@ -52,86 +52,93 @@ new ones. Session 602 found the cause and proposes a **code fix with no index ch
 
 ## Runbook
 
-All commands are **Git Bash**, from this worktree. `STAGING_ROOT` defaults to
-`C:\work\the-finals-outfit\release-staging\`; set it to stage elsewhere, the same for both scripts.
+**Frozen hosts.** v21's three hosts keep serving every unchanged file. v22 uploads two folders: a new control (the indexes
+and the files they need beside them) and one leaf of new files. Unchanged files keep their exact live address, so visitors'
+browsers don't fetch them again.
+
+All commands are **Git Bash**, from `C:\work\the-finals-outfit\release-v22-2026-12-24`, this branch's checkout on the fast
+disk. `STAGING_ROOT` defaults to `C:\work\the-finals-outfit\release-staging\`; if you set it, use the same for both scripts.
 
 1. **Slot.** Ask the helm to book it with the steward. Figures in "Size and time".
-2. **Stage** (local only). The user picks where the 50,437 unchanged files come from:
-   - `COPY_FROM=hosts [DOWNLOAD_LIMIT=5] bash _docs/release-2026-12-24/stage-local.sh` reads only 1,530 files from E: and
-     downloads the rest from v21's live hosts. **The 16.9 GB download needs the user's own yes.** `DOWNLOAD_LIMIT` is in
-     megabytes per second, for when a game is online. It resumes where it stopped.
-   - `COPY_FROM=disk bash _docs/release-2026-12-24/stage-local.sh` reads all 51,967 files from E:, and downloads nothing.
-   - `DRY_RUN=1` in front of either stops before anything is copied.
-
-   Either way it checks the index and the free space, gates the prediction before any heavy work, plans from the copy (every
-   file hashed), diffs against v21 and runs the gate. Then it stages both leaves, checks 200 files of each, and confirms
-   unchanged files encode exactly as v21's did.
-3. **Upload**, after the user's typed go: `RELEASE_GO='<their words, where and when>' bash _docs/release-2026-12-24/run-upload.sh`.
-   It uploads the leaves, stages and uploads the control, then checks every host. Any failed check stops it before "done".
-4. **Bump commit** on this branch: `RECONSTRUCTION_BASE` in `.github/workflows/deploy.yml`, and `build.VITE_RECONSTRUCTION_ROUTES`
-   from `settings-v1.json` plus a final newline into `src/data/reconstruction-routes.json`. Add the records (hosts, gate,
-   checks) here. If the day has changed, move the two patch notes' ids and dates and the two "reviewed" lines in `ROADMAP.md`.
+2. **Stage** (local only): `bash _docs/release-2026-12-24/stage-local.sh`. It checks the index, gates the prediction, lists
+   v21's files on E: (below), copies what v22 publishes to C:, plans, gates the real plan, then stages the leaf and checks it.
+   A rerun continues where it stopped. `DRY_RUN=1` in front stops before anything is copied. Two other modes:
+   - `UNCHANGED=read` makes the same release, but reads and hashes all 19 GB on E: instead of trusting sizes and dates.
+   - `UNCHANGED=upload` makes a full release on hosts of its own (see "Which hosts must stay" for when).
+3. **Upload**, after the user's typed go and **not while the user is playing online**:
+   `RELEASE_GO='<their words, where and when>' bash _docs/release-2026-12-24/run-upload.sh`.
+   It uploads the leaf, stages and uploads the control, then checks the new hosts and every file left on v21's hosts. Any
+   failed check stops it before "done". Rerun it to go on.
+4. **Bump commit** on this branch: `node scripts/release-hosts.mjs bump <plan> <hosts file>`; "done" prints the exact command.
+   It writes `RECONSTRUCTION_BASE` in `deploy.yml`, the routes file and `scripts/release-hosts.json`. Add the records (hosts,
+   gate, checks) here. If the day has changed, move the two patch notes' ids and dates and the two "reviewed" lines in
+   `ROADMAP.md`. **Keep the bump in a commit of its own files only, apart from the records:** the rollback reverts it.
 5. **Merge** this one PR when it shows CLEAN with green CI on that commit: `gh pr merge --merge --match-head-commit <full sha>`.
    GitHub then marks the six included PRs merged. One merge, one deploy.
 6. **Live checks:** `functional-review.md`, "After the release". Then clear the staging folder.
 
-**Rollback:** v21's hosts, control 8dfa5134 with leaves 01b0e1a4 and fd6c80d7. Revert the merge; the old hosts still serve
-everything v21 needs.
+**Rollback:** revert the bump commit. That puts v21's settings back byte for byte, and v21's hosts still have every file it
+needs. If v22's code is at fault too, revert the merge. Rehearsed on made-up releases in `tests/release-rollback.test.mjs`.
 
-### What changed from v21's scripts
+### Unchanged files aren't read, so their dates must vouch for them
 
-- E: is read once, for either 0.66 GB or 19.2 GB. v21 read it twice: the planner hashed 17 GiB there, then the uploader read
-  the staged folders there.
-- Staging works from a frozen copy, so a later change to the local index can't leak into a release half way.
-- Release facts live in `release.json`, read by the gate and both scripts.
-- The prediction runs the gate in seconds, before anything heavy.
+`scripts/check-in-place.py` lists the folders of v21's plan and compares each file's size and three dates (created, written,
+changed) with the plan and the moment v21's hashing started (12:46:07Z on 1 Dec). It is a hard stop: the planner refuses to
+run without a full report about exactly that plan, and refuses any file v22 needs that was edited or is missing. A file with
+newer dates but the same bytes is fine; it is read and hashed to find out.
 
-### Reused files: the in-place check
-
-Downloading trusts that a file v21 published hasn't been edited on this PC since. `check-in-place.py` tests that first, and
-the gate stops the release if one has.
-
-- It lists the 1,864 folders and compares each file's size and three dates (created, written, changed) with v21's plan and
-  the moment v21's hashing started (12:46:07Z on 1 Dec). No file is opened unless it looks different.
-- Any suspect is read from E: and hashed. Other bytes, or a missing file: the gate fails and names it. Same bytes: it is
-  listed as touched, and the release goes on.
 - Tested: it catches a rewrite, a rewrite with the old date put back, and a same-size replacement carrying an older date,
   whether copied, moved or hard-linked into place.
 - **It can't catch** an edit made through a second hard-linked name of the same file, because the listing of our folder keeps
   the old size and dates. Nor a change made while the PC's clock was set back, or by a tool that rewrites the "changed" date.
-- `COPY_FROM=disk` has no such gap: it reads and hashes every file.
+- `UNCHANGED=read` has no such gap.
+- Such an edit can't reach visitors, who get v21's published copy. The risk is that the copy on this PC, which was reviewed,
+  differs from the one they get.
 
 ## Size and time
 
 | Step | Reads or writes | Estimate | Basis |
 |---|---|---|---|
-| `COPY_FROM=hosts`: from E: | 1,530 files, 0.66 GB, plus the folder listing | 1 to 2 min | v21 read E: at 8 to 45 MB/s; 37 folders listed in 0.1 s |
-| `COPY_FROM=hosts`: download | 50,437 files, 16.9 GB | 10 to 20 min; about 1 hour at a 5 MB/s limit | 20 to 30 MB/s, measured on 400 files |
-| `COPY_FROM=disk`: from E: | 51,967 files, 19.2 GB | 8 to 20 min | v21's planner read 17.1 GiB in under 7 min; its uploader was slower |
-| Plan, stage, check | C: only, about 37 GB kept | 5 to 10 min, one CPU core | 65 MB/s mesh compression, measured on the body mesh |
-| Upload | about 610 MB new, the rest already hosted | 10 to 15 min | v21 sent 332 MB in 44 s; most of its 30 min was reading E: |
+| Listing | names, sizes and dates in about 1,860 folders on E: | about 5 s | 37 folders took 0.1 s |
+| Copy from E: | **5,096 files, 0.75 GB**, read once: 1,526 new (0.64 GB) and 3,570 for the control (0.11 GB) | 1 to 3 min | v21 read E: at 8 to 45 MB/s |
+| Plan, stage, check | C: only, about 1.5 GB kept | 1 to 2 min | the rehearsal took 38 s in all, with small stand-ins |
+| Upload | about 610 MB new; the rest the host already has | a few minutes | v21 sent 332 MB in 44 s |
+| Checks on the new hosts | about 1 GB downloaded, mostly the new files | 2 to 5 min | 20 to 30 MB/s, measured on 400 files |
+| Every file left on v21's hosts | **50,375 header-only requests**, then 200 or more files downloaded | about 18 min at 12 at once | 900 requests, measured |
+| `UNCHANGED=read` instead of the listing | 51,967 files, 19 GB from E: | 8 to 20 min | v21's planner read 17.1 GiB in under 7 min |
 
-After the copy, the checks read only small files from E:, traced on 24 Dec: v21's three manifests (18.6 MB) and the two plans
-(33 MB each). None opens v21's staged folders. The uploader itself wasn't traced; its files are on C:. C: has 984 GB free and
-the script keeps at least 200 GB.
+New files may also load a few old ones by relative link; those are copied and published beside them, and the plan counts
+them. Besides these, staging reads v21's three manifests (18.6 MB) from E:, and no staged folder.
 
 ## Which hosts must stay
 
-- **For v22:** its own three new reconstruction hosts.
-- **v21's three** (8dfa5134, 01b0e1a4, fd6c80d7): for rollback, for tabs still open on v21, and as the source of the
-  `COPY_FROM=hosts` download.
-- **Unchanged by this release and still in use:** 2cbead71 (icons), a029b249 (models), fd946744 (animations), 1d367244
-  (scenes), 7c9add72 (Chinals).
-- v20's three (ec3f22af, 41925c06, 141bb377): nothing live uses them.
+`scripts/release-hosts.json` is the list, for the live release and its rollback. The hourly health check asks every host in it.
+
+- **Before removing any deployment:** `node scripts/release-hosts.mjs in-use <host>`. Remove it only if that says "free".
+  Any clean-up script must call it too.
+- **v22 will need ten hosts:** its two new ones, v21's three (8dfa5134, 01b0e1a4, fd6c80d7), 2cbead71 (icons), a029b249
+  (models), fd946744 (animations), 1d367244 (scenes) and 7c9add72 (Chinals).
+- **v20's three** (ec3f22af, 41925c06, 141bb377): keep them until v22 has settled. Reverting v22 makes v20 the rollback again.
+- **On this PC, keep** v21's plan (`scripts/generated/release-2026-12-01/shard-plan-v1.json`, not in Git) and hosts file: v21's
+  hosts can't be planned on or checked without them. Keep v21's three staged folders on E: too: staging the gated Worker
+  needs a local copy of every mesh host.
+
+**When to do a full release again** (`UNCHANGED=upload`): when a release would need more than eight reconstruction hosts. v22
+needs five, and each release like it adds one leaf, so that is about four releases away. Every host is one more connection
+for visitors and one more thing that must not be deleted.
+
+**For the next release:** give `--previous` once per earlier release, newest first; start its listing from the "at" time in
+v22's; and put new files in new folders, because each new file in an existing folder needs a route of its own.
 
 ## What the user's go covers
 
-**Before the go**, staging needs two choices from the user: when, and download or read E:. The download needs its own yes.
+**Before the go**, staging needs a time from the user or the steward. It downloads nothing.
 
 **Covers:** uploading v22's files to the asset host; the bump commit; merging this one PR into main, which deploys the
 site; the live checks; closing the six included PRs as merged.
 
 **Doesn't cover, each needs its own yes:**
+- removing any old deployment;
 - redeploying the gated Worker (asset lockdown), or any other Worker;
 - any Supabase migration (this release has none);
 - showing Android's View in AR to everyone. The go puts it live only at `?arview=1`, for the user's phone check. After that

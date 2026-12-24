@@ -5,18 +5,19 @@ export MSYS_NO_PATHCONV=1
 STAGING_ROOT="${STAGING_ROOT:-C:/work/the-finals-outfit/release-staging}"
 STAGING_ROOT="${STAGING_ROOT//\\//}"; STAGING_ROOT="${STAGING_ROOT%/}"
 V="${V:-v1}"
-R=_docs/release-2026-12-24
-G=scripts/generated/release-2026-12-24
+R="${RELEASE_RECORD:-_docs/release-2026-12-24}"               # RELEASE_RECORD and RELEASE_OUT: rehearsals only
+G="${RELEASE_OUT:-scripts/generated/release-2026-12-24}"
 OLD_TOOLS=_docs/release-2026-11-29/tools
 WT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -W)"
 cd "$WT" || exit 9
 mkdir -p "$G"
 rel() { node -p "const r=require('./$R/release.json'); $1"; }
-NAME="$(rel r.name)"; SRC="$(rel r.source)"; SHARDS="$(rel r.shards)"
-PREV_PLAN="$(rel r.previous.plan)"; PREV_STAGED="$(rel r.previous.stagedManifests)"
+NAME="$(rel r.name)"; SRC="$(rel r.source)"
+PREV_PLAN="$(rel r.previous.plan)"; PREV_HOSTS="$(rel r.previous.hostsFile)"; PREV_STAGED="$(rel r.previous.stagedManifests)"
 WORK="$STAGING_ROOT/$NAME"; MIRROR="$WORK/source"
 PLAN="$G/shard-plan-$V.json"
-[ -n "$NAME" ] && [ -n "$SRC" ] && [ -n "$SHARDS" ] || { echo "release.json did not load"; exit 9; }
+[ -n "$NAME" ] && [ -n "$SRC" ] && [ -n "$PREV_HOSTS" ] || { echo "release.json did not load"; exit 9; }
+shards() { node -p "require('./$PLAN').shards.length"; } # new hosts only; the frozen ones are never staged or uploaded
 log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$G/$LOG"; }
 staged() { echo "$WORK/$NAME-reconstruction-00$1"; }
 # Do the four index files under $1 have the shas this release is pinned to?

@@ -18,7 +18,7 @@ a shirt, a back item in the wrong place, a Heavy outfit that breaks, an old link
 In **PowerShell**, any folder:
 
 ```powershell
-node E:\Coding\the-finals-outfit\.claude\worktrees\jovial-fermat-65dc6d\_docs\release-2026-12-24\serve-review.mjs
+node C:\work\the-finals-outfit\release-v22-2026-12-24\_docs\release-2026-12-24\serve-review.mjs
 ```
 
 Open the address it prints. If the welcome page shows, click **ENTER BUILDER**. Ctrl+C in that window stops it. It
@@ -52,7 +52,7 @@ http://127.0.0.1:5186/?reconstructed=1#/?o=2.12gh.36o.52hb.62hf.82ha.a2hc.b2hd.c
 
 ## After the release, on the live site
 
-The agent runs 7 and 8 first. 9 needs your phone.
+The agent runs 7 and 8 first. 9 and 10 need your phone.
 
 - [ ] **7. The old link again, live:**
   https://the-finals-outfit-share.chronohaxx.workers.dev/s/1WwGqPHchRiM?o=2.12gh.36o.52hb.62hf.82ha.a2hc.b2hd.c2he.h0.l1m&ar=l&lt=studio

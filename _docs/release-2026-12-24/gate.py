@@ -3,9 +3,8 @@
   python -I gate.py                    # lists only: check each list's sha and rows, print the union
   python -I gate.py PREDICTED          # also compare tools/predict-diff.mjs's output (light, no planner run), and
                                        # freeze every new file's size in expected-lists.tsv for the real gate
-  python -I gate.py PREDICTED --in-place REPORT    # and tools/check-in-place.py's report: a reused file with other bytes
-                                                   # than v21's counts as an unexplained change
-  python -I gate.py PLAN PLAN_DIFF     # the real gate: plan v22 (every file hashed) and its diff against v21
+  python -I gate.py PLAN PLAN_DIFF [listed|read|upload]     # the real gate: plan v22 and its diff against v21, and
+                                       # (listed, read) which files stay on v21's hosts; upload is a full release
 
 Everything release-specific is in release.json, so a late apply is a data edit: add its publish list to lists/, append it
 to "lists", update "controls", and name what it re-points.
@@ -14,6 +13,7 @@ to "lists", update "controls", and name what it re-points.
   rewrites    files allowed in the diff without a list row (the index files an apply rewrites in place)
   removals    files that leave the plan because an apply points the index elsewhere, each with its reason
   superseded  files an earlier list added and a later apply stopped using, so they never ship, each with its reason
+  republished unchanged files that go to the new hosts all the same, because they load something that changed
 Anything else added, changed or removed fails and is printed, to be explained and named there, never ignored.
 """
 import hashlib, json, sys
@@ -69,6 +69,35 @@ def gate(rel, rows, added, changed, removed, control_sha, title):
     print("GATE PASS")
 
 
+def hosts(rel, rows, plan, mode):
+    """Which host serves what: new and changed files on the new hosts, everything else where v21 published it."""
+    new, frozen = plan["shards"], plan.get("frozen", [])
+    if mode == "upload":
+        if frozen:
+            sys.exit("GATE FAIL a full release must not use earlier hosts")
+        print(f"full release: {len(new)} new hosts")
+        return
+    labels = {f["baseUrl"].split("//")[1].split(".")[0] for f in frozen}
+    problems = [f"frozen host is not one of v21's: {h}" for h in sorted(labels - set(rel["previous"]["hosts"].values()))]
+    problems += [f"v21 host is not used: {h}" for h in sorted(set(rel["previous"]["hosts"].values()) - labels)]
+    if len(new) != 2:
+        problems.append(f"{len(new)} new hosts, expected the control and one leaf")
+    folder = "models/reconstructed-assemblies-v1/"
+    own = {p for p, i in plan["owners"].items() if i < len(new) and not p.startswith(folder)}
+    named = set(rel["republished"])
+    problems += [f"published again, though unchanged: {p}" for p in sorted(own - set(rows) - named)]
+    problems += [f"new file left on an old host: {p}" for p in sorted(set(rows) - own) if not p.startswith(folder)]
+    problems += [f"named republished file is not on a new host: {p}" for p in sorted(named - own)]
+    kept = sum(1 for i in plan["owners"].values() if i >= len(new))
+    print(f"hosts: {kept} files stay on {', '.join(sorted(labels))}; {len(own)} go to the new leaf and "
+          f"{len(plan['owners']) - kept - len(own)} (the control folder) to the new control")
+    if problems:
+        print("GATE FAIL")
+        for line in problems[:40]:
+            print("  " + line)
+        sys.exit(1)
+
+
 def load(path):
     return json.loads(Path(path).read_text("utf-8"))
 
@@ -76,14 +105,11 @@ def load(path):
 if __name__ == "__main__":
     rel = load(HERE / "release.json")
     rows = read_lists(rel)
-    args, in_place = sys.argv[1:], None
-    if "--in-place" in args:
-        at = args.index("--in-place")
-        in_place = load(args[at + 1])
-        del args[at:at + 2]
-        if not args or in_place["folders"] != in_place["allFolders"]:
-            sys.exit("FAIL --in-place needs a prediction, and a report that covers every folder")
-    if len(args) == 2:
+    args = sys.argv[1:]
+    if len(args) in (2, 3):
+        mode = args[2] if len(args) == 3 else "listed"
+        if mode not in ("listed", "read", "upload"):
+            sys.exit(f"FAIL unknown mode {mode}")
         plan, diff = load(args[0]), load(args[1])
         if plan["version"] != rel["name"]:
             sys.exit(f"FAIL plan is {plan['version']}, expected {rel['name']}")
@@ -95,20 +121,14 @@ if __name__ == "__main__":
         wrong = [p for p in rows if sizes.get(p) is not None and p in plan["nodes"] and plan["nodes"][p]["bytes"] != sizes[p]]
         if wrong:
             sys.exit("GATE FAIL\n" + "\n".join(f"  size changed since the lists were frozen: {p}" for p in sorted(wrong)))
+        hosts(rel, rows, plan, mode)
         gate(rel, rows, set(diff["added"]), set(diff["changed"]), set(diff["removed"]),
              {p: n["sha256"] for p, n in plan["nodes"].items() if p in rel["controls"]}, f"plan {plan['version']}")
     else:
         predicted = load(args[0]) if args else None
         sizes = {r["path"]: r["bytes"] for r in predicted["added"]} if predicted else {}
         if predicted:
-            changed = set(predicted["changed"])
-            if in_place:
-                changed |= {r["path"] for r in in_place["changed"]}
-                print(f"in place since {in_place['since']}: {in_place['checked']} reused files checked, {len(in_place['changed'])} changed, "
-                      f"{len(in_place['touched'])} touched but the same")
-                for r in in_place["changed"] + in_place["touched"]:
-                    print(f"  {r['path']}: {r['why']}")
-            gate(rel, rows, set(sizes), changed, {r["path"] for r in predicted["removed"]},
+            gate(rel, rows, set(sizes), set(predicted["changed"]), {r["path"] for r in predicted["removed"]},
                  {p: c["after"] for p, c in predicted["controls"].items()}, "prediction (no file hashed but the index)")
             with open(HERE / "expected-lists.tsv", "w", encoding="utf-8", newline="\n") as f:
                 for p, name in sorted(rows.items()):

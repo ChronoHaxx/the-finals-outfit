@@ -4,6 +4,7 @@
   "previous": {
     "name": "v21-release-20261201",
     "plan": "scripts/generated/release-2026-12-01/shard-plan-v1.json",
+    "hostsFile": "_docs/release-2026-12-01/hosts-v1.json",
     "stagedManifests": "E:/Coding/the-finals-outfit/scripts/generated/release-2026-12-01/_assets-upload/v21-release-20261201-reconstruction-00",
     "hashedFrom": "2026-12-01T12:46:07Z",
     "hosts": { "control": "8dfa5134", "leaf1": "01b0e1a4", "leaf2": "fd6c80d7" }
@@ -13,7 +14,6 @@
   ],
   "source": "E:/Coding/the-finals-outfit/public",
   "pagesBranch": "rel-1224-shard-00",
-  "shards": 3,
   "controls": {
     "models/reconstructed-assemblies-v1/assets.json": "f67cc873bafcab98177e667ca156dc9d552768fca5abfb7a5b5b484345454b42",
     "models/reconstructed-assemblies-v1/supported-items.json": "8de1f46b56c238a341105305b2c9021b7b2daaab4d0d9ebc025550665603b34c",
@@ -37,5 +37,6 @@
   "removals": {
     "models/s12-bodytype-refresh-v1/meshes/SK_Pirate_SeaBandolier_M.glb": "reweight v2 points the bandolier at meshes-reweight/; no index names the old mesh"
   },
-  "superseded": {}
+  "superseded": {},
+  "republished": {}
 }
