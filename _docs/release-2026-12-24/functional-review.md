@@ -30,14 +30,15 @@ from E:, by name; everything unchanged comes from the live site's hosts, so it n
 Search looks only in the category you have open.
 
 - [ ] **1. Start:** wait for the builder to load. Expected: the Medium contestant in the starting outfit, no error banner.
-- [ ] **2. New back item:** open **Upper Back**, search **Wicked Echoes** and wear it. Turn the character round.
+- [ ] **2. New back item:** open **Upper Back**, search **Wicked Echoes** and wear either of the two. Turn the character round.
   Expected: two sheathed katanas crossed on the back, close to the clothes, not floating or cutting through.
 - [ ] **3. New chest pin on a top:** open **Upper Body**, search **Quarter-Zip Shirt** and wear the black and yellow one.
   Then open **Upper Back**, search **Bronze Sporty Spirit** and wear it. Expected: the whole bronze medal shows on the left
   chest, on top of the shirt, with no edge cut off. Play any emote: it stays on the shirt.
-- [ ] **4. A pin and holograms on a thick jacket:** keep the pin on. In **Upper Body**, search **Cropped Puffer Jacket Satin**
-  and wear the one with exactly that name. Expected: the whole medal shows on top of the jacket, and the glowing panels past
-  the arms are a soft tint over the background, not solid white. (The jacket's own key ring may show through the pin.)
+- [ ] **4. A pin and a hologram on jackets:** keep the pin on. In **Upper Body**, search **ISEUL-T ELEVATE**, a cropped puffer
+  jacket, and wear it. Expected: the whole medal shows on top of the jacket. (The jacket's own key ring may show through it.)
+  Then search **Crop Rotation Top**, wear it and turn the character a little to the side. Expected: beside the sleeve, pale
+  lettering you can see through, not a solid white block.
 - [ ] **5. Heavy:** put **Wicked Echoes** back on, then under **Class** click **HEAVY**. Expected: the katanas sit on the
   bigger back. In **Lighting**, choose the backdrop **Season 12 menu**. Expected: the whole body in the picture, with room
   above the head. Click **MEDIUM**. Expected: the camera follows to Medium.
