@@ -4,8 +4,9 @@
 // site, or the way back from it. The list names every host of both releases. Three things read it: the in-use check to run
 // before removing a deployment (scripts/release-hosts.mjs), the hourly health check, and the test that holds the live half
 // to deploy.yml and the routes file. Each host carries the files to ask it for: its manifest, where it has one, and one
-// file the app uses.
+// file the app uses. "plans" records the kept copies of each release's plan and hosts file (kept-plans.mjs).
 import { shardHosts, digest } from './asset-shards.mjs';
+import { checkPlanRecords } from './kept-plans.mjs';
 import { joinBase } from '../../src/lib/asset-routing.mjs';
 
 export const HOSTS_FILE = 'scripts/release-hosts.json';
@@ -21,6 +22,7 @@ export function parseReleaseHosts(text) {
       if (!/^https:\/\/[a-z0-9.-]+\/$/.test(url ?? '') || !role || !files?.length) throw new Error(`Invalid host in ${HOSTS_FILE}: ${url}`);
     if (new Set(hosts.map(host => host.url)).size !== hosts.length) throw new Error(`${HOSTS_FILE} repeats a host of ${release}`);
   }
+  checkPlanRecords(list.plans, HOSTS_FILE);
   if (list.live.release === list.rollback.release) throw new Error('The live and the rollback release are the same');
   return list;
 }
@@ -53,15 +55,17 @@ export function hostUsers(list, host) {
 }
 
 /** The list once `release` is live on the hosts in `config`: the release that was live becomes the rollback. A host both
- *  use keeps its files to ask for; a new one takes them from `probes` (url -> files). */
-export function nextReleaseHosts(list, release, config, probes = new Map()) {
+ *  use keeps its files to ask for; a new one takes them from `probes` (url -> files). `kept` is keepPlan's answer. The
+ *  records of earlier plans stay, and so does anything else in the file. */
+export function nextReleaseHosts(list, release, config, probes = new Map(), kept) {
   const known = new Map(listedHosts(list).map(host => [host.url, host.files]));
   const hosts = config.assetHosts.map(({ name, base }) => {
     const files = probes.get(base) ?? known.get(base);
     if (!files) throw new Error(`Say which files to ask ${base} (${name}) for: --probe ${base} manifest.json,<a file the app uses>`);
     return { url: base, role: name, files };
   });
-  const next = { formatVersion: 1, live: { release, hosts }, rollback: list.live.release === release ? list.rollback : list.live };
+  const next = { ...list, live: { release, hosts }, rollback: list.live.release === release ? list.rollback : list.live };
+  if (kept) next.plans = { ...list.plans, [kept.release]: kept.record };
   return parseReleaseHosts(JSON.stringify(next));
 }
 

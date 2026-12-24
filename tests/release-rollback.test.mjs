@@ -24,11 +24,12 @@ function second() {
 
 async function site(t) {
   const lab = shardLab(), server = await listen(() => lab.served), repo = path.join(lab.root, 'repo');
+  const plans = ['plans-c', 'plans-e'].map(name => path.join(lab.root, name));
   t.after(() => { server.close(); lab.clean(); });
   const at = file => path.join(repo, file), write = (file, text) => { fs.mkdirSync(path.dirname(at(file)), { recursive: true }); fs.writeFileSync(at(file), text); };
   const git = (...args) => { const run = spawnSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', '-c', 'core.autocrlf=false', ...args], { cwd: repo, encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr); return run.stdout; };
-  const command = (...args) => spawnSync(process.execPath, ['scripts/release-hosts.mjs', ...args], { encoding: 'utf8', env: { ...process.env, RELEASE_ROOT: repo } });
+  const command = (...args) => spawnSync(process.execPath, ['scripts/release-hosts.mjs', ...args], { encoding: 'utf8', env: { ...process.env, RELEASE_ROOT: repo, RELEASE_PLANS: plans.join(path.delimiter) } });
   for (const name of ['icons', 'models', 'v0-0']) {
     fs.mkdirSync(path.join(lab.root, name)); fs.writeFileSync(path.join(lab.root, name, 'manifest.json'), '{}'); lab.served.set(name, path.join(lab.root, name));
   }
@@ -70,7 +71,7 @@ async function site(t) {
     return { ...made, goLive() { const run = command('bump', made.planFile, made.hostsFile); assert.equal(run.status, 0, run.stderr); git('commit', '-qam', `Release ${version}`); } };
   }
   const inUse = url => command('in-use', url);
-  return { lab, git, at, settings, list, everyFileLoads, health, release, inUse, fetcher };
+  return { lab, git, at, command, plans, settings, list, everyFileLoads, health, release, inUse, fetcher };
 }
 
 const reused = (s, release) => checkFrozenFiles(release.plan, { fetcher: s.fetcher, retries: [] });
@@ -97,6 +98,32 @@ test('v1 stays whole after v2 goes live, and reverting v2\'s bump alone brings i
   assert.deepEqual(snapshot(), asV1, 'the revert alone restores v1\'s settings');
   await s.everyFileLoads(v1); await s.health();
   for (const url of oldHosts) { const run = s.inUse(url); assert.equal(run.status, 1); assert.match(run.stderr, /by the live release v1/); }
+});
+
+test('going live keeps two copies of the plan and hosts file; either one brings them back, and a wrong one never does', async t => {
+  const s = await site(t), v1 = s.release('v1', first()); v1.goLive();
+  const v2 = s.release('v2', second(), [asPrevious(v1)]); v2.goLive();
+  const names = { plan: path.basename(v1.planFile), hosts: path.basename(v1.hostsFile) }, copy = (i, kind) => path.join(s.plans[i], 'v1', names[kind]);
+  assert.deepEqual(Object.keys(s.list().plans), ['v1', 'v2'], 'an earlier release\'s record stays');
+  for (const i of [0, 1]) assert.deepEqual(['plan', 'hosts'].map(k => digest(fs.readFileSync(copy(i, k)))), ['plan', 'hosts'].map(k => s.list().plans.v1[k].sha256));
+
+  let n = 0; const fetch = (dir = `back-${n++}`) => { const at = [`plan.json`, `hosts.json`].map(f => path.join(s.lab.root, dir, f)); return { at, ...s.command('fetch', 'v1', ...at) }; };
+  const good = back => { assert.equal(back.status, 0, back.stderr); assert.deepEqual(JSON.parse(fs.readFileSync(back.at[0])), v1.plan); assert.deepEqual(JSON.parse(fs.readFileSync(back.at[1])), v1.config); };
+  good(fetch());
+  const text = fs.readFileSync(copy(0, 'plan'), 'utf8');
+  fs.writeFileSync(copy(0, 'plan'), text.replace(/[0-9a-f]{64}/, '0'.repeat(64)));
+  let back = fetch('kept'); good(back); assert.match(back.stdout, /plans-e.*plans-c.* is damaged/, 'it says which copy to replace');
+  good(fetch('kept')); // the files are there now, and are checked again
+  // Git's line ends don't matter; a changed file at the target is refused and left alone.
+  fs.writeFileSync(back.at[1], fs.readFileSync(back.at[1], 'utf8').replaceAll('\n', '\r\n')); good(fetch('kept'));
+  fs.writeFileSync(back.at[0], '{}'); back = fetch('kept'); assert.equal(back.status, 1); assert.match(back.stderr, /is not the recorded/); assert.equal(fs.readFileSync(back.at[0], 'utf8'), '{}');
+  fs.rmSync(copy(1, 'plan'));
+  back = fetch(); assert.equal(back.status, 1); assert.match(back.stderr, /No good copy .*damaged.*missing.*UNCHANGED=upload/); assert.ok(!fs.existsSync(back.at[0]));
+  // Keeping it again repairs the lost copy but never writes over a different file.
+  const keep = () => s.command('keep', v1.planFile, v1.hostsFile);
+  assert.match(keep().stderr, /A different file is already kept/);
+  fs.rmSync(copy(0, 'plan')); assert.equal(keep().status, 0); good(fetch());
+  assert.match(s.command('fetch', 'v0', 'a.json', 'b.json').stderr, /No plan is recorded for v0/);
 });
 
 test('removing a host v2 leaves files on is caught before going live and within the hour after, in both states', async t => {

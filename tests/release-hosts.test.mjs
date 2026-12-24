@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { HOSTS_FILE, hostUsers, listProblems, listedHosts, nextReleaseHosts, parseReleaseHosts } from '../scripts/lib/release-hosts.mjs';
+import { digest } from '../scripts/lib/asset-shards.mjs';
 import { readDeployConfig } from '../scripts/lib/site-health.mjs';
 
 const real = () => parseReleaseHosts(fs.readFileSync(HOSTS_FILE, 'utf8'));
@@ -14,6 +15,17 @@ test('the committed list names exactly the hosts deploy.yml and the routes file 
   assert.deepEqual(listProblems(real(), readDeployConfig()), [],
     `run "node scripts/release-hosts.mjs bump PLAN HOSTS" (or "record NAME") when the site's hosts change, so ${HOSTS_FILE} follows`);
   for (const { url } of listedHosts(real())) assert.match(url, /^https:\/\/[0-9a-f]{8}\.the-finals-outfit(-chinals)?-assets\.pages\.dev\/$/);
+});
+
+test('the plan and hosts file of both releases are recorded, and the hosts files are the committed ones', () => {
+  const { live, rollback, plans } = real(), folders = fs.readdirSync('_docs').filter(name => name.startsWith('release-'));
+  for (const { release } of [live, rollback]) {
+    const { file, sha256 } = plans[release].hosts;
+    const committed = folders.map(folder => path.join('_docs', folder, file)).filter(f => fs.existsSync(f)).map(f => digest(fs.readFileSync(f, 'utf8').replaceAll('\r\n', '\n')));
+    assert.ok(committed.includes(sha256), `${release}: no committed ${file} has the recorded sha256`);
+  }
+  const list = real(); list.plans[live.release].plan.sha256 = 'x';
+  assert.throws(() => parseReleaseHosts(JSON.stringify(list)), /Invalid plan record/);
 });
 
 test('every kind of host is listed for both releases: icons, models, animations, scenes, Chinals and reconstruction', () => {
@@ -44,6 +56,7 @@ test('a host is found by URL, host name or label, and a typing mistake is not "f
 test('recording a release makes the live one the rollback, once', () => {
   const list = real(), config = readDeployConfig(), next = nextReleaseHosts(list, 'v-next', config);
   assert.deepEqual([next.live.release, next.rollback], ['v-next', list.live]);
+  assert.deepEqual(next.plans, list.plans);
   assert.deepEqual(nextReleaseHosts(next, 'v-next', config), next, 'running it again keeps the rollback');
   const added = { assetHosts: [...config.assetHosts, { name: 'FUTURE_BASE', base: 'https://abcdef01.example/' }] };
   assert.throws(() => nextReleaseHosts(list, 'v-next', added), /Say which files to ask https:\/\/abcdef01\.example\/ \(FUTURE_BASE\)/);

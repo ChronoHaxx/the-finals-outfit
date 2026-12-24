@@ -8,7 +8,8 @@
 #   UNCHANGED=upload bash _docs/release-2026-12-24/stage-local.sh
 #       A full release: every file is read from E: and staged for new hosts of its own. README.md says when.
 # Book the steward's slot first (README.md). A rerun continues from the step that failed; records are never overwritten.
-# DRY_RUN=1 stops before anything is copied.
+# DRY_RUN=1 stops before anything is copied. COPY_ONLY=1 stops after the copy: everything that reads E: is done by then, and
+# the next run plans and stages from C: alone (UNCHANGED=read is the exception: it plans from E:).
 set -u
 LOG=stage-local.log
 . "$(dirname "$0")/env.sh"
@@ -16,8 +17,11 @@ UNCHANGED="${UNCHANGED:-listed}"
 case "$UNCHANGED" in listed) NEED=5;; read) NEED=5;; upload) NEED=45;; *) echo "UNCHANGED is listed (default), read or upload. See README.md"; exit 1;; esac
 
 # 0. Pinned index, room to work, and the marker C:\work's sweep needs.
-MSG="$(check_controls "$SRC")" || { log "FAIL $MSG: the local index moved. Add the apply to release.json, or ask the coordinator"; exit 2; }
-log "$MSG"
+# After the copy, a later index on E: no longer matters: the copy is what ships, and it is checked below.
+if ! grep -q '"copied"' "$G/mirror-$V.log" 2>/dev/null; then
+  MSG="$(check_controls "$SRC")" || { log "FAIL $MSG: the local index moved. Add the apply to release.json, or ask the coordinator"; exit 2; }
+  log "$MSG"
+fi
 mkdir -p "$WORK" || exit 2
 FREE=$(node -p "const s=require('fs').statfsSync('$WORK'); Math.floor(s.bavail*s.bsize/1e9)")
 [ "$FREE" -ge $((200 + NEED)) ] || { log "FAIL $FREE GB free at $STAGING_ROOT; need $NEED for this and 200 left over"; exit 2; }
@@ -48,18 +52,16 @@ if [ "$UNCHANGED" = listed ]; then
   log "$MSG"
 fi
 
-# 3. Copy what planning reads. New files and the indexes, or in the other two modes every file is planned.
-COPY="$G/copy-$V.txt"
-if [ "$UNCHANGED" = upload ]; then cp "$NEEDED" "$COPY"
-else node $R/tools/copy-list.mjs new "$PREV_PLAN" "$NEEDED" "$COPY" > /dev/null || { log "FAIL copy list"; exit 4; }; fi
-[ -z "${DRY_RUN:-}" ] || { log "dry run: would copy $(wc -l < "$COPY") files from E: before planning. Nothing copied"; exit 0; }
-copy() { # list, name
-  log "copy from E: $2 ($(wc -l < "$1") files)"
-  node $R/tools/mirror-source.mjs "$1" "$SRC" "$MIRROR/public" > "$G/mirror-$2-$V.log" 2>&1 || { log "FAIL copy (mirror-$2-$V.log)"; exit 4; }
-  log "copied $(tail -n 1 "$G/mirror-$2-$V.log")"
-}
-copy "$COPY" plan
+# 3. Copy everything the new hosts will hold, in one go: one burst on the hard disk.
+COPY="$G/predicted-diff-$V.publish.txt"; [ "$UNCHANGED" = upload ] && COPY="$NEEDED"
+[ -z "${DRY_RUN:-}" ] || { log "dry run: would copy $(wc -l < "$COPY") files from E:. Nothing copied"; exit 0; }
+if ! grep -q '"copied"' "$G/mirror-$V.log" 2>/dev/null; then
+  log "copy from E: ($(wc -l < "$COPY") files)"
+  node $R/tools/mirror-source.mjs "$COPY" "$SRC" "$MIRROR/public" > "$G/mirror-$V.log" 2>&1 || { log "FAIL copy (mirror-$V.log)"; exit 4; }
+  log "copied $(tail -n 1 "$G/mirror-$V.log")"
+fi
 MSG="$(check_controls "$MIRROR/public")" || { log "FAIL in the copy: $MSG"; exit 4; }
+[ -z "${COPY_ONLY:-}" ] || { log "copy only: E: is no longer needed. Run again without COPY_ONLY to plan and stage"; exit 0; }
 
 # 4. The real plan, then the diff against v21 and the gate. "read" plans from E: itself, hashing every file there.
 if [ ! -e "$PLAN" ]; then
@@ -76,9 +78,9 @@ tail -n 25 "$G/gate-$V.log" | tee -a "$G/$LOG"
 [ $GATE -eq 0 ] || { log "GATE FAIL: nothing staged; report to the coordinator"; exit 6; }
 SHARDS="$(shards)"
 
-# 5. Copy the rest of what the new hosts will hold: old files that the indexes or the new files load from beside them.
-node $R/tools/copy-list.mjs publish "$PLAN" "$G/publish-$V.txt" > /dev/null || { log "FAIL publish list"; exit 4; }
-copy "$G/publish-$V.txt" publish
+# 5. Is all of it in the copy? A miss means the prediction and the plan disagree: stop, don't read the disk again unasked.
+MSG="$(node $R/tools/check-copy.mjs "$PLAN" "$MIRROR/public" 2>&1)" || { log "FAIL $MSG"; exit 6; }
+log "$MSG"
 
 # 6. Stage the leaves. Shard 0 (the control) needs the uploaded leaf hosts: run-upload.sh, after the user's go.
 for n in $(seq 1 $((SHARDS - 1))); do

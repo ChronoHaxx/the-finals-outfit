@@ -18,6 +18,8 @@ WORK="$STAGING_ROOT/$NAME"; MIRROR="$WORK/source"
 PLAN="$G/shard-plan-$V.json"
 [ -n "$NAME" ] && [ -n "$SRC" ] && [ -n "$PREV_HOSTS" ] || { echo "release.json did not load"; exit 9; }
 shards() { node -p "require('./$PLAN').shards.length"; } # new hosts only; the frozen ones are never staged or uploaded
+# Nothing uses the last release's plan before its sha256 is checked. A missing one comes back from a kept copy.
+MSG="$(node scripts/release-hosts.mjs fetch "$(rel r.previous.name)" "$PREV_PLAN" "$PREV_HOSTS" 2>&1)" || { echo "$MSG" | grep -m1 Error; exit 9; }
 log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$G/$LOG"; }
 staged() { echo "$WORK/$NAME-reconstruction-00$1"; }
 # Do the four index files under $1 have the shas this release is pinned to?

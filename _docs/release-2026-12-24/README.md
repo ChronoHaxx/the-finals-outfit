@@ -52,17 +52,21 @@ new ones. Session 602 found the cause and proposes a **code fix with no index ch
 
 ## Runbook
 
-**Frozen hosts.** v21's three hosts keep serving every unchanged file. v22 uploads two folders: a new control (the indexes
-and the files they need beside them) and one leaf of new files. Unchanged files keep their exact live address, so visitors'
+**Frozen hosts.** v21's three hosts keep serving every unchanged file. v22 publishes two folders, **about 750 MB** before
+compression: a new control (the indexes and the files they need beside them) and one leaf of new files. Unchanged files keep their exact live address, so visitors'
 browsers don't fetch them again.
 
 All commands are **Git Bash**, from `C:\work\the-finals-outfit\release-v22-2026-12-24`, this branch's checkout on the fast
 disk. `STAGING_ROOT` defaults to `C:\work\the-finals-outfit\release-staging\`; if you set it, use the same for both scripts.
 
 1. **Slot.** Ask the helm to book it with the steward. Figures in "Size and time".
-2. **Stage** (local only): `bash _docs/release-2026-12-24/stage-local.sh`. It checks the index, gates the prediction, lists
-   v21's files on E: (below), copies what v22 publishes to C:, plans, gates the real plan, then stages the leaf and checks it.
-   A rerun continues where it stopped. `DRY_RUN=1` in front stops before anything is copied. Two other modes:
+2. **Stage** (local only), in two runs, so the hard disk is read in one burst:
+   - `COPY_ONLY=1 bash _docs/release-2026-12-24/stage-local.sh` checks the index, gates the prediction, lists v21's files on
+     E: (below) and copies what v22 publishes to C:. After it, E: isn't needed.
+   - `bash _docs/release-2026-12-24/stage-local.sh` plans from the copy, gates the real plan, stages the leaf and checks it.
+
+   A rerun continues where it stopped. If the plan needs a file that wasn't copied, it stops rather than reading E: again.
+   `DRY_RUN=1` stops before the copy. Two other modes:
    - `UNCHANGED=read` makes the same release, but reads and hashes all 19 GB on E: instead of trusting sizes and dates.
    - `UNCHANGED=upload` makes a full release on hosts of its own (see "Which hosts must stay" for when).
 3. **Upload**, after the user's typed go and **not while the user is playing online**:
@@ -70,7 +74,8 @@ disk. `STAGING_ROOT` defaults to `C:\work\the-finals-outfit\release-staging\`; i
    It uploads the leaf, stages and uploads the control, then checks the new hosts and every file left on v21's hosts. Any
    failed check stops it before "done". Rerun it to go on.
 4. **Bump commit** on this branch: `node scripts/release-hosts.mjs bump <plan> <hosts file>`; "done" prints the exact command.
-   It writes `RECONSTRUCTION_BASE` in `deploy.yml`, the routes file and `scripts/release-hosts.json`. Add the records (hosts,
+   It keeps two copies of v22's plan, then writes `RECONSTRUCTION_BASE` in `deploy.yml`, the routes file and
+   `scripts/release-hosts.json`. Add the records (hosts,
    gate, checks) here. If the day has changed, move the two patch notes' ids and dates and the two "reviewed" lines in
    `ROADMAP.md`. **Keep the bump in a commit of its own files only, apart from the records:** the rollback reverts it.
 5. **Merge** this one PR when it shows CLEAN with green CI on that commit: `gh pr merge --merge --match-head-commit <full sha>`.
@@ -103,7 +108,7 @@ newer dates but the same bytes is fine; it is read and hashed to find out.
 | Listing | names, sizes and dates in about 1,860 folders on E: | about 5 s | 37 folders took 0.1 s |
 | Copy from E: | **5,096 files, 0.75 GB**, read once: 1,526 new (0.64 GB) and 3,570 for the control (0.11 GB) | 1 to 3 min | v21 read E: at 8 to 45 MB/s |
 | Plan, stage, check | C: only, about 1.5 GB kept | 1 to 2 min | the rehearsal took 38 s in all, with small stand-ins |
-| Upload | about 610 MB new; the rest the host already has | a few minutes | v21 sent 332 MB in 44 s |
+| Upload | about 750 MB to publish; an estimated 610 MB travels, because meshes are compressed and the host already has most of the control's files | a few minutes | v21 sent 332 MB in 44 s |
 | Checks on the new hosts | about 1 GB downloaded, mostly the new files | 2 to 5 min | 20 to 30 MB/s, measured on 400 files |
 | Every file left on v21's hosts | **50,375 header-only requests**, then 200 or more files downloaded | about 18 min at 12 at once | 900 requests, measured |
 | `UNCHANGED=read` instead of the listing | 51,967 files, 19 GB from E: | 8 to 20 min | v21's planner read 17.1 GiB in under 7 min |
@@ -120,9 +125,12 @@ them. Besides these, staging reads v21's three manifests (18.6 MB) from E:, and 
 - **v22 will need ten hosts:** its two new ones, v21's three (8dfa5134, 01b0e1a4, fd6c80d7), 2cbead71 (icons), a029b249
   (models), fd946744 (animations), 1d367244 (scenes) and 7c9add72 (Chinals).
 - **v20's three** (ec3f22af, 41925c06, 141bb377): keep them until v22 has settled. Reverting v22 makes v20 the rollback again.
-- **On this PC, keep** v21's plan (`scripts/generated/release-2026-12-01/shard-plan-v1.json`, not in Git) and hosts file: v21's
-  hosts can't be planned on or checked without them. Keep v21's three staged folders on E: too: staging the gated Worker
-  needs a local copy of every mesh host.
+- **On this PC, keep the plan and hosts file of every release whose hosts we keep.** Its hosts can't be reused or checked
+  without them, and at 33 MB each they are too big for a public repository. Two copies: `C:\work\the-finals-outfit\release-plans\`
+  and `E:\Coding\the-finals-outfit\scripts\generated\release-plans\`. `scripts/release-hosts.json` has their sha256. The bump
+  makes both copies, and both scripts here check the hash first and bring a missing file back. **With no good copy left, the
+  way out is `UNCHANGED=upload`.**
+- Keep v21's three staged folders on E: too: staging the gated Worker needs a local copy of every mesh host.
 
 **When to do a full release again** (`UNCHANGED=upload`): when a release would need more than eight reconstruction hosts. v22
 needs five, and each release like it adds one leaf, so that is about four releases away. Every host is one more connection
@@ -135,7 +143,7 @@ v22's; and put new files in new folders, because each new file in an existing fo
 
 **Before the go**, staging needs a time from the user or the steward. It downloads nothing.
 
-**Covers:** uploading v22's files to the asset host; the bump commit; merging this one PR into main, which deploys the
+**Covers:** uploading v22's files (about 750 MB before compression) to the asset host; the bump commit; merging this one PR into main, which deploys the
 site; the live checks; closing the six included PRs as merged.
 
 **Doesn't cover, each needs its own yes:**
