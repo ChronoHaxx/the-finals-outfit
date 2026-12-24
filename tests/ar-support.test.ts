@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  arFramebufferScale, chooseArRoute, facingYaw, quickLookAllowed, quickLookFlag, quickLookSupported, webXrArSupported,
-} from "../src/lib/ar-support";
+import { arFramebufferScale, chooseArRoute, facingYaw, quickLookSupported, webXrArSupported } from "../src/lib/ar-support";
+import { AR_OFFERED, WEBXR_FLAG, pageQuery, quickLookAllowed, quickLookFlag, webXrAllowed } from "../src/lib/ar-flag";
 
 // View in AR (3 Dec 2026): which route a device gets, the flag that keeps the Quick Look file route off unless the owner
 // turns it on, and the placement turn. The sessions themselves need a phone; these are the decisions around them.
@@ -69,13 +68,51 @@ test("WebXR wins where it exists; Quick Look only where allowed; otherwise no AR
   assert.equal(chooseArRoute(false, false, true), null, "desktop");
 });
 
-// Review of PR #158: the Guide said View in AR needs "a phone or tablet with AR", but the default build has no iPhone AR.
-test("the Guide's View in AR condition matches the build: Android unless Quick Look is on for everyone", async () => {
-  const { AR_VIEW_NEEDS, featureById, featureGuideStrings } = await import("../src/data/feature-guide");
-  const { BUILD_QUICK_LOOK_FLAG } = await import("../src/lib/ar-flag");
-  assert.equal(BUILD_QUICK_LOOK_FLAG, "off", "under Node, as in a build without the variable");
-  assert.equal(featureById("ar-view")?.needs, AR_VIEW_NEEDS.android);
-  assert.match(AR_VIEW_NEEDS.android, /Android/);
+// 24 Dec 2026: Android's View in AR has never run on a real phone, so an ordinary visit must not offer it. When it has,
+// WEBXR_FLAG becomes "on" and the first assertion here changes with it.
+test("Android's View in AR is offered only at an address that asks for it", () => {
+  assert.equal(WEBXR_FLAG, "query");
+  assert.deepEqual(AR_OFFERED, { webXr: false, quickLook: false }, "an ordinary visit");
+  assert.equal(webXrAllowed("query", ""), false);
+  assert.equal(webXrAllowed("query", "arview=1"), true);
+  assert.equal(webXrAllowed("query", "arview=0"), false);
+  assert.equal(webXrAllowed("query", "ar=h"), false, "a share link's class is not the flag");
+  assert.equal(webXrAllowed("query", "arquicklook=1"), false, "each route has its own flag");
+  assert.equal(webXrAllowed("off", "arview=1"), false);
+  assert.equal(webXrAllowed("on", ""), true);
+});
+
+test("the flag is read from both halves of the address, so other parameters cannot hide it", () => {
+  assert.equal(pageQuery({ search: "?arview=1", hash: "" }), "arview=1");
+  assert.equal(pageQuery({ search: "", hash: "#/?arview=1" }), "arview=1");
+  assert.equal(webXrAllowed("query", pageQuery({ search: "?reconstructed=1", hash: "#/?o=2.12gh&arview=1" })), true);
+  assert.equal(webXrAllowed("query", pageQuery({ search: "?arview=1", hash: "#/?o=2.12gh&ar=l" })), true, "beside a share link");
+  assert.equal(pageQuery({ search: "", hash: "#/credits" }), "");
+  assert.equal(pageQuery(undefined), "", "under Node");
+});
+
+test("a shared link leaves the test flags behind", async () => {
+  await import("./helpers/load-catalog");
+  const { buildShareUrl } = await import("../src/lib/share-url");
+  const { DEFAULT_BODY_TYPE } = await import("../src/lib/body-type");
+  const { DEFAULT_ARCHETYPE } = await import("../src/lib/archetype");
+  const look = { build: {}, bodyType: DEFAULT_BODY_TYPE, playerNumber: null, archetype: DEFAULT_ARCHETYPE };
+  for (const style of ["short", "names"] as const) {
+    const shared = new URL(buildShareUrl("https://example.test/app/?arview=1&arquicklook=1&reconstructed=1", look, style));
+    assert.equal(pageQuery(shared).includes("arview"), false, style);
+    assert.equal(pageQuery(shared).includes("arquicklook"), false, style);
+    assert.equal(shared.searchParams.get("reconstructed"), "1", `${style}: other parameters stay, as before`);
+  }
+});
+
+// Review of PR #158: the Guide described AR the visitor did not have. It now follows what the page offers.
+test("the Guide names only the AR this page offers, and says nothing when there is none", async () => {
+  const { AR_VIEW_NEEDS, arViewNeeds, featureById, featureGuideStrings } = await import("../src/data/feature-guide");
+  assert.equal(featureById("ar-view")?.only, "arView", "listed only where a route is offered");
+  assert.equal(featureById("ar-view")?.needs, undefined, "an ordinary visit");
+  assert.equal(arViewNeeds({ webXr: true, quickLook: false }), AR_VIEW_NEEDS.android);
+  assert.equal(arViewNeeds({ webXr: false, quickLook: true }), AR_VIEW_NEEDS.apple);
+  assert.equal(arViewNeeds({ webXr: true, quickLook: true }), AR_VIEW_NEEDS.anyPhone);
   const linted = featureGuideStrings().map(({ text }) => text);
   for (const text of Object.values(AR_VIEW_NEEDS)) assert.ok(linted.includes(text), `"${text}" is checked as public text`);
 });

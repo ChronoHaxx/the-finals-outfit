@@ -5,15 +5,13 @@ import { useEffect, useState } from "react";
 // Two routes, chosen by what the device can do (_docs/mobile-immersive-ar-2026-12-03/README.md has the sources):
 // - WebXR (Chrome on Android with Google Play Services for AR): an "immersive-ar" session renders the live three.js
 //   scene, with the same shaders and outfit, on a floor found by hit testing (components/ArView.tsx). Nothing is written
-//   to a file, so nothing new can be saved or shared.
+//   to a file, so nothing new can be saved or shared. Shown only with ?arview=1 until it has been tried on a real phone.
 // - AR Quick Look (iPhone and iPad Safari, which have no WebXR outside visionOS): a USDZ built on the device from the
 //   posed outfit (rig/ArQuickLook.ts). Quick Look's share sheet hands that file on (and since iOS 26 the file itself,
-//   not a link), which is a new downloadable copy of the assembled model. So it ships OFF and is the owner's call:
-//   VITE_AR_QUICK_LOOK = "on" | "query" (only with ?arquicklook=1) | anything else, off. The dev server also honours
-//   the query parameter.
+//   not a link), which is a new downloadable copy of the assembled model. So it ships OFF and is the owner's call.
+// Both flags are in lib/ar-flag.ts.
 
-import { BUILD_QUICK_LOOK_FLAG, quickLookAllowed } from "./ar-flag";
-export { quickLookAllowed, quickLookFlag, type QuickLookFlag } from "./ar-flag";
+import { AR_OFFERED } from "./ar-flag";
 
 export type ArRoute = "webxr" | "quick-look";
 
@@ -81,27 +79,16 @@ export function arFramebufferScale(canvasDpr: number, deviceDpr: number): number
   return Math.min(1, Math.max(0.5, canvasDpr / deviceDpr));
 }
 
-// Read once, when the app starts: a share link's tidy-up may rewrite the address before the viewer mounts. (import.meta.env
-// is undefined when tests import this file under Node.)
-const QUICK_LOOK_ON = typeof window !== "undefined" && quickLookAllowed(BUILD_QUICK_LOOK_FLAG,
-  window.location.search || hashQuery(window.location.hash), !!import.meta.env?.DEV);
-
-/** Which AR route this device and build offer, or null; settles after one async check (null meanwhile).
+/** Which AR route this device and page offer, or null; settles after one async check (null meanwhile).
  *  `quickLookInBuild`: the caller's build-time constant, false when the build left the Quick Look code out. */
 export function useArRoute(quickLookInBuild: boolean): ArRoute | null {
   const [route, setRoute] = useState<ArRoute | null>(null);
   useEffect(() => {
     let live = true;
-    const quickLookOn = quickLookInBuild && QUICK_LOOK_ON;
-    webXrArSupported(navigator as unknown as XrNavigator, window.isSecureContext)
+    const quickLookOn = quickLookInBuild && AR_OFFERED.quickLook;
+    (AR_OFFERED.webXr ? webXrArSupported(navigator as unknown as XrNavigator, window.isSecureContext) : Promise.resolve(false))
       .then(webXr => { if (live) setRoute(chooseArRoute(webXr, quickLookSupported(document, navigator), quickLookOn)); });
     return () => { live = false; };
   }, [quickLookInBuild]);
   return route;
-}
-
-// The builder is a hash router: a test address may carry its query after the hash (#/?arquicklook=1).
-function hashQuery(hash: string): string {
-  const at = hash.indexOf("?");
-  return at < 0 ? "" : hash.slice(at);
 }

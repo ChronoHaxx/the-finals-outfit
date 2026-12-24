@@ -6,7 +6,7 @@
 //
 // This page is public text: the build checks it with the roadmap's rules and the private denylist (vite.config.ts).
 
-import { BUILD_QUICK_LOOK_FLAG } from "../lib/ar-flag";
+import { AR_OFFERED, BUILD_QUICK_LOOK_FLAG } from "../lib/ar-flag";
 
 export interface Credit {
   name: string;
@@ -41,7 +41,9 @@ export const creditsLintExempt = (nameGameFileTools = NAME_GAME_FILE_TOOLS): str
 /** Whether this build carries AR Quick Look (src/lib/ar-flag.ts): only then does the page credit the pattern it follows. */
 export const QUICK_LOOK_CREDITED = BUILD_QUICK_LOOK_FLAG !== "off";
 
-export function creditSections(nameGameFileTools: boolean, quickLook = QUICK_LOOK_CREDITED): readonly CreditSection[] {
+/** `webXrAr`: whether this page offers Android's View in AR, whose pattern three.js's credit then names. */
+export function creditSections(nameGameFileTools: boolean, quickLook = QUICK_LOOK_CREDITED,
+  webXrAr: boolean = AR_OFFERED.webXr): readonly CreditSection[] {
   return [
     {
       id: "game",
@@ -166,7 +168,8 @@ export function creditSections(nameGameFileTools: boolean, quickLook = QUICK_LOO
         { name: "React and React DOM", by: "Meta Platforms, Inc. and affiliates", url: "https://react.dev/", licence: "MIT",
           what: "The interface." },
         { name: "three.js", by: "three.js authors", url: "https://threejs.org/", licence: "MIT",
-          what: "3D rendering. Its AR examples are the pattern View in AR follows to stand the contestant on a real floor." },
+          what: "3D rendering." + (webXrAr
+            ? " Its AR examples are the pattern View in AR follows to stand the contestant on a real floor." : "") },
         { name: "meshoptimizer", by: "zeux", url: "https://github.com/zeux/meshoptimizer", licence: "MIT",
           what: "Unpacks the compressed 3D files in your browser (its decoder comes with three.js). Also used offline to "
             + "compress them." },

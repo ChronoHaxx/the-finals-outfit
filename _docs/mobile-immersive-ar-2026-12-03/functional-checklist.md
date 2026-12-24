@@ -33,7 +33,7 @@ that is broken after AR.
   **View in AR** button. Expected: *Building the AR model* with progress, then AR Quick Look opens with the contestant
   on the floor, life-size, in the outfit shown (hair, layers, emissive parts). Note what looks wrong. If Quick Look did
   not open, tap the button again (it opens the model already built).
-- [ ] **4. Android Chrome AR:** wait for the contestant, tap **View in AR**, allow the camera. Expected: *Point the
+- [ ] **4. Android Chrome AR:** open the address with `?arview=1` before any `#` (steps 4 to 6), wait for the contestant, tap **View in AR**, allow the camera. Expected: *Point the
   camera at the floor*, then a white ring on the floor; tap: the contestant stands on the ring, life-size (about your
   height; a Heavy noticeably taller), facing you, animating, with a shadow if the look's sun casts one. Walk round
   them. **Move** picks another spot; **Exit AR** returns to the builder with the camera where it was.
@@ -45,8 +45,8 @@ that is broken after AR.
   not, with nothing cut off and the controls reachable; turning the phone during AR leaves no wrong-sized view.
 - [ ] **7. Android full screen and install:** full screen hides Chrome's bars; Chrome's menu offers Install app (or Add
   to Home screen), and the installed app opens without the address bar.
-- [ ] **8. Desktop:** the builder looks as before; no **View in AR** button; the Guide lists View in AR as needing an
-  Android phone or tablet; the Credits page names no iPhone AR (default build); full screen still shows the worded
+- [ ] **8. Desktop:** the builder looks as before; no **View in AR** button; neither the Guide nor the Credits page
+  mentions AR (they do with `?arview=1`); full screen still shows the worded
   **Exit full screen** button and Esc leaves.
 
 If something fails, stop at that step and report its number and what happened. Reply "1-8 pass" (using the actual

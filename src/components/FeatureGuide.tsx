@@ -3,6 +3,7 @@ import {
   FEATURES, FEATURE_GROUPS, POINTER_SHORTCUTS, TOUCH_SHORTCUTS, TOUR, TOUR_TEXT, type Feature, type GuideCondition,
   type GuideShortcut,
 } from "../data/feature-guide";
+import { AR_OFFERED } from "../lib/ar-flag";
 import { featureUsed, useDiscovery, useMarked, useTour } from "../lib/discovery";
 import { chinalsAvailable } from "../lib/site-mode";
 import { SHARE_PREVIEW_BASE } from "../lib/share-preview";
@@ -21,8 +22,12 @@ import { usePrivacyStore } from "../store/usePrivacyStore";
 // - the keys and gestures, the one thing worth reading as a list.
 // The words are in src/data/feature-guide.ts. A modal dialog over the builder, so opening it never reloads anything.
 
-const shown = (only: GuideCondition | undefined) =>
-  only === undefined || (only === "chinals" ? chinalsAvailable() : SHARE_PREVIEW_BASE !== "");
+const CONDITIONS: Record<GuideCondition, () => boolean> = {
+  chinals: chinalsAvailable,
+  sharePreview: () => SHARE_PREVIEW_BASE !== "",
+  arView: () => AR_OFFERED.webXr || AR_OFFERED.quickLook,
+};
+const shown = (only: GuideCondition | undefined) => only === undefined || CONDITIONS[only]();
 
 /** ? opens the guide and closes it again; never while typing, with a modifier, or over another dialog. */
 export function guideKeyAction(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "repeat" | "defaultPrevented" | "isComposing" | "target">,

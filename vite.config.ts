@@ -70,8 +70,8 @@ function creditsText(): Plugin {
     buildStart() {
       const privateTerms = parseDenylist(process.env.PUBLIC_TEXT_DENYLIST);
       const privateOnly = (problems: string[]) => problems.filter(problem => /private denylist/.test(problem));
-      // Both forms of the page: with and without the AR Quick Look credit (src/lib/ar-flag.ts), whichever this build shows.
-      const sections = [false, true].flatMap(quickLook => creditSections(NAME_GAME_FILE_TOOLS, quickLook));
+      // Every form of the page: with and without each AR route's credit (src/lib/ar-flag.ts), whichever a visitor sees.
+      const sections = [false, true].flatMap(ar => creditSections(NAME_GAME_FILE_TOOLS, ar, ar));
       const problems = [
         ...creditStrings(sections).flatMap(({ text, where }) => lintPublicText(text, where, privateTerms, creditsLintExempt())),
         ...sections.flatMap(section => section.credits).flatMap(credit =>

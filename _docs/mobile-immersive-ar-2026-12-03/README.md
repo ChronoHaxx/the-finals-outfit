@@ -125,6 +125,10 @@ a new downloadable copy of the assembled outfit, against the asset-lockdown wish
 only with `?arquicklook=1`; `on` turns it on for every iPhone and iPad. The dev server honours `?arquicklook=1`. The
 WebXR route makes no file and needs no decision.
 
+**Since 24 Dec 2026 Android's button is behind a link flag too:** only an address with `?arview=1` shows it, because it has
+never run on a real phone. Once the user's phone check passes, change `WEBXR_FLAG` in `src/lib/ar-flag.ts` to `"on"`. The
+Guide and the Credits page follow the flags, and share links drop both parameters.
+
 ## Checks (3 Dec 2026, head of the branch when this record was written)
 
 - `npm test`: 1217 pass, 8 fail (the known `public/models` and ski-blade fixture tests), 6 skipped.

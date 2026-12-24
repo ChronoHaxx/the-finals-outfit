@@ -58,8 +58,17 @@ test("the AR Quick Look credit shows only in a build with Quick Look, and both f
       .flatMap(({ text, where }) => lintPublicText(text, where, parseDenylist(process.env.PUBLIC_TEXT_DENYLIST), creditsLintExempt()));
     assert.deepEqual(problems, [], `quickLook=${quickLook}`);
   }
-  // Android's route is in every build, and three.js's credit says so.
-  assert.match(credits.find(c => c.name === "three.js")!.what, /View in AR/);
+});
+
+// 24 Dec 2026: Android's View in AR shows only at a test address, so only there does three.js's credit describe it.
+test("three.js's credit names View in AR only where the page offers it", () => {
+  const what = (webXrAr?: boolean) => creditSections(NAME_GAME_FILE_TOOLS, false, webXrAr).flatMap(s => s.credits)
+    .find(c => c.name === "three.js")!.what;
+  assert.equal(what(), "3D rendering.", "an ordinary visit");
+  assert.match(what(true), /^3D rendering\. .*View in AR/);
+  const problems = creditStrings(creditSections(NAME_GAME_FILE_TOOLS, true, true))
+    .flatMap(({ text, where }) => lintPublicText(text, where, parseDenylist(process.env.PUBLIC_TEXT_DENYLIST), creditsLintExempt()));
+  assert.deepEqual(problems, []);
 });
 
 test("every credit says what it is for, and links only over https", () => {

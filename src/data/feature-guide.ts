@@ -11,10 +11,10 @@
 // roadmap and the patch notes (vite.config.ts, `feature-guide-text`). Name a control the way the control names itself.
 // A hint is one line, starts with a verb, and says what the control does, not where it is.
 
-import { BUILD_QUICK_LOOK_FLAG } from "../lib/ar-flag";
+import { AR_OFFERED } from "../lib/ar-flag";
 
 /** A feature some deployments leave out; its entry is used only where the feature exists. */
-export type GuideCondition = "chinals" | "sharePreview";
+export type GuideCondition = "chinals" | "sharePreview" | "arView";
 
 /** The Guide sheet's groups, verbs in the order an outfit gets made. */
 export type FeatureGroup = "build" | "pose" | "light" | "shoot";
@@ -43,12 +43,15 @@ export interface Feature {
   only?: GuideCondition;
 }
 
-/** What brings up View in AR: Android's WebXR in every build; iPhone and iPad (AR Quick Look) only where the build turns
- *  it on for everyone (src/lib/ar-flag.ts; review of #158). Both forms are checked as public text. */
+/** What brings up View in AR, by the routes this page offers (src/lib/ar-flag.ts). With neither, the Guide leaves the
+ *  entry out. Every form is checked as public text. */
 export const AR_VIEW_NEEDS = {
   android: "An Android phone or tablet with AR",
+  apple: "An iPhone or iPad",
   anyPhone: "A phone or tablet with AR",
 } as const;
+export const arViewNeeds = (offered: { webXr: boolean; quickLook: boolean }): string | undefined =>
+  offered.webXr ? (offered.quickLook ? AR_VIEW_NEEDS.anyPhone : AR_VIEW_NEEDS.android) : offered.quickLook ? AR_VIEW_NEEDS.apple : undefined;
 
 export const FEATURES = [
   // Build
@@ -82,7 +85,7 @@ export const FEATURES = [
   { id: "hide-ui", group: "shoot", name: "Hide UI", hint: "Leave only the character on screen for a clean shot.", keys: ["H"] },
   { id: "full-screen", group: "shoot", name: "Full screen", hint: "Fill the whole screen with the character. Esc leaves." },
   { id: "ar-view", group: "shoot", name: "View in AR", hint: "Stand the contestant in your room at life size, through the camera.",
-    needs: BUILD_QUICK_LOOK_FLAG === "on" ? AR_VIEW_NEEDS.anyPhone : AR_VIEW_NEEDS.android },
+    needs: arViewNeeds(AR_OFFERED), only: "arView" },
   { id: "graphics", group: "shoot", name: "Graphics", hint: "Set quality, anti-aliasing and resolution, or show the frame rate." },
 ] as const satisfies readonly Feature[];
 

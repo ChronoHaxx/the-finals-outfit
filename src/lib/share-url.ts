@@ -9,6 +9,7 @@ import { ARCHETYPE_PARAM, archetypeFromShareCode, archetypeShareCode, DEFAULT_AR
 import { VIEW_PARAM, viewParams, type CameraView } from "./camera-view";
 import { PLAYER_NUMBER_PARAM, playerNumberFromShareCode, playerNumberShareCode } from "./player-number";
 import { LIGHTING_PARAM, lightingParams } from "./share-lighting";
+import { AR_PARAMS } from "./ar-flag";
 
 export type ShareStyle = "short" | "names";
 const shareCodes = derivedFromCatalog(() => {
@@ -48,7 +49,8 @@ export function buildShareUrl(currentUrl: string, look: ShareLook, style: ShareS
     const code = category + item;
     return [style === "names" ? `${nameSlug(getBrowseItem(id)?.name ?? id)}--${code}` : code];
   });
-  for (const key of ["outfit", "o", "look", BODY_TYPE_PARAM, ARCHETYPE_PARAM, PLAYER_NUMBER_PARAM, VIEW_PARAM, LIGHTING_PARAM, ...POSE_KEYS])
+  for (const key of ["outfit", "o", "look", BODY_TYPE_PARAM, ARCHETYPE_PARAM, PLAYER_NUMBER_PARAM, VIEW_PARAM, LIGHTING_PARAM, ...POSE_KEYS,
+    ...AR_PARAMS]) // a test address for View in AR (ar-flag.ts) stays with whoever opened it
     url.searchParams.delete(key);
   url.hash = "";
   const bodyType = bodyTypeShareCode(look.bodyType);

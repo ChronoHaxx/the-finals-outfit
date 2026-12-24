@@ -71,7 +71,8 @@ footer and the roadmap's footer. In short:
   Credits page names it only in such a build) opens its model the way
   model-viewer does, a file made in the page handed to AR Quick Look. On Android,
   View in AR follows three.js's AR examples to stand the contestant on a real
-  floor.
+  floor; until it has been tried on a real phone, the site shows it, and credits
+  it, only at an address ending in `?arview=1`.
 - **Open-source libraries in the site:** React, three.js, zeux's
   [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder (MIT; it comes
   with three.js and unpacks the compressed 3D files, and meshoptimizer also
