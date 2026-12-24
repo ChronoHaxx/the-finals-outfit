@@ -1,0 +1,10 @@
+fresh browser holds [ 'Outfit 1 rev1 generated=true' ]
+{
+  kind: 'refused',
+  message: 'This would make 101 saved outfits, and this browser keeps 100. Delete 1 outfit, then import again.'
+}
+followed the advice (deleted it): [ 'Outfit 1 rev1 generated=true' ]
+{
+  kind: 'refused',
+  message: 'This would make 101 saved outfits, and this browser keeps 100. Delete 1 outfit, then import again.'
+}

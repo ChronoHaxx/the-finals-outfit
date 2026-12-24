@@ -22,8 +22,8 @@ node C:\work\the-finals-outfit\release-v22-2026-12-24\_docs\release-2026-12-24\s
 ```
 
 Open the address it prints. If the welcome page shows, click **ENTER BUILDER**. Ctrl+C in that window stops it. It
-uploads nothing, and outfits you save there stay on that address, apart from your real ones. It opens only the new files
-from E:, by name; everything unchanged comes from the live site's hosts, so it needs the internet.
+uploads nothing, and outfits you save there stay on that address, apart from your real ones. The new files
+come from the copy on C:, and everything unchanged comes from the live site's hosts, so it needs the internet.
 
 ## Try it yourself
 

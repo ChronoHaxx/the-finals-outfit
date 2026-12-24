@@ -1,0 +1,47 @@
+# Found while reviewing v22, for after v22 (24 December 2026)
+
+Three independent reviews of what v22 changes (377666c against the live 2068b14), stopped early at the user's wish. The proof
+scripts are in `scripts/`, one folder per review. "Proven" means a script showed it; the rest was only read in the code.
+
+**With the coordinator, not on this list:** an undone import that travels back, a re-import after a rollback, a backup that can't
+bring back a deleted outfit, and the home-screen app's `id`. Those decide whether v22 is ready.
+
+## Saving outfits
+
+| Finding | Where | State |
+|---|---|---|
+| Renaming, then tapping outside the panel, loses the new name | `SavedOutfits.tsx:118` | Already live. Shown on a stand-in page; try once in a real browser |
+| At 100 outfits, edits to the unsaved draft are lost on reload | `useSavedOutfits.ts:268` | Already live. Proven |
+| If the browser's database hangs for one visit, importing a backup and editing it can replace newer work on the next visit | `outfit-storage.ts:367` | Old code, reachable through import since v22. Proven with a stand-in database |
+| 100 outfits can't be imported into a fresh browser: the automatic "Outfit 1" makes 101, and deleting it makes another | `outfit-transfer.ts:301` | New in v22. Proven |
+| Two deletes in a row leave one Undo; a second import drops the first one's Undo | `useSavedOutfits.ts` | Partly live. Proven |
+| An edit made while another tab's write is landing leaves the page until the next visit | `outfit-library.ts:857` | Already live, needs milliseconds. Proven |
+| A squad's name field may undo another tab's rename; "Add the builder's outfit" may drop pieces missing from the catalogue | `Squad.tsx`, `useSquads.ts` | Read only |
+
+## Phones
+
+| Finding | Where | State |
+|---|---|---|
+| iPhone home-screen app: the Guide's header and close button sit under the clock | `FeatureGuide.tsx:105` | New in v22. Read only; needs a phone |
+| Same app, full screen: the last 39 to 54 pixels of a tall panel are cut off, "Reset to Studio" among them | `ViewerPanel.tsx`, `CharacterViewer.tsx:574` | New in v22. Read only; needs a phone |
+| Upright phones: Graphics and Guide never get their "not tried yet" mark, because the hidden AR button takes a place | `discovery.ts:114` | New in v22, cosmetic. Proven |
+| A long lighting name pushes the full-screen button off the left edge at 360 to 375 pixels wide | the viewer's top row | Already live. Estimated widths |
+| The home-screen tip shows 43 words for 9 seconds, once | `hints.ts` | Read only |
+| `?arview=1`: a session that ends while it is still starting freezes the page | `ArView.tsx` | Proven with a stand-in device; probably can't happen in Chrome |
+| `?arview=1` on the dev server ends at once, so test AR on a built version | React's double mount in development | Proven |
+
+## Chest items
+
+| Finding | Where | State |
+|---|---|---|
+| Changing Masculine to Androgynous leaves a worn chest item about 17 mm from its place until the page reloads | `OutfitPass.ts`, about line 470: the item's key leaves out the body type | Already live. Proven |
+| On the top "Chain Reaction" the medal is pushed out 39.7 mm, and 4 of 11 pins reach the 40 mm limit; one edge may stand about 32 mm off the cloth | `PinSeat.ts` `MAX_LIFT` | New in v22. Measured, not looked at |
+| Medal half covered on the Wise-Wing poncho, a third on the Trentila commando jacket | `PinSeat.ts` | Measured, not compared with live, missing from "Known limits" |
+| Only the top and the outer layer count as cloth, so three tutus worn as lower body are left out; 28 garments lack the data and get no push | `CharacterRig.ts:446` | Read only |
+| The maple leaf's stem also dips into the coat's lapel | known limit | Seen by the coordinator |
+
+Not checked: cancelled or late loads, an emote during an outfit change, the Squad page with pins, the push's cost on a phone,
+video, tiled pictures, and a real .glb export.
+
+**To run a script again:** copy its folder to `scripts/generated/bughunt/`, where its imports expect it, and use `npx tsx` from the
+repository's root. `saves/02` also needs the live library: `git show 2068b14:src/lib/outfit-library.ts` as `v21-outfit-library.ts`.

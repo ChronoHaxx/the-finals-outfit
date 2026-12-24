@@ -4,7 +4,7 @@
 // from v21's live hosts, so the hard disk is hardly read. Nothing is uploaded, and no visit is counted: no analytics
 // or share-preview address is set.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,6 +16,9 @@ const release = JSON.parse(readFileSync(path.join(here, 'release.json'), 'utf8')
 const local = new Set([...Object.keys(release.controls),
   ...readFileSync(path.join(here, 'expected-lists.tsv'), 'utf8').split(/\r?\n/).filter(Boolean).map(row => row.split('\t')[0])]);
 const { owners } = JSON.parse(readFileSync(path.join(root, release.previous.plan), 'utf8'));
+// The staging copy on the fast disk holds all of them once it exists (stage-local.sh), so the hard disk stays quiet.
+const copy = path.join(process.env.STAGING_ROOT || 'C:/work/the-finals-outfit/release-staging', release.name, 'source/public');
+const source = [...local].every(rel => existsSync(path.join(copy, rel))) ? copy : release.source;
 const hosts = Object.values(release.previous.hosts).map(id => `https://${id}.the-finals-outfit-assets.pages.dev/`);
 
 // The live site's own hosts (deploy.yml), except that every reconstruction file is asked of this server.
@@ -35,7 +38,7 @@ const models = { name: 'v22-models', configureServer(server) {
       res.setHeader('Content-Type', types[rel.split('.').pop()] ?? 'application/octet-stream');
       res.setHeader('Cache-Control', cache); res.setHeader('Content-Length', body.length); res.end(req.method === 'HEAD' ? undefined : body); };
     try {
-      if (local.has(rel)) { const body = await readFile(path.join(release.source, rel)); count.disk++; count.diskMB += body.length / 1e6; return send(200, body); }
+      if (local.has(rel)) { const body = await readFile(path.join(source, rel)); count.disk++; count.diskMB += body.length / 1e6; return send(200, body); }
       if (owners[rel] === undefined) return send(404, Buffer.from('not in v22'));
       const hosted = await fetch(hosts[owners[rel]] + rel); count.hosted++;
       return send(hosted.status, Buffer.from(await hosted.arrayBuffer()), hosted.ok ? 'max-age=3600' : 'no-cache');
@@ -47,5 +50,5 @@ const server = await createServer({ root, configFile: path.join(root, 'vite.conf
   server: { host: '127.0.0.1', port, strictPort: true, watch: { ignored: ['**/scripts/generated/**', '**/_docs/**'] } } });
 await server.listen();
 const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-console.log(`v22 review build ${head}: open ${origin}?reconstructed=1   (Ctrl+C stops it)`);
+console.log(`v22 review build ${head}: open ${origin}?reconstructed=1   (Ctrl+C stops it)\nnew files come from ${source}`);
 setInterval(() => console.log(`so far: ${count.disk} files (${count.diskMB.toFixed(0)} MB) from this PC, ${count.hosted} from the live hosts`), 60_000).unref();

@@ -1,0 +1,3 @@
+on screen: {"kind":"draft","draft":{"name":"Random outfit","slots":{"face":"head-face-01-base","headwear":"attachment-pumpkinhead-hat"},"labels":{"head-face-01-base":"Face 01 Base","attachment-pumpkinhead-hat":"Underworld Outcast"},"generated":false,"bodyType":"masculine","archetype":"medium","reason":"cap","edited":true}} status saving
+journal keys [] stored 1
+after reload: {"kind":"record","id":"18e8c0b9-8ea3-4f84-aa70-67d6875855c6"} hat null

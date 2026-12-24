@@ -1,0 +1,9 @@
+--- A: import added outfits, was undone; that browser is then exported
+home undo { undone: 3, changedSince: 0 }
+safari preview: { added: 1, deleted: 3 } deleted: [ 'Red', 'Blue', 'Green' ]
+safari now has: [["Made at home",{"face":"h"}]]
+--- B: import updated an outfit, was undone; that browser is then exported
+phone import { updated: 1 }
+phone after undo: [["Look",{"face":"OLD"}]]
+desk preview: { updated: 1 } before: [["New name",{"face":"NEW WORK","hat":"NEW HAT"}]]
+desk after: [["Look",{"face":"OLD"}]]
