@@ -1,6 +1,6 @@
 import { gunzipSync } from 'node:zlib';
-import { digest, frozenSources, shardHosts, validateShardPlan } from './asset-shards.mjs';
-import { joinBase } from '../../src/lib/asset-routing.mjs';
+import { digest, frozenSources, routedShard, shardHosts, validateShardPlan } from './asset-shards.mjs';
+import { isReconstructionPath, joinBase } from '../../src/lib/asset-routing.mjs';
 
 // A manifest row against a planned file. A gzip-published mesh pins its source in the row; anything else is the source.
 const isSource = (row, node) => (row.encoding ? row.sourceSha256 : row.sha256) === node.sha256
@@ -89,6 +89,14 @@ export async function verifyShardRelease(plan, config, fetcher = fetch, { previo
     report.push({ shard: name, baseUrl: hosts[id], manifestSha256: pinned,
       ...(frozen ? { frozen: true, planSha256, usedFiles: used.length } : {}), declaredFiles: shard.paths.length, sampled });
   }
-  return { planSha256: config.planSha256, verifiedAt: new Date().toISOString(), shards: report,
+  // A file this release dropped is still on its earlier host, so its route leads to a new one, which must answer 404. A
+  // Pages site without a 404.html answers a missing path with its index page and a 200, which the app would take for the file.
+  const dropped = [...new Set((plan.frozen ?? []).flatMap(f => frozenSources(plan, previous).get(f.id).shard.paths))]
+    .filter(path => !plan.nodes[path] && isReconstructionPath(path));
+  for (const path of dropped) {
+    const url = joinBase(hosts[routedShard(plan.prefixShards, path)], path), response = await fetcher(url, { method: 'HEAD' });
+    if (response.status !== 404) throw new Error(`Dropped file must be a 404, got HTTP ${response.status}: ${url}`);
+  }
+  return { planSha256: config.planSha256, ...(plan.frozen ? { droppedFiles: dropped.length } : {}), verifiedAt: new Date().toISOString(), shards: report,
     scope: 'Exact staged manifest and planned membership/hashes, with downloaded representative files. Not an exhaustive byte download or physical-device acceptance.' };
 }

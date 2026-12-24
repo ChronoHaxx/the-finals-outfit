@@ -340,6 +340,18 @@ test('a frozen manifest must name the old plan and hold every file this release 
   ]) await assert.rejects(verifyOn(change), message, String(change));
 });
 
+test('a file the release dropped must be a 404 on the new control host, not a page and not the old file', async t => {
+  const { l, one, two, verify } = hosted(t), url = `https://v2-0.example/${RETIRED}`;
+  l.requests.length = 0;
+  assert.equal((await verify()).droppedFiles, 1);
+  assert.deepEqual(l.requests.filter(r => r.endsWith(RETIRED)), [`HEAD ${url}`]);
+  // A host with no 404 page answers with its index; one that got the file by mistake answers with the file.
+  const page = (input, init) => String(input) === url ? new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) : l.serve(input, init);
+  await assert.rejects(verify(two, [one.plan], page), new RegExp(`Dropped file must be a 404, got HTTP 200: ${url}`));
+  const file = path.join(l.served.get('v2-0'), RETIRED); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'retired');
+  await assert.rejects(verify(), /Dropped file must be a 404, got HTTP 200/);
+});
+
 test('a file missing or altered on a frozen host fails the download check', async t => {
   const { one, verify, oldLeaf } = hosted(t), sampled = (await verify()).shards[3].sampled.find(p => p.endsWith('.bin')), file = path.join(oldLeaf, sampled);
   const bytes = fs.readFileSync(file);
