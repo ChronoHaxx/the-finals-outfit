@@ -86,7 +86,7 @@ function IntroContent({ fresh }: { fresh: number }) {
       // The event is queued, so it can arrive after a remount has reopened the dialog: act only if
       // the dialog really is closed now.
       onClose={() => { if (!closing && !dialog.current?.open) { writeSeen(LATEST_CHANGELOG_ID); hide(); } }}
-      className={`fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-ink-950 p-0 text-fg transition-opacity duration-150
+      className={`fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-ink-950 px-0 pt-(--frame-top) pb-(--frame-bottom) text-fg transition-opacity duration-150
         ${closing ? "opacity-0" : "animate-fade"}`}>
       {/* Set dressing: hatching and one red key light. Static, so it costs nothing per frame. */}
       <div aria-hidden="true" className="stripes pointer-events-none fixed inset-0" />
@@ -95,7 +95,7 @@ function IntroContent({ fresh }: { fresh: number }) {
 
       <div className="relative flex min-h-full flex-col">
         {/* Broadcast ticker */}
-        <div className="sticky top-0 z-10 flex h-11 shrink-0 items-center gap-3 border-b border-line bg-ink-950/95 pl-5 pr-2 sm:pl-8">
+        <div className="sticky top-(--frame-top) z-10 flex h-11 shrink-0 items-center gap-3 border-b border-line bg-ink-950/95 pl-5 pr-2 sm:pl-8">
           <span className="hud flex shrink-0 items-center gap-1.5 text-finals">
             <span aria-hidden="true" className="size-1.5 animate-blink rounded-full bg-finals" />On air
           </span>

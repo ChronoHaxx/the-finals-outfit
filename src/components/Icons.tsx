@@ -14,6 +14,15 @@ export function HangerIcon({ className, size = 16 }: IconProps) {
   </svg>;
 }
 
+/** View in AR: a box standing in a camera frame's corners. */
+export function ArIcon({ className, size = 16 }: IconProps) {
+  return <svg {...base(size, className)}>
+    <path d="M1.8 4.6V1.8h2.8M11.4 1.8h2.8v2.8M14.2 11.4v2.8h-2.8M4.6 14.2H1.8v-2.8" />
+    <path d="M8 4.6 11 6.2v3.6L8 11.4 5 9.8V6.2L8 4.6Z" />
+    <path d="M5 6.2 8 7.8l3-1.6M8 7.8v3.6" />
+  </svg>;
+}
+
 export function DiceIcon({ className, size = 16 }: IconProps) {
   return <svg {...base(size, className)}>
     <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
