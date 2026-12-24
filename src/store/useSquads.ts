@@ -116,9 +116,31 @@ function currentOrNewSquad(lib: SquadLibrary): string | null {
   return created.id;
 }
 
-/** An outfit-shaped source for a new contestant: a saved outfit record, or the builder's outfit on screen. */
+/** An outfit-shaped source for a new contestant: a saved outfit record, or the builder's outfit on screen. Any other
+ *  outfit field (the archetype, say) is copied into the contestant as it is (lib/squad-library.ts contestantFromOutfit). */
 export interface OutfitSource { slots: SlotMap; labels?: SlotMap; bodyType?: string; playerNumber?: number | null;
   name: string; outfitId?: string; [field: string]: unknown }
+
+/** The builder's outfit as it is on screen (useBuildStore's state), read once. */
+export interface BuilderOutfit {
+  build: Readonly<Record<string, string | null | undefined>>;
+  bodyType: string;
+  playerNumber: number | null;
+  archetype: string;
+}
+
+/** The builder's outfit as a contestant source: the saved record when one is current (its labels and any fields this
+ *  version does not know come along), else the unsaved draft's pieces. What is on screen wins over the record: the
+ *  pieces, the body type, the player number and the class (2 Dec 2026: an unsaved Heavy outfit came in as Medium). */
+export function builderOutfitSource(outfit: BuilderOutfit,
+  saved: { record?: Record<string, unknown> & { id: string; name: string }; draft?: { labels?: SlotMap; name?: string } } = {}): OutfitSource {
+  const { build, bodyType, playerNumber, archetype } = outfit;
+  const slots: SlotMap = Object.fromEntries(Object.entries(build).filter((e): e is [string, string] => !!e[1]));
+  const { record, draft } = saved;
+  if (record) return { ...record, slots, bodyType, playerNumber, archetype, name: record.name, outfitId: record.id };
+  return { slots, ...(draft?.labels ? { labels: draft.labels } : {}), bodyType, playerNumber, archetype,
+    name: draft?.name ?? "Builder outfit" };
+}
 
 /** A copy of the outfit joins the current squad (a new one when there is none) at the next free spot; false at a cap. */
 export function addContestant(source: OutfitSource): boolean {

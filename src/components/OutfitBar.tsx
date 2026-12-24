@@ -6,7 +6,7 @@ import { useBuildStore } from "../store/useBuildStore";
 import { assetUrl } from "../lib/assets";
 import { buildShareUrl } from "../lib/share-url";
 import { randomizeBuild } from "../lib/randomize";
-import { issueUrl, type IssueItem } from "../lib/issue-report";
+import { bodyLabel, issueUrl, type IssueItem } from "../lib/issue-report";
 import { getReconstructionReview, REVIEW_LABELS } from "../lib/reconstruction-status";
 import { useReconstructionProgress } from "../context/ReconstructionProgress";
 import { REPOSITORY_URL } from "./ProjectLinks";
@@ -15,8 +15,8 @@ import { OutfitNotices, OutfitSwitcher, OutfitToast } from "./SavedOutfits";
 import { DiceIcon, FlagIcon, LockIcon, ResetIcon } from "./Icons";
 import { randomiseOutfit, resetOutfit } from "../store/useSavedOutfits";
 import { hideBroken } from "../lib/hide-broken";
-import { BODY_TYPE_LABELS, shownBodyType, VISITOR_BODY_TYPES } from "../lib/body-type";
-import { ARCHETYPE_LABELS, archetypeOf, bodyTypeSupportsArchetype } from "../lib/archetype";
+import { BODY_TYPE_LABELS, VISITOR_BODY_TYPES } from "../lib/body-type";
+import { ARCHETYPE_LABELS, archetypeOf, bodyTypeOn, bodyTypeSupportsArchetype } from "../lib/archetype";
 import { useArchetypeChoices } from "./useArchetypeChoices";
 import PlayerNumberControl from "./PlayerNumberControl";
 import { useFeature } from "../lib/discovery";
@@ -69,11 +69,13 @@ export default function OutfitBar() {
       ({ slot, id: item.id, name: item.name, status: REVIEW_LABELS[statusOf(item)] }));
     let shareUrl = window.location.href; // an item without a stable share ID cannot be encoded
     try { shareUrl = buildShareUrl(window.location.href, { build, bodyType, playerNumber, archetype }); } catch { /* keep the current address */ }
+    // The class and body type as this bar shows them (the class pickers below), e.g. "Heavy · Masculine".
     const report = (focus?: IssueItem) => issueUrl({ repositoryUrl: REPOSITORY_URL, shareUrl,
-      items, focus, catalog: DEVELOPER_CATALOG ? "developer" : "public", userAgent: navigator.userAgent,
+      items, focus, body: bodyLabel(shownArchetype, bodyType), catalog: DEVELOPER_CATALOG ? "developer" : "public",
+      userAgent: navigator.userAgent,
       viewport: { width: window.innerWidth, height: window.innerHeight, pixelRatio: window.devicePixelRatio } });
     return { all: report(), bySlot: new Map(items.map(item => [item.slot, report(item)])) };
-  }, [build, bodyType, playerNumber, archetype, workedOn, state]); // equipped and statusOf are derived from exactly these
+  }, [build, bodyType, playerNumber, archetype, shownArchetype, workedOn, state]); // equipped and statusOf are derived from exactly these
 
   return (
     <div className="relative flex flex-col gap-3 border-b border-line bg-ink-950 px-3 py-3 lg:border-b-0 lg:border-t lg:bg-ink-900 lg:px-4">
@@ -121,8 +123,7 @@ export default function OutfitBar() {
             // The game offers some body types on Medium only (Androgynous): on another class they cannot be picked, and
             // an outfit that has one renders as Masculine there (the outfit keeps its own choice for Medium).
             const offered = bodyTypeSupportsArchetype(id, shownArchetype);
-            const shown = bodyTypeSupportsArchetype(shownBodyType(bodyType), shownArchetype) ? shownBodyType(bodyType) : "masculine";
-            const checked = shown === id;
+            const checked = bodyTypeOn(bodyType, shownArchetype) === id;
             return <button key={id} type="button" role="radio" aria-checked={checked} disabled={!offered}
               title={offered ? undefined : `${BODY_TYPE_LABELS[id]} is Medium only in the game`} onClick={() => setBodyType(id)}
               className={`h-8 px-3 text-[13px] font-semibold uppercase tracking-[0.02em] [font-stretch:87.5%] transition-colors

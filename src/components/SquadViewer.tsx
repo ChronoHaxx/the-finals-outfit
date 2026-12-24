@@ -26,6 +26,8 @@ import { AUTOMATED } from "../lib/automation";
 import { SLOTS } from "../lib/slots";
 import { migrateBuildSlots } from "../lib/outfit-slots";
 import { DEFAULT_BODY_TYPE } from "../lib/body-type";
+import { archetypeAccess, archetypesFor, classToBuild, classUnavailableNotice, missingOnClassNotice } from "../lib/archetype";
+import { classRigFor } from "../rig/Archetype";
 import { getDownloadProgress, subscribeDownloadProgress } from "../lib/load-progress";
 import { clockFrozen, clockHeldStill, frameClock } from "../lib/frame-clock";
 import { useLightingStore } from "../lib/lighting-store";
@@ -44,14 +46,19 @@ const SOURCE_BODY_URL = DEV.reconstructed && DEV.sourceMeshes && DEV.sourceAssem
   ? modelUrl("models/reconstructed-meshes-v2/SK_Body_M.glb") : undefined;
 const NAIL_MASK_URL = modelUrl("models/decals/_shared/nailmask.webp");
 const FACE_BODY_HIDE_URL = modelUrl("models/decals/_shared/bodyhide-face.webp");
+const ASSEMBLY_URL = modelUrl("models/reconstructed-assemblies-v1");
+// (2 Dec 2026) The classes this visitor may see, as the builder has them (CharacterViewer): a contestant whose class is
+// not among them is built as Medium.
+const ARCHETYPES = archetypesFor(archetypeAccess());
 const STABLE_PREVIEW = DEV.reconstructed && DEV.temporal && !DEV.debugAlbedo && DEV.surfaceView === "lit";
 // The default view holds three contestants 1.2 m apart, head to toe, hands included (Phase 3 brings Frame all).
 // The builder's dev ?cam=px,py,pz,tx,ty,tz frames this view too (captures, probes).
 const CAMERA_POSITION: [number, number, number] = DEV.cam ? [DEV.cam[0], DEV.cam[1], DEV.cam[2]] : [0, 1.05, 5.2];
 const CAMERA_TARGET: [number, number, number] = DEV.cam ? [DEV.cam[3], DEV.cam[4], DEV.cam[5]] : [0, 0.95, 0];
 
-/** What the squad page shows of one contestant while it loads. */
-export interface MemberStatus { loading: boolean; error: string | null }
+/** What the squad page shows of one contestant while it loads. `notice`: a class this viewer cannot build (shown as
+ *  Medium) or pieces its class cannot wear yet, in the builder's words. */
+export interface MemberStatus { loading: boolean; error: string | null; notice: string | null }
 
 // One contestant's animator, as the frame driver and the still view see it.
 interface Driven { animator: RigAnimator; yaw: () => number; lastAzimuth: { current: number | null } }
@@ -148,23 +155,37 @@ function SquadMember({ contestant, canLoad, clipFiles, driven, onStatus }: {
   const report = useRef(onStatus);
   report.current = onStatus;
 
+  // (2 Dec 2026) The contestant's class: the archetype its outfit carried (an outfit field, copied with the rest:
+  // lib/squad-library.ts contestantFromOutfit), built as the builder builds it. Before this every contestant was Medium.
+  // A class the index cannot build stays Medium and says so; the placement is unchanged (floor position and a turn),
+  // since a class body stands on the same floor point.
+  const requested = classToBuild(contestant.archetype, ARCHETYPES);
+  const [classNotice, setClassNotice] = useState<string | null>(null);
+  const [itemsNotice, setItemsNotice] = useState<string | null>(null);
   useEffect(() => {
     if (!allowed) return;
     let cancelled = false;
     rig.setPose(DEV.pose ?? "idle");
-    rig.loadBody(BODY_URL, SOURCE_BODY_URL).then(() => !cancelled && setReady(true)).catch(e => {
-      console.error(e);
-      if (cancelled) return;
-      setError("Couldn’t load this contestant.");
-      setBusy(false);
-    });
+    setClassNotice(null);
+    classRigFor(requested, !!SOURCE_BODY_URL, ASSEMBLY_URL)
+      .then(archetype => {
+        if (cancelled) return;
+        if (requested !== "medium" && !archetype) setClassNotice(classUnavailableNotice(requested));
+        return rig.loadBody(BODY_URL, archetype ? archetype.bodyUrl : SOURCE_BODY_URL, archetype);
+      })
+      .then(() => !cancelled && setReady(true)).catch(e => {
+        console.error(e);
+        if (cancelled) return;
+        setError("Couldn’t load this contestant.");
+        setBusy(false);
+      });
     return () => {
       cancelled = true;
       rig.dispose();
       setReady(false);
       outfitState.current = newOutfitPassState();
     };
-  }, [rig, allowed]);
+  }, [rig, allowed, requested]);
 
   // The outfit copy, diffed against what the rig wears (the same pass the builder runs).
   const slotsKey = JSON.stringify(contestant.slots);
@@ -178,7 +199,8 @@ function SquadMember({ contestant, canLoad, clipFiles, driven, onStatus }: {
     const controller = new AbortController();
     const prepared: OutfitPassControl["prepared"] = {};
     runOutfitPass(rig, build, bodyType, outfitState.current, { cancelled: () => cancelled, signal: controller.signal, prepared },
-      { setError, setMissingFittingData: () => undefined, setHasRecoveredPreview: () => undefined }).catch(e => {
+      { setError, setMissingFittingData: () => undefined, setHasRecoveredPreview: () => undefined,
+        setClassUnavailable: (archetype, names) => setItemsNotice(missingOnClassNotice(archetype, names)) }).catch(e => {
       if (cancelled) return;
       console.error(e);
       setError("Couldn’t dress this contestant.");
@@ -195,7 +217,9 @@ function SquadMember({ contestant, canLoad, clipFiles, driven, onStatus }: {
 
   useEffect(() => { setPlayerNumber(contestant.playerNumber ?? null, owner); }, [owner, contestant.playerNumber]);
   const settled = (ready && !busy) || (!!error && !busy);
-  useEffect(() => { report.current(id, { loading: allowed && !settled, error, settled }); }, [id, allowed, settled, error]);
+  const notice = [classNotice, itemsNotice].filter(Boolean).join(" ") || null;
+  useEffect(() => { report.current(id, { loading: allowed && !settled, error, notice, settled }); },
+    [id, allowed, settled, error, notice]);
 
   const animator = useRigAnimator(animationsBaseUrl(), clipFiles);
   const { x, z, yaw } = contestant.place;
@@ -226,7 +250,7 @@ export default function SquadViewer({ contestants, onStatus }: {
   const [statuses, setStatuses] = useState<Record<string, MemberStatus & { settled: boolean }>>({});
   const report = useCallback((id: string, status: MemberStatus & { settled: boolean }) => setStatuses(all =>
     all[id]?.loading === status.loading && all[id]?.error === status.error && all[id]?.settled === status.settled
-      ? all : { ...all, [id]: status }), []);
+      && all[id]?.notice === status.notice ? all : { ...all, [id]: status }), []);
   const allSettled = contestants.every(c => statuses[c.id]?.settled);
   // Where each contestant stands: the sun's shadow camera and the contact shadow are fitted to these (ViewerStage.tsx).
   const spotsKey = contestants.map(c => `${c.place.x},${c.place.z}`).join(";");
