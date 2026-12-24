@@ -174,7 +174,7 @@ export interface ImportCounts {
   /** Missing what a merge needs: skipped. */
   skipped: number;
   /** Of the counts above, outfits this file brought in before and an Undo took out again: importing brings them in again
-   *  (a bring-back too, without ticking it a second time: the visitor chose it once). */
+   *  (not a bring-back: that one is offered, unticked, like the first time). */
   undone: number;
 }
 
@@ -252,17 +252,17 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
     if (theirUndo?.added) continue; // that browser undid the import that brought this outfit: it says nothing about it
     if (copied.has(copyKey(theirs.id, theirs.rev, theirs.writer))) { counts.same++; continue; } // copied by an earlier import
     const undone = here && undoneImportOf(here);
-    if (here && undone && descendsFrom(theirs, undone)) {
+    if (here && undone && contains(theirs, undone) && (undone.added || here.deletedAt === undefined || !theirsLive)) {
       // This file's revision (or a later one) was imported here and then undone, and nothing changed since the Undo:
-      // importing it again brings it in again, as a new revision past the Undo (never a revision going backwards).
+      // importing it again brings it in again, as a new revision past the Undo (never a revision going backwards). Not a
+      // file that undid it too: its copy stands where that Undo went back to. Nor a bring-back undone here: ask again.
       if (sameOutfit(here, theirs)) { counts.same++; continue; }
       counts.undone++;
       const hereLive = here.deletedAt === undefined;
       merge(theirs, here);
       if (hereLive && theirsLive) { counts.updated++; names.updated.push(theirs.name); }
       else if (hereLive) { counts.deleted++; names.deleted.push(here.name); delta--; }
-      else if (theirsLive && undone.added) { counts.added++; names.added.push(theirs.name); taken.push(theirs.name); delta++; }
-      else if (theirsLive) { counts.restored++; names.restored.push(theirs.name); taken.push(theirs.name); delta++; }
+      else if (theirsLive) { counts.added++; names.added.push(theirs.name); taken.push(theirs.name); delta++; }
       else counts.noted++;
       continue;
     }

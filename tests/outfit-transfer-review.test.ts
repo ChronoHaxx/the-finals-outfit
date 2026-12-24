@@ -366,7 +366,7 @@ test('protection: a record written back after storage was cleared under an open 
 // Browser check (5 Dec): Undo of a brought-back outfit stranded it. The Undo's mark named the merge revision this tab
 // wrote, not the file's revision, so importing the same file again read the Undo as newer work.
 
-test('review 6: after undoing a brought-back outfit, the same file offers it again (no tick), also after undoing that', async () => {
+test('review 6: after undoing a brought-back outfit, the same file offers it again, unticked, also after undoing that', async () => {
   const b = browser('b');
   const tab = await b.open();
   tab.create({ name: 'Outfit 1', slots: { face: '1' } });
@@ -394,10 +394,12 @@ test('review 6: after undoing a brought-back outfit, the same file offers it aga
 
   for (const round of ['after undoing the bring-back', 'after undoing the re-import']) {
     const again = await b.open(); // after a reload too
-    const p = plan(again, file);
-    assert.equal(p.counts.keptLocal, 0, `${round}: never "newer here" when only an Undo is newer`);
-    assert.equal(p.counts.restored, 1, `${round}: offered again, without ticking bring back again`);
-    assert.equal((p.counts as { undone?: number }).undone, 1, `${round}: the summary says it was imported and undone`);
+    const offer = plan(again, file);
+    assert.equal(offer.counts.keptLocal, 0, `${round}: never "newer here" when only an Undo is newer`);
+    // It was brought back and that was undone: it stays deleted unless asked for again (release review, 24 Dec 2026).
+    assert.deepEqual([offer.names.bringBack, offer.counts.keptDeleted, offer.changes], [['Outfit 2'], 1, false], `${round}: offered, unticked`);
+    const p = plan(again, file, { bringBack: true });
+    assert.equal(p.counts.restored, 1, `${round}: ticked, it comes back`);
     const receipt = again.applyImport(p.actions, p.liveBefore);
     assert.notEqual(receipt, 'stale');
     await again.flush();
