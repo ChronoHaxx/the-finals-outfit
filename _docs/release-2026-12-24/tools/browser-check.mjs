@@ -131,19 +131,32 @@ await step('6', 'An old link', async () => {
 });
 await step('7', 'Outfits in a file', async () => {
   await visitor(); await open(HOME); await wear('Upper Body', 'Quarter-Zip Shirt');
-  await page.evaluate(() => { const click = HTMLAnchorElement.prototype.click; // catch the file instead of downloading it
+  const list = page.getByRole('button', { name: /^Saved outfits/ }), dialog = page.getByRole('dialog', { name: 'Saved outfits' }), panel = page.getByRole('region', { name: 'Import' });
+  const catchFile = () => page.evaluate(() => { const click = HTMLAnchorElement.prototype.click; // catch the file instead of downloading it
     HTMLAnchorElement.prototype.click = function () { if (!this.download) return click.call(this); window.__file = { name: this.download, text: fetch(this.href).then(r => r.text()) }; }; });
-  const list = page.getByRole('button', { name: /^Saved outfits/ }), dialog = page.getByRole('dialog', { name: 'Saved outfits' });
-  await list.click(); await dialog.waitFor(); await shot('7-list', true);
-  await dialog.getByRole('button', { name: 'Export outfits' }).click(); await page.waitForFunction(() => window.__file, undefined, { timeout: 15_000 });
-  const file = await page.evaluate(async () => ({ name: window.__file.name, text: await window.__file.text }));
-  await dialog.getByRole('button', { name: /^Rename/ }).first().click(); const name = page.getByLabel('Outfit name'); await name.fill('Renamed after export'); await name.press('Enter'); await page.waitForTimeout(500);
-  await dialog.locator('input[type=file]').setInputFiles({ name: file.name, mimeType: 'application/json', buffer: Buffer.from(file.text) });
-  await page.getByRole('region', { name: 'Import' }).waitFor({ timeout: 15_000 }); await shot('7-import-preview', true); const says = await page.getByRole('region', { name: 'Import' }).innerText();
-  const go = page.getByRole('region', { name: 'Import' }).getByRole('button', { name: 'Import', exact: true }); const offered = await go.count(); if (offered) await go.click(); await page.waitForTimeout(500);
-  await shot('7-after-import', true); const kept = await dialog.getByText('Renamed after export').count(); if (!kept) throw new Error('the new name is gone');
-  await page.reload({ waitUntil: 'domcontentloaded' }); await settled(); await list.click(); await dialog.waitFor();
-  return { file: { name: file.name, bytes: file.text.length }, says, importOffered: offered, nameKept: kept, nameAfterReload: await dialog.getByText('Renamed after export').count() };
+  const exported = async () => { await page.evaluate(() => { delete window.__file; }); await dialog.getByRole('button', { name: 'Export outfits' }).click(); await page.waitForFunction(() => window.__file, undefined, { timeout: 15_000 });
+    return page.evaluate(async () => ({ name: window.__file.name, text: await window.__file.text })); };
+  const pick = async file => { await dialog.locator('input[type=file]').setInputFiles({ name: file.name, mimeType: 'application/json', buffer: Buffer.from(file.text) }); await panel.waitFor({ timeout: 15_000 }); return panel.innerText(); };
+  const names = () => dialog.getByRole('button', { name: /^Rename / }).evaluateAll(all => all.map(b => b.getAttribute('aria-label').slice(7)).sort());
+  const press = async () => { await panel.getByRole('button', { name: 'Import', exact: true }).click(); await panel.waitFor({ state: 'detached' }); await page.waitForTimeout(500); };
+  const expect = async (want, when) => { const now = await names(); if (JSON.stringify(now) !== JSON.stringify([...want].sort())) throw new Error(`${when}: ${now}, not ${want}`); };
+  await catchFile(); await list.click(); await dialog.waitFor(); await shot('7-list', true);
+  // An older file never takes back a new name.
+  const old = await exported(), first = (await names())[0];
+  await dialog.getByRole('button', { name: /^Rename/ }).first().click(); const box = page.getByLabel('Outfit name'); await box.fill('Renamed after export'); await box.press('Enter'); await page.waitForTimeout(500);
+  const says = await pick(old); await shot('7-import-preview', true); if (await panel.getByRole('button', { name: 'Import', exact: true }).count()) await press(); else await panel.getByRole('button', { name: 'Close' }).click();
+  await expect(['Renamed after export'], 'after importing the older file');
+  // A backup brings a deleted outfit back only when ticked; Undo takes it out again; the same file offers it again.
+  await dialog.getByRole('button', { name: 'Duplicate Renamed after export' }).click(); await page.waitForTimeout(800); if (!await dialog.isVisible()) await list.click(); await dialog.waitFor();
+  const both = await names(), copy = both.find(n => n !== 'Renamed after export'), backup = await exported();
+  await dialog.getByRole('button', { name: `Delete ${copy}`, exact: true }).click(); await page.waitForTimeout(500); if (!await dialog.isVisible()) await list.click(); await expect(['Renamed after export'], 'after deleting');
+  const offer = await pick(backup), tick = panel.getByRole('checkbox'); if (await tick.isChecked()) throw new Error('ticked by itself'); await shot('7-offer', true);
+  if (await panel.getByRole('button', { name: 'Import', exact: true }).count()) throw new Error('something to import without the tick');
+  await tick.check(); const ticked = await panel.innerText(); await shot('7-ticked', true); await press(); await expect(both, 'after bringing it back'); await shot('7-back', true);
+  await dialog.getByRole('button', { name: 'Undo import' }).click(); await page.waitForTimeout(600); await expect(['Renamed after export'], 'after Undo import'); await shot('7-undone', true);
+  await pick(backup); if (await panel.getByRole('checkbox').isChecked()) throw new Error('ticked by itself after the Undo'); await panel.getByRole('checkbox').check(); await press(); await expect(both, 'brought back again');
+  await page.reload({ waitUntil: 'domcontentloaded' }); await settled(); await list.click(); await dialog.waitFor(); await expect(both, 'after a reload'); await shot('7-after-reload', true);
+  return { file: { name: old.name, bytes: old.text.length }, first, says, offer, ticked, both };
 });
 if (BUILD) {
   /** Everything the site keeps in this browser. */

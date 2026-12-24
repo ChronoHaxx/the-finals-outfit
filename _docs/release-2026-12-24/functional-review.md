@@ -46,6 +46,8 @@ Search looks only in the category you have open.
   missing and no notice.
 - [ ] **7. Outfits in a file:** open **Saved outfits**, click **Export outfits** and save the file. Rename one outfit, then
   click **Import outfits** and pick that file. Expected: it says what it will do first, and your new name is kept.
+  Then delete that outfit and pick the file again. Expected: it offers to bring the outfit back, unticked. Tick it and
+  import: the outfit is back as it was in the file. **Undo import** deletes it again.
 
 If something fails, stop there and report its number and what happened. Reply "1-7 pass", or for example "3 fails: half
 the medal is hidden".
