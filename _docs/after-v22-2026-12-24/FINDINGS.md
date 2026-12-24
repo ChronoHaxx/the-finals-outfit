@@ -3,9 +3,15 @@
 Three independent reviews of what v22 changes (377666c against the live 2068b14), stopped early at the user's wish. The proof
 scripts are in `scripts/`, one folder per review. "Proven" means a script showed it; the rest was only read in the code.
 
-**Fixed for v22 in 241a0df, not on this list:** an undone import that travels back, a re-import after a rollback, a backup that
+**Fixed for v22 in 241a0df and 98e0ae3, not on this list:** an undone import that travels back, a re-import after a rollback, a backup that
 can't bring back a deleted outfit, an old backup replacing newer work after a visit without the browser's database, and the
 home-screen app's `id`.
+
+**Two rollback tests failed here with "fetch failed"** (`tests/release-rollback.test.mjs`) while a game had the processor full.
+The likely cause is a request limit of 10 seconds: seen, not yet proven.
+
+**GitHub runs none of the saved-outfit tests** (`tests/outfit-*.test.ts`): only this PC does. They take under a minute and guard
+the rule that no work is lost, so they belong in `deploy.yml`'s test step.
 
 ## Saving outfits
 

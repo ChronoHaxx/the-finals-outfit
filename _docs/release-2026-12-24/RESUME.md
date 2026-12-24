@@ -6,11 +6,13 @@ branch (draft PR 160). Processor cores 20-23 at BelowNormal; the graphics card o
 
 **Done**
 - Everything in `README.md` up to and including the staging on C:. The staging stays valid: every change since is code only.
-- The chest pins (7423417), the hologram glow (e0971ba), and the import fixes from the release review (241a0df).
+- The chest pins (7423417), the hologram glow (e0971ba), and the import fixes from the release review (241a0df, 98e0ae3).
+  The coordinator approved them.
 - The findings that can wait: `_docs/after-v22-2026-12-24/FINDINGS.md`.
 
 **Left, in this order**
-1. The coordinator's review of 241a0df, then push it to `claude/release-v22-2026-12-24` and update PR 160's text.
+1. `npm run build` and the full suite on the newest commit. Both clean: push to `claude/release-v22-2026-12-24` and update PR
+   160's text. With a game open, `tests/release-rollback.test.mjs` can time out; run it again when the PC is quiet.
 2. The browser check's remaining steps (`tools/browser-check.mjs`; results in `C:\work\the-finals-outfit\v22-check-2026-12-24`).
 3. The user's typed go in the Finals main chat. Then upload, bump, merge and the live checks: `README.md`, steps 3 to 6.
 
