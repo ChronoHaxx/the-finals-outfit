@@ -25,5 +25,10 @@ test('the committed routes file parses and names only immutable asset deployment
   for (const base of new Set(Object.values(routes)))
     assert.match(base, /^https:\/\/[0-9a-f]{8}\.the-finals-outfit-assets\.pages\.dev\/$/, base);
   const base = workflow.match(/^\s*RECONSTRUCTION_BASE:\s*(\S+)\s*$/m)?.[1];
-  assert.ok(base && !Object.values(routes).includes(base), 'the control host is RECONSTRUCTION_BASE, not a route');
+  // The control host is RECONSTRUCTION_BASE. It is a route only to take something back from a folder that another host
+  // serves, such as a file the release no longer lists but an earlier release's host still has.
+  assert.ok(base, 'RECONSTRUCTION_BASE is set');
+  for (const [prefix, host] of Object.entries(routes)) if (host === base)
+    assert.ok(Object.entries(routes).some(([folder, other]) => other !== base && folder.endsWith('/') && prefix !== folder && prefix.startsWith(folder)),
+      `${prefix} is routed to the control host, which already serves it`);
 });

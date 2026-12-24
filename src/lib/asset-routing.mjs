@@ -33,7 +33,7 @@ export function parseReconstructionRoutes(value) {
   }
   if (!routes || typeof routes !== 'object' || Array.isArray(routes)) throw new Error('Invalid reconstruction routes');
   for (const [prefix, base] of Object.entries(routes)) {
-    if (!/^models\/reconstructed[-/][a-zA-Z0-9_./-]+$/.test(prefix) || prefix.split('/').some(p => p === '..' || p === '.'))
+    if (!/^models\/reconstructed(?:\/|-[a-zA-Z0-9_./-])[a-zA-Z0-9_./-]*$/.test(prefix) || prefix.split('/').some(p => p === '..' || p === '.'))
       throw new Error(`Invalid reconstruction route prefix: ${prefix}`);
     const url = new URL(base);
     if ((url.protocol !== 'https:' && !(url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)))
