@@ -3,6 +3,8 @@
   python -I gate.py                    # lists only: check each list's sha and rows, print the union
   python -I gate.py PREDICTED          # also compare tools/predict-diff.mjs's output (light, no planner run), and
                                        # freeze every new file's size in expected-lists.tsv for the real gate
+  python -I gate.py PREDICTED --in-place REPORT    # and tools/check-in-place.py's report: a reused file with other bytes
+                                                   # than v21's counts as an unexplained change
   python -I gate.py PLAN PLAN_DIFF     # the real gate: plan v22 (every file hashed) and its diff against v21
 
 Everything release-specific is in release.json, so a late apply is a data edit: add its publish list to lists/, append it
@@ -74,7 +76,13 @@ def load(path):
 if __name__ == "__main__":
     rel = load(HERE / "release.json")
     rows = read_lists(rel)
-    args = sys.argv[1:]
+    args, in_place = sys.argv[1:], None
+    if "--in-place" in args:
+        at = args.index("--in-place")
+        in_place = load(args[at + 1])
+        del args[at:at + 2]
+        if not args or in_place["folders"] != in_place["allFolders"]:
+            sys.exit("FAIL --in-place needs a prediction, and a report that covers every folder")
     if len(args) == 2:
         plan, diff = load(args[0]), load(args[1])
         if plan["version"] != rel["name"]:
@@ -93,7 +101,14 @@ if __name__ == "__main__":
         predicted = load(args[0]) if args else None
         sizes = {r["path"]: r["bytes"] for r in predicted["added"]} if predicted else {}
         if predicted:
-            gate(rel, rows, set(sizes), set(predicted["changed"]), {r["path"] for r in predicted["removed"]},
+            changed = set(predicted["changed"])
+            if in_place:
+                changed |= {r["path"] for r in in_place["changed"]}
+                print(f"in place since {in_place['since']}: {in_place['checked']} reused files checked, {len(in_place['changed'])} changed, "
+                      f"{len(in_place['touched'])} touched but the same")
+                for r in in_place["changed"] + in_place["touched"]:
+                    print(f"  {r['path']}: {r['why']}")
+            gate(rel, rows, set(sizes), changed, {r["path"] for r in predicted["removed"]},
                  {p: c["after"] for p, c in predicted["controls"].items()}, "prediction (no file hashed but the index)")
             with open(HERE / "expected-lists.tsv", "w", encoding="utf-8", newline="\n") as f:
                 for p, name in sorted(rows.items()):

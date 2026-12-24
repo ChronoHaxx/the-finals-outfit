@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Release v22, LOCAL staging only: copy the needed files to the NVMe once, plan from the copy, diff against v21, gate,
-# stage the leaves. No upload, nothing live. Git Bash, from anywhere:
-#   [STAGING_ROOT=D:/somewhere] bash _docs/release-2026-12-24/stage-local.sh
-# Heavy: reads ~18 GB from E: once and writes ~37 GB to the staging root. Book the steward's slot first (README.md).
-# Each step writes new files and refuses to overwrite, so a rerun continues from the step that failed.
+# Release v22, LOCAL staging only: gather the needed files on the NVMe, plan from there, diff against v21, gate, stage
+# the leaves. No upload, nothing live. Git Bash, from anywhere. The user picks where the unchanged files come from:
+#   COPY_FROM=hosts [DOWNLOAD_LIMIT=5] bash _docs/release-2026-12-24/stage-local.sh
+#       E: is read for 0.66 GB of new files; the other 16.9 GB is downloaded from v21's live hosts, at most
+#       DOWNLOAD_LIMIT megabytes per second if given. The download needs the user's own yes.
+#   COPY_FROM=disk bash _docs/release-2026-12-24/stage-local.sh
+#       Everything is read from E: once (19.2 GB). No download.
+# Either way ~37 GB is written to the staging root (STAGING_ROOT). Book the steward's slot first (README.md).
+# A rerun continues from the step that failed. Records are never overwritten. DRY_RUN=1 stops before anything is copied.
 set -u
 LOG=stage-local.log
 . "$(dirname "$0")/env.sh"
+
+case "${COPY_FROM:-}" in hosts|disk) ;; *) echo "Say where unchanged files come from: COPY_FROM=hosts (download) or COPY_FROM=disk (read E:). See README.md"; exit 1;; esac
 
 # 0. Pinned index, room to work, and the marker C:\work's sweep needs.
 MSG="$(check_controls "$SRC")" || { log "FAIL $MSG: the local index moved. Add the apply to release.json, or ask the coordinator"; exit 2; }
@@ -26,14 +32,36 @@ log "staging in $WORK ($FREE GB free)"
 if [ ! -e "$G/predicted-diff-$V.json" ]; then
   node $R/tools/predict-diff.mjs "$PREV_PLAN" "$SRC" "$G/predicted-diff-$V.json" > "$G/predict-$V.log" 2>&1 || { log "FAIL predict (predict-$V.log)"; exit 3; }
 fi
-python -I $R/gate.py "$G/predicted-diff-$V.json" > "$G/gate-predicted-$V.log" 2>&1 || { tail -n 20 "$G/gate-predicted-$V.log"; log "GATE FAIL on the prediction: nothing copied"; exit 3; }
+INPLACE=()
+if [ "$COPY_FROM" = hosts ]; then
+  # Files reused from v21 must still be v21's on this PC, or the site would show other bytes than were checked here.
+  [ -e "$G/in-place-$V.json" ] || python -I $R/tools/check-in-place.py "$PREV_PLAN" "$G/predicted-diff-$V.paths.txt" "$SRC" "$(rel r.previous.hashedFrom)" \
+    "$G/in-place-$V.json" > "$G/in-place-$V.log" 2>&1 || { log "FAIL in-place check (in-place-$V.log)"; exit 3; }
+  log "in-place check $(head -n 1 "$G/in-place-$V.log")"
+  INPLACE=(--in-place "$G/in-place-$V.json")
+fi
+python -I $R/gate.py "$G/predicted-diff-$V.json" "${INPLACE[@]}" > "$G/gate-predicted-$V.log" 2>&1 || { tail -n 20 "$G/gate-predicted-$V.log"; log "GATE FAIL on the prediction: nothing copied"; exit 3; }
 git diff --quiet -- $R/expected-lists.tsv || { log "FAIL a new file's size changed since expected-lists.tsv was committed (git diff $R)"; exit 3; }
 log "prediction gate pass"
 
-# 2. The one read of the hard disk.
-log "copy start"
-node $R/tools/mirror-source.mjs "$G/predicted-diff-$V.paths.txt" "$SRC" "$MIRROR/public" > "$G/mirror-$V.log" 2>&1 || { log "FAIL copy (mirror-$V.log)"; exit 4; }
-log "copy done $(tail -n 1 "$G/mirror-$V.log")"
+# 2. Gather the files: from E: (all of them, or only what v21's hosts can't give), then the download.
+LIST="$G/predicted-diff-$V.paths.txt"
+if [ "$COPY_FROM" = hosts ]; then
+  node -e "
+  const fs=require('fs'),plan=require('./$PREV_PLAN'),all=fs.readFileSync('$LIST','utf8').split(/\r?\n/).filter(Boolean),old=p=>plan.nodes[p]&&!plan.controls.includes(p);
+  fs.writeFileSync('$G/from-disk-$V.txt',all.filter(p=>!old(p)).join('\n')+'\n'); fs.writeFileSync('$G/from-hosts-$V.txt',all.filter(old).join('\n')+'\n');" || { log "FAIL lists"; exit 4; }
+  LIST="$G/from-disk-$V.txt"
+fi
+[ -z "${DRY_RUN:-}" ] || { log "dry run: would read $(wc -l < "$LIST") files from E:$([ "$COPY_FROM" = hosts ] && echo " and download $(wc -l < "$G/from-hosts-$V.txt")"). Nothing copied"; exit 0; }
+log "copy from E: start ($(wc -l < "$LIST") files)"
+node $R/tools/mirror-source.mjs "$LIST" "$SRC" "$MIRROR/public" > "$G/mirror-$V.log" 2>&1 || { log "FAIL copy (mirror-$V.log)"; exit 4; }
+log "copy from E: done $(tail -n 1 "$G/mirror-$V.log")"
+if [ "$COPY_FROM" = hosts ]; then
+  log "download start ($(wc -l < "$G/from-hosts-$V.txt") files, limit ${DOWNLOAD_LIMIT:-none} MB/s); progress in fill-$V.log"
+  node $R/tools/fill-from-hosts.mjs "$PREV_PLAN" "$(rel "Object.values(r.previous.hosts).join(',')")" "$G/from-hosts-$V.txt" "$MIRROR/public" \
+    ${DOWNLOAD_LIMIT:+--limit $DOWNLOAD_LIMIT} >> "$G/fill-$V.log" 2>&1 || { log "FAIL download, rerun to go on: $(tail -n 1 "$G/fill-$V.log")"; exit 4; }
+  log "download done $(tail -n 1 "$G/fill-$V.log")"
+fi
 MSG="$(check_controls "$MIRROR/public")" || { log "FAIL in the copy: $MSG"; exit 4; }
 
 # 3. The real plan, from the copy: every file hashed. Then the diff against v21 and the gate.

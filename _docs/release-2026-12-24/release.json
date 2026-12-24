@@ -5,6 +5,7 @@
     "name": "v21-release-20261201",
     "plan": "scripts/generated/release-2026-12-01/shard-plan-v1.json",
     "stagedManifests": "E:/Coding/the-finals-outfit/scripts/generated/release-2026-12-01/_assets-upload/v21-release-20261201-reconstruction-00",
+    "hashedFrom": "2026-12-01T12:46:07Z",
     "hosts": { "control": "8dfa5134", "leaf1": "01b0e1a4", "leaf2": "fd6c80d7" }
   },
   "blockedBy": [

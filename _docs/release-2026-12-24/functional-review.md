@@ -3,7 +3,7 @@
 ## What you are checking
 
 The site gains 97 items in 3D, outfits you can save to a file, and a phone app view. This catches a pin that sinks into
-a jacket, a back item in the wrong place, a Heavy outfit that breaks, an old link that opens wrong, or a lost outfit.
+a shirt, a back item in the wrong place, a Heavy outfit that breaks, an old link that opens wrong, or a lost outfit.
 
 - PR: the v22 release PR (this branch, `claude/release-v22-2026-12-24`)
 - Test this revision: the commit the server prints when it starts; it must match the PR's head
@@ -32,9 +32,10 @@ Search looks only in the category you have open.
 - [ ] **1. Start:** wait for the builder to load. Expected: the Medium contestant in the starting outfit, no error banner.
 - [ ] **2. New back item:** open **Upper Back**, search **Wicked Echoes** and wear it. Turn the character round.
   Expected: two sheathed katanas crossed on the back, close to the clothes, not floating or cutting through.
-- [ ] **3. New chest pin on a thick top:** open **Upper Body**, search **Iseul-T Elevate** and wear the puffer jacket.
+- [ ] **3. New chest pin on a top:** open **Upper Body**, search **Quarter-Zip Shirt** and wear the black and yellow one.
   Then open **Upper Back**, search **Bronze Sporty Spirit** and wear it. Expected: the whole bronze medal shows on the left
-  chest, on top of the jacket. Play any emote: it stays on the jacket. (**Fails until the chest-pin fix is in.**)
+  chest, on top of the shirt, with no edge cut off. Play any emote: it stays on the shirt. (**Fails until the chest-pin
+  fix is in.** Thick jackets such as puffers are a separate problem and may still hide a pin.)
 - [ ] **4. Heavy:** put **Wicked Echoes** back on, then under **Class** click **HEAVY**. Expected: the katanas sit on the
   bigger back. In **Lighting**, choose the backdrop **Season 12 menu**. Expected: the whole body in the picture, with room
   above the head. Click **MEDIUM**. Expected: the camera follows to Medium.
@@ -58,9 +59,11 @@ The agent runs 7 and 8 first. 9 needs your phone.
   Expected: as in step 5.
 - [ ] **8. Live items:** on https://chronohaxx.github.io/the-finals-outfit/ repeat steps 2 and 3. Expected: the same.
 - [ ] **9. Your phone:** open the site and tap the full-screen button. Expected: the character fills the screen, with every
-  button reachable. On an iPhone, a tip explains **Add to Home Screen**. On an Android phone with AR, tap **View in AR**,
-  point at the floor and tap the ring. Expected: the contestant stands there at life size, and **Exit AR** brings the
-  builder back. This has never been tried on a real phone.
+  button reachable. On an iPhone, a tip explains **Add to Home Screen**.
+- [ ] **10. AR, on an Android phone with AR:** open https://chronohaxx.github.io/the-finals-outfit/?arview=1 in Chrome. Only
+  this address shows the button; ordinary visitors don't see it. Wait for the contestant, tap **View in AR**, allow the
+  camera, point at the floor and tap the ring. Expected: the contestant stands there at life size, and **Exit AR** brings
+  the builder back as it was. This is its first try on a real phone. If it passes, turning it on for everyone is one line.
 
 ## Recorded result
 
