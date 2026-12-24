@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import * as THREE from "three";
 import { CharacterRig } from "../../src/rig/CharacterRig.ts";
+import { clavicleAttachmentJoint } from "../../src/rig/DeformationRig.ts";
 import { rebindSourceSkeleton } from "../../src/rig/SourceSkeleton.ts";
 import type { SourceRigPart } from "../../src/rig/SourceAssembly.ts";
 
@@ -225,6 +226,32 @@ test("an optional attachment mesh socket resolves on the body and needs no head"
   mesh.updateMatrixWorld(true);
   const drawn = mesh.applyBoneTransform(0, new THREE.Vector3(0, 0, 0)).applyMatrix4(mesh.matrixWorld);
   assert.ok(drawn.distanceTo(new THREE.Vector3().setFromMatrixPosition(LUMBAR_REST)) < 1e-6, "rest placement");
+});
+
+test("a chest item hangs from the clavicle joint under spine_03, where it sat before at rest, and follows it", async () => {
+  const { rig, root, pelvis, internals } = harness();
+  const spine = bone("spine_03", new THREE.Matrix4().compose(new THREE.Vector3(0, 1.25, 0),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, 0.4, -0.2)), new THREE.Vector3(1, 1, 1)), pelvis);
+  internals.bonesByName.set("spine_03", spine);
+  internals.bodyRestInverses.set("spine_03", spine.matrixWorld.clone().invert());
+  const rest = spine.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(0.24, -0.05, -0.09));
+  const part = boomboxPart({ bone: "spine_03" });
+  part.attachment!.socket = "clavicle_attachment";
+  const frame = part.attachment!.frame!;
+  assert.equal(frame.kind, "optional-mesh");
+  if (frame.kind === "optional-mesh") Object.assign(frame.component, { parentRest: spine.matrixWorld.toArray(), rest: rest.toArray() });
+  assert.equal(await equip(rig, "chest", "pin", [part]), true);
+  const mesh = attachedMesh(root)!, joint = mesh.skeleton.bones[0];
+  assert.equal(joint, clavicleAttachmentJoint(spine));
+  assert.equal(joint.parent, spine);
+  const drawn = () => {
+    root.updateMatrixWorld(true);
+    return mesh.applyBoneTransform(0, new THREE.Vector3(0, 0, 0)).applyMatrix4(mesh.matrixWorld);
+  };
+  assert.ok(drawn().distanceTo(new THREE.Vector3().setFromMatrixPosition(rest)) < 1e-6, "rest placement");
+  const before = drawn();
+  joint.position.set(0.03, 0, 0);
+  assert.ok(Math.abs(drawn().distanceTo(before) - 0.03) < 1e-6, "it follows the joint");
 });
 
 test("an optional-mesh frame without a resolved body anchor fails closed", async () => {

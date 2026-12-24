@@ -18,6 +18,7 @@ import { LEGACY_EQUIVALENT_HEAD_BASELINE, type SourceRigPart, type SourceSkinPai
 import { applyHeadWrap, bindHeadWrap, headWrapInputs, overHead, type HeadWrapBinding, type HeadWrapData } from "./HeadWrap";
 import { addRestPush, restContact, takesRestContact, type CageDisplace, type FaceWrapPart, type StillWrap } from "./FaceWrap";
 import { installSkeletonUpdateMemo } from "./SkeletonUpdateMemo";
+import { clavicleAttachmentJoint } from "./DeformationRig";
 
 export type { RigDecal } from "./BodyDecals";
 
@@ -1146,6 +1147,10 @@ export class CharacterRig {
       }
     }
     if (!live) throw new Error(`Source attachment socket bone is missing: ${component.bone}`);
+    // (24 Dec 2026) The game moves the chest items' own bone with the chest and shoulder (DeformationRig.ts, the
+    // clavicle-attachment step), so they hang from the joint that carries that move: spine_03 itself at rest.
+    if (frame.kind === 'optional-mesh' && attachment.socket === 'clavicle_attachment' && component.bone === 'spine_03')
+      live = { bone: clavicleAttachmentJoint(live.bone), restInverse: live.restInverse };
     const socketRest: SourceSocketRest = { rest: component.rest, restScale: component.restScale };
     return { bone: live.bone, restInverse: live.restInverse,
       socket: this.offsetSocketRest(attachment.socket, bodySocket ? this.classSocketRest(socketRest) : socketRest),

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { DeformationRig } from "../../src/rig/DeformationRig";
+import { clavicleAttachmentJoint, DeformationRig } from "../../src/rig/DeformationRig";
 import { BODY_GLB, hasBody, loadBodySkeleton } from "./body-skeleton-fixture";
 
 // The ported deformation rig (showcase animation, 5 Nov 2026) on the real body skeleton, read from the GLB (node rest
@@ -12,7 +12,7 @@ const deg = (a: THREE.Quaternion, b: THREE.Quaternion) => THREE.MathUtils.radToD
 test("at the bind pose the rig leaves every joint in place, except the game's absolute left thigh roll", { skip }, async () => {
   const { root } = await loadBodySkeleton();
   const rig = DeformationRig.find(root)!;
-  assert.equal(rig.driven.length, 26);
+  assert.equal(rig.driven.length, 27);
   const rest = new Map(rig.driven.map(b => [b, { p: b.position.clone(), q: b.quaternion.clone() }]));
   rig.apply();
   for (const [bone, pose] of rest) {
@@ -71,4 +71,67 @@ test("solving the same pose twice gives bit-identical joints (a paused frame sta
   const first = rig.driven.map(b => [...b.position.toArray(), ...b.quaternion.toArray()]);
   for (let i = 0; i < 3; i++) rig.apply();
   assert.deepEqual(rig.driven.map(b => [...b.position.toArray(), ...b.quaternion.toArray()]), first);
+});
+
+// The chest items' bone (24 Dec 2026). Expected poses: the game's step worked out separately in UE space (cm, relative to
+// spine_03: translation, then quaternion xyzw) from the game's own reference skeleton, never from this port.
+const PIN_POSES: { pose: string; turns: [string, [number, number, number], number][]; want: Record<string, number[]> }[] = [
+  { pose: "rest", turns: [], want: {
+    1: [24.47135, 5.15913, -9.45722, 0.03283, 0.65128, -0.22163, 0.72501],
+    0.85: [20.80065, 4.38526, -8.03863, 0.03283, 0.65128, -0.22163, 0.72501],
+    1.15: [28.14206, 5.933, -10.8758, 0.03283, 0.65128, -0.22163, 0.72501] } },
+  { pose: "shoulder up", turns: [["clavicle_l", [0, 1, 0], -25]], want: {
+    1: [28.52794, 6.07944, -8.7196, 0.13645, 0.62891, -0.22661, 0.73109],
+    0.85: [24.24875, 5.16752, -7.41166, 0.13645, 0.62891, -0.22661, 0.73109],
+    1.15: [32.80713, 6.99136, -10.02754, 0.13645, 0.62891, -0.22661, 0.73109] } },
+  { pose: "arm forward", turns: [["clavicle_l", [0, 0, 1], 20], ["upperarm_l", [0, 1, 0], 50]], want: {
+    1: [24.16166, 7.05801, -8.54437, 0.17016, 0.67119, -0.13938, 0.7079] } },
+  { pose: "chest twist", turns: [["spine_03", [1, 0, 0], 15], ["clavicle_l", [1, 1, 0], 12]], want: {
+    1: [22.99875, 5.07202, -9.23219, 0.02413, 0.6639, -0.21283, 0.71649] } },
+];
+
+/** The same body on a class: bone translations and bind positions scaled, as CharacterRig builds it. */
+function scaleBody(bones: THREE.Bone[], root: THREE.Object3D, scale: number) {
+  const top = bones.find(b => b.name === "root")!, rest = new THREE.Matrix4().makeScale(scale, scale, scale);
+  for (const bone of bones) if (bone !== top) bone.position.multiplyScalar(scale);
+  const mesh = root.getObjectsByProperty("isSkinnedMesh", true)[0] as THREE.SkinnedMesh;
+  for (const inverse of mesh.skeleton.boneInverses) {
+    const bind = inverse.clone().invert();
+    bind.setPosition(new THREE.Vector3().setFromMatrixPosition(bind).applyMatrix4(rest));
+    inverse.copy(bind).invert();
+  }
+  root.updateMatrixWorld(true);
+}
+
+for (const { pose, turns, want } of PIN_POSES) for (const [scale, expected] of Object.entries(want))
+  test(`the chest items' bone goes where the game puts it: ${pose}, class scale ${scale}`, { skip }, async () => {
+    const { root, bones, bone } = await loadBodySkeleton(), s = Number(scale);
+    scaleBody(bones, root, s);
+    const rig = DeformationRig.find(root, s)!, spine = bone("spine_03"), joint = clavicleAttachmentJoint(spine);
+    // UE (x, y, z, w) turns under the bone's own rotation, in the app's mirrored frame.
+    for (const [name, axis, degrees] of turns) {
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...axis).normalize(), THREE.MathUtils.degToRad(degrees));
+      bone(name).quaternion.multiply(new THREE.Quaternion(-q.x, q.y, -q.z, q.w));
+    }
+    rig.apply();
+    const rest = new THREE.Matrix4().compose(new THREE.Vector3(0.24471354, -0.051591268, -0.09457216).multiplyScalar(s),
+      new THREE.Quaternion(-0.03283371, 0.65128297, 0.22163051, 0.7250051).normalize(), new THREE.Vector3(1, 1, 1));
+    const at = new THREE.Vector3(), turn = new THREE.Quaternion();
+    joint.updateMatrix();
+    joint.matrix.clone().multiply(rest).decompose(at, turn, new THREE.Vector3());
+    const [x, y, z, qx, qy, qz, qw] = expected;
+    const off = at.distanceTo(new THREE.Vector3(x, -y, z).multiplyScalar(0.01)) * 1000;
+    assert.ok(off < 0.1, `${off} mm away`);
+    assert.ok(deg(turn, new THREE.Quaternion(-qx, qy, -qz, qw).normalize()) < 0.1, `${deg(turn, new THREE.Quaternion(-qx, qy, -qz, qw))} degrees`);
+    if (pose === "rest") assert.ok(joint.position.length() * 1000 < 0.1 && deg(joint.quaternion, new THREE.Quaternion()) < 0.05);
+    rig.restore();
+    assert.deepEqual([...joint.position.toArray(), ...joint.quaternion.toArray(), ...joint.scale.toArray()], [0, 0, 0, 0, 0, 0, 1, 1, 1, 1]);
+  });
+
+test("there is one joint for the chest items, and an item bound before playback keeps it", { skip }, async () => {
+  const { root, bone } = await loadBodySkeleton();
+  const joint = clavicleAttachmentJoint(bone("spine_03"));
+  const rig = DeformationRig.find(root)!;
+  assert.equal(clavicleAttachmentJoint(bone("spine_03")), joint);
+  assert.ok(rig.driven.includes(joint));
 });
