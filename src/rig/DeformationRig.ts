@@ -78,6 +78,11 @@ export function restClavicleAttachment(root: THREE.Object3D): void {
   }
 }
 
+/** Outwards from the chest at that bone (its UE +Y), given spine_03's rest. */
+export function clavicleOutward(spineRest: THREE.Matrix4): THREE.Vector3 {
+  return new THREE.Vector3(0, -1, 0).applyQuaternion(PIN_REST.quaternion).transformDirection(spineRest);
+}
+
 interface Pose { position: THREE.Vector3; quaternion: THREE.Quaternion; scale: THREE.Vector3 }
 
 export class DeformationRig {

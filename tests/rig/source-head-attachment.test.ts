@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import * as THREE from "three";
 import { CharacterRig } from "../../src/rig/CharacterRig.ts";
-import { clavicleAttachmentJoint } from "../../src/rig/DeformationRig.ts";
+import { clavicleAttachmentJoint, clavicleOutward } from "../../src/rig/DeformationRig.ts";
 import { rebindSourceSkeleton } from "../../src/rig/SourceSkeleton.ts";
 import type { SourceRigPart } from "../../src/rig/SourceAssembly.ts";
 
@@ -252,6 +252,48 @@ test("a chest item hangs from the clavicle joint under spine_03, where it sat be
   const before = drawn();
   joint.position.set(0.03, 0, 0);
   assert.ok(Math.abs(drawn().distanceTo(before) - 0.03) < 1e-6, "it follows the joint");
+});
+
+test("a chest item comes out over a thick top, and goes back exactly when the top is hidden or gone", async () => {
+  const { rig, root, pelvis, internals } = harness();
+  const spine = bone("spine_03", new THREE.Matrix4().compose(new THREE.Vector3(0, 1.25, 0),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, 0.4, -0.2)), new THREE.Vector3(1, 1, 1)), pelvis);
+  internals.bonesByName.set("spine_03", spine);
+  internals.bodyRestInverses.set("spine_03", spine.matrixWorld.clone().invert());
+  const outward = clavicleOutward(spine.matrixWorld);
+  // The pin's face looks outwards; the top is a flat sheet 12 mm in front of it, on the same bone.
+  const facing = (at: THREE.Vector3) => new THREE.Matrix4().compose(at,
+    new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), outward), new THREE.Vector3(1, 1, 1));
+  const at = new THREE.Vector3(0.04, 1.5, 0.08);
+  const part = boomboxPart({ bone: "spine_03" });
+  part.attachment!.socket = "clavicle_attachment";
+  const frame = part.attachment!.frame!;
+  if (frame.kind === "optional-mesh") Object.assign(frame.component, { parentRest: spine.matrixWorld.toArray(), rest: facing(at).toArray() });
+  const sheet = new THREE.PlaneGeometry(0.2, 0.2).applyMatrix4(facing(at.clone().addScaledVector(outward, 0.012)));
+  const count = sheet.getAttribute("position").count;
+  sheet.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(new Uint16Array(count * 4), 4));
+  sheet.setAttribute("skinWeight", new THREE.Float32BufferAttribute(Float32Array.from({ length: count * 4 }, (_, i) => i % 4 ? 0 : 1), 4));
+  const top = new THREE.SkinnedMesh(sheet, new THREE.MeshStandardMaterial());
+  top.userData.sourceMesh = "/Game/Test/SK_Top.SK_Top";
+  top.bind(new THREE.Skeleton([spine], [spine.matrixWorld.clone().invert()]), new THREE.Matrix4());
+  assert.equal(await equip(rig, "upperBack", "pin", [part]), true);
+  const mesh = attachedMesh(root)!, bind = mesh.skeleton.boneInverses[0].toArray();
+  const drawn = () => {
+    root.updateMatrixWorld(true);
+    return mesh.applyBoneTransform(0, new THREE.Vector3(0, 0, 0)).applyMatrix4(mesh.matrixWorld);
+  };
+  const before = drawn();
+  internals.equipped.set("upperBody", { id: "top", scene: new THREE.Group().add(top), meshes: [top], statics: [] });
+  rig.setAssemblyVisibility("upperBody", false);
+  assert.deepEqual(mesh.skeleton.boneInverses[0].toArray(), bind, "a hidden top pushes nothing");
+  rig.setAssemblyVisibility("upperBody", true);
+  const moved = drawn().sub(before);
+  assert.ok(Math.abs(moved.dot(outward) * 1000 - 12.5) < 0.1, `${moved.dot(outward) * 1000} mm outwards`);
+  assert.ok(moved.addScaledVector(outward, -moved.dot(outward)).length() < 1e-6, "straight outwards");
+  rig.setAssemblyVisibility("upperBody", true); // measured again from its own bind, not from where it sits now
+  assert.ok(Math.abs(drawn().sub(before).dot(outward) * 1000 - 12.5) < 0.1);
+  rig.unequip("upperBody" as never);
+  assert.deepEqual(mesh.skeleton.boneInverses[0].toArray(), bind, "and with the top gone it is back");
 });
 
 test("an optional-mesh frame without a resolved body anchor fails closed", async () => {
