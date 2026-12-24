@@ -1,7 +1,6 @@
 # Reconstruction release v22: 97 more items, Season 12 refit, saved-outfit files, phone full screen
 
-**Status, 24 Dec 2026: staged on this PC, nothing uploaded, nothing live.** One blocker: chest pins sink into tops (below).
-The upload and the merge wait for the user's own typed go.
+**Status, 24 Dec 2026: staged on this PC, nothing uploaded, nothing live.** The upload and the merge wait for the user's own typed go.
 
 ## What ships
 
@@ -31,24 +30,26 @@ The upload and the merge wait for the user's own typed go.
 | [#159](https://github.com/ChronoHaxx/the-finals-outfit/pull/159) Export and import outfits | yes | The only way to carry saved outfits into #158's home-screen app; it never overwrites an outfit. |
 | [#158](https://github.com/ChronoHaxx/the-finals-outfit/pull/158) Phone full screen and AR | yes | The user asked for it. Android AR has never run on a real phone, so only `?arview=1` shows its button, and the patch note doesn't announce it. iPhone AR stays switched off. |
 | [#154](https://github.com/ChronoHaxx/the-finals-outfit/pull/154), [#156](https://github.com/ChronoHaxx/the-finals-outfit/pull/156), [#157](https://github.com/ChronoHaxx/the-finals-outfit/pull/157) | yes | Records only. Merged on their own, each would redeploy the site for no change. |
-| Chest-pin fix (session 602) | **waiting** | Blocks the release. |
+| Chest-pin fix, `claude/pins-v22-2026-12-24` | yes | Flat pins sank into tops, on items already live too. |
+| Hologram fix, `claude/additive-glow-2026-12-24` | yes | 41 live items have panels that turned white past the character's edge. |
 
 - One conflict, in `CharacterViewer.tsx`: #155 and #158 edited neighbouring lines, and both edits are kept.
 - With #158 and #159 together, the iPhone home-screen tip now says how to take saved outfits along.
 - Credits: nothing new to add. The sweep and the refit use the tools and data already credited; #155 corrects UEFormat's
   licence and #158 credits three.js's AR examples.
 
-## The blocker: chest pins
+## The chest pins and the holograms
 
-Flat chest pins sink into tops, partly on a T-shirt and wholly under a puffer. It affects items already live as well as
-new ones. Session 602 found the cause and proposes a **code fix with no index change**
-(`goal-100-2026-10-11/fresh-sweep-v2-apply-2026-12-24/chest-pins/CAUSE.md`). When it lands:
+Two fixes by session 602, both code only: no 3D file and no index changes, so the staging of 24 Dec stays valid.
 
-1. Merge the fix PR into this branch, and add its row to the table above.
-2. If it does change the index after all: put its publish list in `lists/`, add it to `lists` in `release.json`, update
-   `controls`, and name any re-pointed files under `removals` or `superseded`. Then run
-   `python -I gate.py PREDICTED` on a fresh prediction.
-3. Run step 3 of `functional-review.md`, then empty `blockedBy` in `release.json`. `run-upload.sh` refuses until then.
+- **Chest pins** sank into tops. The game moves their bone with the chest, a step our viewer didn't have; it is ported now. An
+  item that a thick top would still hide moves outwards until it shows, which is our own rule, not the game's
+  (`_docs/chest-pins-2026-12-24/README.md`). Known limit: with the shoulder raised about 40 degrees, a flat pin on a hoodie or a
+  puffer is still about a third hidden.
+- **Holograms** turned solid white where they reach past the character on a pale background. Their light is now added as light.
+  Transparent pictures and videos are unchanged.
+- Two conflicts, both kept whole: the rest-pose export (`OutfitExport.ts`) and the preview line in `CharacterViewer.tsx`, which
+  stays off in AR.
 
 ## Runbook
 

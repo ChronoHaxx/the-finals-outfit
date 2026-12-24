@@ -34,17 +34,19 @@ Search looks only in the category you have open.
   Expected: two sheathed katanas crossed on the back, close to the clothes, not floating or cutting through.
 - [ ] **3. New chest pin on a top:** open **Upper Body**, search **Quarter-Zip Shirt** and wear the black and yellow one.
   Then open **Upper Back**, search **Bronze Sporty Spirit** and wear it. Expected: the whole bronze medal shows on the left
-  chest, on top of the shirt, with no edge cut off. Play any emote: it stays on the shirt. (**Fails until the chest-pin
-  fix is in.** Thick jackets such as puffers are a separate problem and may still hide a pin.)
-- [ ] **4. Heavy:** put **Wicked Echoes** back on, then under **Class** click **HEAVY**. Expected: the katanas sit on the
+  chest, on top of the shirt, with no edge cut off. Play any emote: it stays on the shirt.
+- [ ] **4. A pin and holograms on a thick jacket:** keep the pin on. In **Upper Body**, search **Cropped Puffer Jacket Satin**
+  and wear the one with exactly that name. Expected: the whole medal shows on top of the jacket, and the glowing panels past
+  the arms are a soft tint over the background, not solid white. (The jacket's own key ring may show through the pin.)
+- [ ] **5. Heavy:** put **Wicked Echoes** back on, then under **Class** click **HEAVY**. Expected: the katanas sit on the
   bigger back. In **Lighting**, choose the backdrop **Season 12 menu**. Expected: the whole body in the picture, with room
   above the head. Click **MEDIUM**. Expected: the camera follows to Medium.
-- [ ] **5. An old link:** open the link under "Old link" below. Expected: the Light contestant with 10 pieces, none
+- [ ] **6. An old link:** open the link under "Old link" below. Expected: the Light contestant with 10 pieces, none
   missing and no notice.
-- [ ] **6. Outfits in a file:** open **Saved outfits**, click **Export outfits** and save the file. Rename one outfit, then
+- [ ] **7. Outfits in a file:** open **Saved outfits**, click **Export outfits** and save the file. Rename one outfit, then
   click **Import outfits** and pick that file. Expected: it says what it will do first, and your new name is kept.
 
-If something fails, stop there and report its number and what happened. Reply "1-6 pass", or for example "3 fails: half
+If something fails, stop there and report its number and what happened. Reply "1-7 pass", or for example "3 fails: half
 the medal is hidden".
 
 **Old link** (made on the live v20 site, 1 Dec):
@@ -52,15 +54,15 @@ http://127.0.0.1:5186/?reconstructed=1#/?o=2.12gh.36o.52hb.62hf.82ha.a2hc.b2hd.c
 
 ## After the release, on the live site
 
-The agent runs 7 and 8 first. 9 and 10 need your phone.
+The agent runs 8 and 9 first. 10 and 11 need your phone.
 
-- [ ] **7. The old link again, live:**
+- [ ] **8. The old link again, live:**
   https://the-finals-outfit-share.chronohaxx.workers.dev/s/1WwGqPHchRiM?o=2.12gh.36o.52hb.62hf.82ha.a2hc.b2hd.c2he.h0.l1m&ar=l&lt=studio
-  Expected: as in step 5.
-- [ ] **8. Live items:** on https://chronohaxx.github.io/the-finals-outfit/ repeat steps 2 and 3. Expected: the same.
-- [ ] **9. Your phone:** open the site and tap the full-screen button. Expected: the character fills the screen, with every
+  Expected: as in step 6.
+- [ ] **9. Live items:** on https://chronohaxx.github.io/the-finals-outfit/ repeat steps 2, 3 and 4. Expected: the same.
+- [ ] **10. Your phone:** open the site and tap the full-screen button. Expected: the character fills the screen, with every
   button reachable. On an iPhone, a tip explains **Add to Home Screen**.
-- [ ] **10. AR, on an Android phone with AR:** open https://chronohaxx.github.io/the-finals-outfit/?arview=1 in Chrome. Only
+- [ ] **11. AR, on an Android phone with AR:** open https://chronohaxx.github.io/the-finals-outfit/?arview=1 in Chrome. Only
   this address shows the button; ordinary visitors don't see it. Wait for the contestant, tap **View in AR**, allow the
   camera, point at the floor and tap the ring. Expected: the contestant stands there at life size, and **Exit AR** brings
   the builder back as it was. This is its first try on a real phone. If it passes, turning it on for everyone is one line.

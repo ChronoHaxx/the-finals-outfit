@@ -9,9 +9,7 @@
     "hashedFrom": "2026-12-01T12:46:07Z",
     "hosts": { "control": "8dfa5134", "leaf1": "01b0e1a4", "leaf2": "fd6c80d7" }
   },
-  "blockedBy": [
-    "Chest pins sink into tops (session 602's cause and fix: _docs/goal-100-2026-10-11/fresh-sweep-v2-apply-2026-12-24/chest-pins/CAUSE.md). Empty this list once the fix is merged here and checked."
-  ],
+  "blockedBy": [],
   "source": "E:/Coding/the-finals-outfit/public",
   "pagesBranch": "rel-1224-shard-00",
   "controls": {
