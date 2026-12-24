@@ -1,0 +1,72 @@
+# Guided functional review: release v22
+
+## What you are checking
+
+The site gains 97 items in 3D, outfits you can save to a file, and a phone app view. This catches a pin that sinks into
+a jacket, a back item in the wrong place, a Heavy outfit that breaks, an old link that opens wrong, or a lost outfit.
+
+- PR: the v22 release PR (this branch, `claude/release-v22-2026-12-24`)
+- Test this revision: the commit the server prints when it starts; it must match the PR's head
+- Open: http://127.0.0.1:5186/?reconstructed=1 after the command below. Keep `?reconstructed=1`; the live site doesn't need it.
+- Prerequisites: this PC. No account.
+- Approximate hands-on time: 10 minutes
+- Agent checks: **PENDING** (results at the end)
+- User checks: **PENDING**. Agent results do not tick the boxes below.
+
+## Get it running
+
+In **PowerShell**, any folder:
+
+```powershell
+node E:\Coding\the-finals-outfit\.claude\worktrees\jovial-fermat-65dc6d\_docs\release-2026-12-24\serve-review.mjs
+```
+
+Open the address it prints. If the welcome page shows, click **ENTER BUILDER**. Ctrl+C in that window stops it. It
+uploads nothing, and outfits you save there stay on that address, apart from your real ones.
+
+## Try it yourself
+
+Search looks only in the category you have open.
+
+- [ ] **1. Start:** wait for the builder to load. Expected: the Medium contestant in the starting outfit, no error banner.
+- [ ] **2. New back item:** open **Upper Back**, search **Wicked Echoes** and wear it. Turn the character round.
+  Expected: two sheathed katanas crossed on the back, close to the clothes, not floating or cutting through.
+- [ ] **3. New chest pin on a thick top:** open **Upper Body**, search **Iseul-T Elevate** and wear the puffer jacket.
+  Then open **Upper Back**, search **Bronze Sporty Spirit** and wear it. Expected: the whole bronze medal shows on the left
+  chest, on top of the jacket. Play any emote: it stays on the jacket. (**Fails until the chest-pin fix is in.**)
+- [ ] **4. Heavy:** put **Wicked Echoes** back on, then under **Class** click **HEAVY**. Expected: the katanas sit on the
+  bigger back. In **Lighting**, choose the backdrop **Season 12 menu**. Expected: the whole body in the picture, with room
+  above the head. Click **MEDIUM**. Expected: the camera follows to Medium.
+- [ ] **5. An old link:** open the link under "Old link" below. Expected: the Light contestant with 10 pieces, none
+  missing and no notice.
+- [ ] **6. Outfits in a file:** open **Saved outfits**, click **Export outfits** and save the file. Rename one outfit, then
+  click **Import outfits** and pick that file. Expected: it says what it will do first, and your new name is kept.
+
+If something fails, stop there and report its number and what happened. Reply "1-6 pass", or for example "3 fails: half
+the medal is hidden".
+
+**Old link** (made on the live v20 site, 1 Dec):
+http://127.0.0.1:5186/?reconstructed=1#/?o=2.12gh.36o.52hb.62hf.82ha.a2hc.b2hd.c2he.h0.l1m&ar=l&lt=studio
+
+## After the release, on the live site
+
+The agent runs 7 and 8 first. 9 needs your phone.
+
+- [ ] **7. The old link again, live:**
+  https://the-finals-outfit-share.chronohaxx.workers.dev/s/1WwGqPHchRiM?o=2.12gh.36o.52hb.62hf.82ha.a2hc.b2hd.c2he.h0.l1m&ar=l&lt=studio
+  Expected: as in step 5.
+- [ ] **8. Live items:** on https://chronohaxx.github.io/the-finals-outfit/ repeat steps 2 and 3. Expected: the same.
+- [ ] **9. Your phone:** open the site and tap the full-screen button. Expected: the character fills the screen, with every
+  button reachable. On an iPhone, a tip explains **Add to Home Screen**. On an Android phone with AR, tap **View in AR**,
+  point at the floor and tap the ring. Expected: the contestant stands there at life size, and **Exit AR** brings the
+  builder back. This has never been tried on a real phone.
+
+## Recorded result
+
+- Tested revision/build: pending
+- Agent results: pending
+- User reported at: pending
+- Passed / failed / untested step numbers: pending
+- Explicitly waived checks, if any: none for v22 (the user's standing waiver of 22 Nov covers manual checks on PRs; the go is separate)
+- Readiness: pending
+- Merge authorization: not yet given

@@ -10,6 +10,8 @@ LOG=run-upload.log
 . "$(dirname "$0")/env.sh"
 W="${WRANGLER:-C:/Users/ChronoHax/AppData/Local/npm-cache/_npx/c4e09ea4da0c6ba2/node_modules/wrangler/bin/wrangler.js}"
 [ -n "${RELEASE_GO:-}" ] || { echo "Refusing to upload: set RELEASE_GO to the user's typed words, where and when"; exit 1; }
+BLOCKED="$(rel "r.blockedBy.join('; ')")"
+[ -z "$BLOCKED" ] || { log "FAIL release.json still names a blocker: $BLOCKED"; exit 1; }
 grep -q "local staging done" "$G/stage-local.log" 2>/dev/null || { log "FAIL stage-local.sh has not finished"; exit 1; }
 [ -e "$W" ] || { log "FAIL no wrangler at $W"; exit 1; }
 # npm's global folder has no drive letter here, and wrangler finds its login helper through it, so run it from E:.
