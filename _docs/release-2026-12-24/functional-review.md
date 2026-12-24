@@ -31,7 +31,7 @@ Search looks only in the category you have open.
 
 - [ ] **1. Start:** wait for the builder to load. Expected: the Medium contestant in the starting outfit, no error banner.
 - [ ] **2. New back item:** open **Upper Back**, search **Wicked Echoes** and wear either of the two. Turn the character round.
-  Expected: two sheathed katanas crossed on the back, close to the clothes, not floating or cutting through.
+  Expected: two sheathed katanas side by side on the back, close to the clothes, not floating or cutting through.
 - [ ] **3. New chest pin on a top:** open **Upper Body**, search **Quarter-Zip Shirt** and wear the black and yellow one.
   Then open **Upper Back**, search **Bronze Sporty Spirit** and wear it. Expected: the whole bronze medal shows on the left
   chest, on top of the shirt, with no edge cut off. Play any emote: it stays on the shirt.

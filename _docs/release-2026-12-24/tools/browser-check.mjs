@@ -62,7 +62,7 @@ async function settled() {
 }
 async function open(url) {
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: LOAD });
-  const enter = page.getByRole('button', { name: /enter builder/i }).first();
+  const enter = page.getByRole('button', { name: /enter builder|view shared outfit/i }).first();
   await enter.waitFor({ timeout: 20_000 }).then(() => enter.click(), () => {});
   await settled();
 }
@@ -89,6 +89,8 @@ const zoom = async clicks => { const box = await viewer().boundingBox(); await p
 const shot = async (name, whole = false) => { await (whole ? page : viewer()).screenshot({ path: path.join(out, `${name}.png`), timeout: 120_000 }); };
 const notices = () => page.evaluate(() => [...document.querySelectorAll('[role=status],[role=alert]')].filter(e => e.offsetParent && e.textContent.trim()).map(e => `${e.getAttribute('role')}: ${e.textContent.trim().slice(0, 240)}`));
 const radio = (group, name) => page.getByRole('radiogroup', { name: group }).getByRole('radio', { name: new RegExp(`^${name}$`, 'i') });
+/** Picks a class, then moves the mouse off it: its hint would cover the saved-outfits button. */
+const wearClass = async name => { await radio('Archetype', name).click(); const box = await viewer().boundingBox(); await page.mouse.move(box.x + 4, box.y + box.height - 4); await page.waitForTimeout(500); await settled(); };
 
 async function step(id, title, run) {
   if (only && !only.includes(id)) return;
@@ -117,9 +119,10 @@ await step('4', 'Pin and hologram on jackets', async () => {
 });
 await step('5', 'Heavy and the scene', async () => {
   await need(); await zoom(-5); const back = await wear('Upper Back', 'Wicked Echoes');
-  await radio('Archetype', 'Heavy').click(); await page.waitForTimeout(500); await settled(); await shot('5-heavy-front'); await turn(180); await shot('5-heavy-back'); await turn(180);
+  await wearClass('Heavy'); await shot('5-heavy-front'); await turn(180); await shot('5-heavy-back'); await turn(180);
   await page.getByRole('button', { name: /^Lighting/ }).first().click(); await radio('Scenes', 'Season 12 menu').click(); await settled(); await page.waitForTimeout(1500); await shot('5-heavy-scene', true);
-  await radio('Archetype', 'Medium').click(); await page.waitForTimeout(500); await settled(); await shot('5-medium-scene', true);
+  await wearClass('Medium'); await shot('5-medium-scene', true);
+  await page.getByRole('button', { name: /^Lighting/ }).first().click(); // picking a class closed it
   await page.getByRole('radiogroup', { name: 'Backdrop presets' }).getByRole('radio').first().click(); await page.waitForTimeout(800); await shot('5-medium-after'); await page.keyboard.press('Escape'); return { back };
 });
 await step('6', 'An old link', async () => {
@@ -154,7 +157,7 @@ if (BUILD) {
   await step('saved', 'Outfits saved on the live site, opened in v22, and back', async () => {
     live = true; await visitor(); await open(SITE); await wear('Upper Body', 'Quarter-Zip Shirt'); await rename('Made before v22 A');
     await dialog().getByRole('button', { name: /^Duplicate / }).first().click(); await page.waitForTimeout(600); await page.keyboard.press('Escape'); await settled();
-    await rename('Made before v22 B'); await page.keyboard.press('Escape'); await wear('Upper Body', 'Crop Rotation Top'); await radio('Archetype', 'Heavy').click(); await page.waitForTimeout(500); await settled();
+    await rename('Made before v22 B'); await page.keyboard.press('Escape'); await wear('Upper Body', 'Crop Rotation Top'); await wearClass('Heavy');
     const before = await names(); fs.writeFileSync(path.join(out, 'stored-1-live.json'), JSON.stringify(await stored(), null, 1)); await shot('s-1-live', true);
     live = false; await open(SITE); const after = await names(); fs.writeFileSync(path.join(out, 'stored-2-v22.json'), JSON.stringify(await stored(), null, 1)); await shot('s-2-v22', true);
     const worn = await page.locator('nav[aria-label="Cosmetic slots"] button[title^="Wearing"]').evaluateAll(all => all.map(b => b.title.slice(8))), heavy = await radio('Archetype', 'Heavy').getAttribute('aria-checked');
