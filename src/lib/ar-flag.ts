@@ -46,8 +46,9 @@ const env = (import.meta as { env?: { VITE_AR_QUICK_LOOK?: string; DEV?: boolean
 /** This build's Quick Look flag. */
 export const BUILD_QUICK_LOOK_FLAG = quickLookFlag(env?.VITE_AR_QUICK_LOOK);
 
-// Read once, as the app starts: opening a share link tidies the address before the viewer mounts.
-const PAGE_QUERY = pageQuery(typeof window === "undefined" ? undefined : window.location);
+// Read once, as the app starts: opening a share link tidies the address before the viewer mounts. Through globalThis,
+// because vite.config.ts imports this file and is type-checked without the browser's names.
+const PAGE_QUERY = pageQuery((globalThis as { location?: { search?: string; hash?: string } }).location);
 /** What this page offers, where the device can do it. */
 export const AR_OFFERED = {
   webXr: webXrAllowed(WEBXR_FLAG, PAGE_QUERY),
