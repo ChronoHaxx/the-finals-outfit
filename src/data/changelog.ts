@@ -20,7 +20,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     notes: [
       "97 more items now show in 3D: medals, badges and brooches, katanas, knight swords and shields, hunting knives, skateboards, plushies and cash balls among them, and the Bot torso, legs, gloves and shoes.",
       "31 more garments now use the game's Season 12 versions on Medium: the pirate captain's jacket, pants and boots, the tactical vest, trousers, gloves and boots, the marine pants and the jester hat among them. The Lunar Dress Tops and a few other pieces now bend with the body as they do in the game.",
-      "Chest pins, badges and pouches now move with the chest as they do in the game, and they sit on top of the shirt or jacket instead of sinking into it. A raised shoulder can still hide part of a flat pin.",
+      "Chest pins, badges and pouches now move with the chest as they do in the game. On T-shirts, zip-tops, hoodies and some jackets they sit on top of the cloth instead of sinking into it. On bulkier tops, or with a raised shoulder, part of a flat pin can still be hidden.",
       "Hologram panels that reach past the contestant now glow over the background instead of turning solid white, on screen and in pictures and videos saved with a background.",
       "On Heavy, the two Season 12 backdrops now keep the whole contestant in the picture.",
     ],

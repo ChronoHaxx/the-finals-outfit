@@ -44,8 +44,10 @@ Two fixes by session 602, both code only: no 3D file and no index changes, so th
 
 - **Chest pins** sank into tops. The game moves their bone with the chest, a step our viewer didn't have; it is ported now. An
   item that a thick top would still hide moves outwards until it shows, which is our own rule, not the game's
-  (`_docs/chest-pins-2026-12-24/README.md`). Known limit: with the shoulder raised about 40 degrees, a flat pin on a hoodie or a
-  puffer is still about a third hidden.
+  (`_docs/chest-pins-2026-12-24/README.md`). Known limits: with the shoulder raised about 40 degrees, a flat pin on a hoodie or a
+  puffer is still about a third hidden, and the maple leaf's stem dips into the coat's lapel. Measured offline, not in
+  pictures, 24 more tops still hide 16 to 17% of a flat pin on average, worst on the football jersey, the bomb-suit vest,
+  the casual sweater and the puffer vest; the fix is on `claude/pins-lay-flat-2026-12-24`, for after v22.
 - **Holograms** turned solid white where they reach past the character on a pale background. Their light is now added as light.
   Transparent pictures and videos are unchanged.
 - Two conflicts, both kept whole: the rest-pose export (`OutfitExport.ts`) and the preview line in `CharacterViewer.tsx`, which
