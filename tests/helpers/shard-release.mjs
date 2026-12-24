@@ -89,6 +89,9 @@ export async function listen(served, answer = () => false) {
     response.writeHead(200, { 'content-type': types[file.split('.').pop()] ?? 'text/plain', 'access-control-allow-origin': '*',
       'cache-control': 'public, max-age=31536000, immutable' }).end(request.method === 'HEAD' ? undefined : fs.readFileSync(file));
   });
+  // Never drop an idle connection. The tests run git and node with spawnSync, which blocks this server and its client alike;
+  // past the default 5 s, the next request could go out on a connection being closed (ECONNRESET, on a busy PC only).
+  server.keepAliveTimeout = 0;
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return { origin: `http://127.0.0.1:${server.address().port}`, asked, close: () => { server.closeAllConnections(); server.close(); } };
 }

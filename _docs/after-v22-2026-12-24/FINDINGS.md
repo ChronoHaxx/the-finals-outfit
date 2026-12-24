@@ -7,8 +7,11 @@ scripts are in `scripts/`, one folder per review. "Proven" means a script showed
 can't bring back a deleted outfit, an old backup replacing newer work after a visit without the browser's database, and the
 home-screen app's `id`.
 
-**Two rollback tests failed here with "fetch failed"** (`tests/release-rollback.test.mjs`) while a game had the processor full.
-The likely cause is a request limit of 10 seconds: seen, not yet proven.
+**Fixed in v22: rollback tests failed here with "fetch failed"** (`tests/release-rollback.test.mjs`), a different one each run, only on a
+busy PC. The cause was the tests' own web server, not a request limit as first noted. It runs in the same process as the test, and the
+test runs git and node with `spawnSync`, which blocks that process. Past 5 seconds the server closed its idle connections just as the next
+request used one (ECONNRESET after 6 ms). Blocked for 7 seconds: 3 of 6 requests failed before, 0 of 12 after. The site and the release
+tools are not affected.
 
 **GitHub runs none of the saved-outfit tests** (`tests/outfit-*.test.ts`): only this PC does. They take under a minute and guard
 the rule that no work is lost, so they belong in `deploy.yml`'s test step.
