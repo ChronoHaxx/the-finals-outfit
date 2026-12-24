@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "name": "v22-release-20261224",
+  "previous": {
+    "name": "v21-release-20261201",
+    "plan": "scripts/generated/release-2026-12-01/shard-plan-v1.json",
+    "stagedManifests": "E:/Coding/the-finals-outfit/scripts/generated/release-2026-12-01/_assets-upload/v21-release-20261201-reconstruction-00",
+    "hosts": { "control": "8dfa5134", "leaf1": "01b0e1a4", "leaf2": "fd6c80d7" }
+  },
+  "source": "E:/Coding/the-finals-outfit/public",
+  "pagesBranch": "rel-1224-shard-00",
+  "shards": 3,
+  "controls": {
+    "models/reconstructed-assemblies-v1/assets.json": "f67cc873bafcab98177e667ca156dc9d552768fca5abfb7a5b5b484345454b42",
+    "models/reconstructed-assemblies-v1/supported-items.json": "8de1f46b56c238a341105305b2c9021b7b2daaab4d0d9ebc025550665603b34c",
+    "models/reconstructed-assemblies-v1/skin-pairs.json": "f15a73a2a5dfc2f61c3bbd20bf1ea4b9c9e735a64f856ba12310f1e50e1c00a4",
+    "models/reconstructed-assemblies-v1/face-cosmetics.json": "df8dbfc616ebd9f8b93eb83098a73526cc5f31265b4396f7d620907ad87c7a70"
+  },
+  "lists": [
+    { "name": "C3 v2", "file": "merge-patch-c3v2.publish.txt", "rows": 855,
+      "sha256": "34b5d9afe26d5b458115d97110ab75c20fcde88c0bf3b1cb2970241b2a56bf0a" },
+    { "name": "rc2", "file": "merge-patch-rc2.publish.txt", "rows": 14,
+      "sha256": "72bf47823e0f6a2561d157683d4cbe5697308a750e78c21776630d4bd730c119" },
+    { "name": "reweight v2", "file": "merge-patch-rw-v2.publish.txt", "rows": 8,
+      "sha256": "9d212180a9d1c4d7a808e276e8dfd93a48311dec9de5431751e498da3055699f" },
+    { "name": "fresh sweep v2", "file": "fresh-sweep-v2.publish.txt", "rows": 649,
+      "sha256": "ad8f97d346e0cadc16850c0e693f4d5a2caf1dd16bf2d684c56249d9d5a8d224" }
+  ],
+  "rewrites": [
+    "models/reconstructed-assemblies-v1/assets.json",
+    "models/reconstructed-assemblies-v1/supported-items.json"
+  ],
+  "removals": {
+    "models/s12-bodytype-refresh-v1/meshes/SK_Pirate_SeaBandolier_M.glb": "reweight v2 points the bandolier at meshes-reweight/; no index names the old mesh"
+  },
+  "superseded": {}
+}
