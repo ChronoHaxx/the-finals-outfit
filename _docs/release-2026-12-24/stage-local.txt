@@ -1,0 +1,24 @@
+14:51:31Z all four index files match release.json
+14:51:32Z staging in C:/work/the-finals-outfit/release-staging/v22-release-20261224 (1032 GB free), unchanged files: listed
+14:51:40Z prediction gate pass
+14:51:50Z 50438 files of the last release listed in 6.3 s at 2026-12-24T14:51:41Z; the 50437 this release needs are unchanged since 2026-12-01T12:46:07Z
+14:51:51Z copy from E: (5096 files)
+14:52:35Z copied {"files":5096,"copied":5096,"kept":0,"bytesCopied":754081870,"seconds":44}
+14:52:35Z copy only: E: is no longer needed. Run again without COPY_ONLY to plan and stage
+14:52:54Z staging in C:/work/the-finals-outfit/release-staging/v22-release-20261224 (1031 GB free), unchanged files: listed
+14:52:54Z prediction gate pass
+14:52:55Z 50438 files of the last release listed in 6.3 s at 2026-12-24T14:51:41Z; the 50437 this release needs are unchanged since 2026-12-01T12:46:07Z
+14:53:26Z plan done 901afa4f98e254f4
+C3 v2: merge-patch-c3v2.publish.txt sha 34b5d9afe26d5b45 ok, 855 rows
+rc2: merge-patch-rc2.publish.txt sha 72bf47823e0f6a25 ok, 14 rows
+reweight v2: merge-patch-rw-v2.publish.txt sha 9d212180a9d1c4d7 ok, 8 rows
+fresh sweep v2: fresh-sweep-v2.publish.txt sha ad8f97d346e0cadc ok, 649 rows
+union: 1526 files ship, 0 superseded
+listing: 50438 files in E:/Coding/the-finals-outfit/public, since 2026-12-01T12:46:07Z, against v21's plan
+hosts: 50375 files stay on 01b0e1a4, 8dfa5134, fd6c80d7; 1526 go to the new leaf and 66 (the control folder) to the new control
+plan v22-release-20261224: added 1526, changed 2, removed 1; expected 1526, 2 and 1
+GATE PASS
+14:53:42Z the copy is complete: control 3570 files, 111 MB; leaf 1 1526 files, 643 MB, of which 0 old files that new ones load beside them
+14:54:09Z staged leaf 1
+14:54:32Z leaves against v21: {"alreadyHosted":704,"toUpload":822,"toUploadMB":230.6,"sameSourceOtherBytes":0,"examples":[]}
+14:54:34Z local staging done; the upload waits for the user's typed go

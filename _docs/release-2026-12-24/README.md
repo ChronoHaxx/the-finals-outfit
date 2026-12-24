@@ -1,7 +1,7 @@
 # Reconstruction release v22: 97 more items, Season 12 refit, saved-outfit files, phone full screen
 
-**Status, 24 Dec 2026: prepared, not staged, nothing live.** One blocker: chest pins sink into tops (below).
-Staging waits for a slot; the upload and the merge wait for the user's own typed go.
+**Status, 24 Dec 2026: staged on this PC, nothing uploaded, nothing live.** One blocker: chest pins sink into tops (below).
+The upload and the merge wait for the user's own typed go.
 
 ## What ships
 
@@ -103,18 +103,27 @@ newer dates but the same bytes is fine; it is read and hashed to find out.
 
 ## Size and time
 
+Done on 24 Dec, 14:51 to 14:55Z (`stage-local.txt`, `gate-v1.txt`):
+
+| Step | Reads or writes | Took |
+|---|---|---|
+| Listing | names, sizes and dates in 1,864 folders on E:; 62 files with newer dates were read (51 MB) and are unchanged | 6 s |
+| Copy from E: | **5,096 files, 754 MB**: 1,526 new (643 MB) and 3,570 for the control (111 MB) | 44 s |
+| All reading of E:, in one burst | the two above, the indexes and the new files' links | 67 s |
+| Plan, gate, stage the leaf, check it | C: only, apart from v21's three manifests (18.6 MB) on E: | 1 min 44 s |
+
+- **The new files pull in no old ones:** the leaf holds exactly the 1,526 new files. The plan is `shard-plan-v1.json`, sha256
+  901afa4f…; its 848 routes replace v21's 827.
+- On C: 1.3 GB in `release-staging\v22-release-20261224\`.
+
+Still to come:
+
 | Step | Reads or writes | Estimate | Basis |
 |---|---|---|---|
-| Listing | names, sizes and dates in about 1,860 folders on E: | about 5 s | 37 folders took 0.1 s |
-| Copy from E: | **5,096 files, 0.75 GB**, read once: 1,526 new (0.64 GB) and 3,570 for the control (0.11 GB) | 1 to 3 min | v21 read E: at 8 to 45 MB/s |
-| Plan, stage, check | C: only, about 1.5 GB kept | 1 to 2 min | the rehearsal took 38 s in all, with small stand-ins |
-| Upload | about 750 MB to publish; an estimated 610 MB travels, because meshes are compressed and the host already has most of the control's files | a few minutes | v21 sent 332 MB in 44 s |
+| Upload | **about 231 MB travels** (822 files). 704 of the new files have the same bytes as files v21 published, mostly textures, and the host keeps those once | under 2 min | v21 sent 332 MB in 44 s |
 | Checks on the new hosts | about 1 GB downloaded, mostly the new files | 2 to 5 min | 20 to 30 MB/s, measured on 400 files |
 | Every file left on v21's hosts | **50,375 header-only requests**, then 200 or more files downloaded | about 18 min at 12 at once | 900 requests, measured |
-| `UNCHANGED=read` instead of the listing | 51,967 files, 19 GB from E: | 8 to 20 min | v21's planner read 17.1 GiB in under 7 min |
-
-New files may also load a few old ones by relative link; those are copied and published beside them, and the plan counts
-them. Besides these, staging reads v21's three manifests (18.6 MB) from E:, and no staged folder.
+| `UNCHANGED=read`, not used | 51,967 files, 19 GB from E: | 8 to 20 min | v21's planner read 17.1 GiB in under 7 min |
 
 ## Which hosts must stay
 
