@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { displayColor, GLOW_FUNCTIONS, withGlow } from "../src/rig/AdditiveGlow";
+import { displayColor, GLOW_FUNCTIONS, GLOW_SAVED, withGlow } from "../src/rig/AdditiveGlow";
 import { StableFrameAccumulator } from "../src/rig/StableFrameAccumulator";
+import { compositeOver } from "../src/rig/ViewerScreenshot";
 import { BACKDROP_PRESETS, backdropPaint } from "../src/lib/stage-lighting";
 
 // The shader's own text, run as JavaScript: only the types differ.
-const { glowOver, glowCover } = new Function("pow", "min", "max", `${GLOW_FUNCTIONS.replace(/float (\w+)\(([^)]*)\)/g,
-  (_, name, args) => `function ${name}(${args.replace(/float /g, "")})`)}; return { glowOver, glowCover };`)(Math.pow, Math.min, Math.max) as
-  { glowOver(glow: number, backdrop: number): number; glowCover(weakest: number): number };
+const { glowOver, glowCover, glowSaved } = new Function("pow", "min", "max", `${(GLOW_FUNCTIONS + GLOW_SAVED).replace(/float (\w+)\(([^)]*)\)/g,
+  (_, name, args) => `function ${name}(${args.replace(/float /g, "")})`)}; return { glowOver, glowCover, glowSaved };`)(Math.pow, Math.min, Math.max) as
+  { glowOver(glow: number, backdrop: number): number; glowCover(weakest: number): number; glowSaved(p: number, a: number, b: number): number };
 
 // Written apart from the shader: the sRGB curve, and light added in linear values.
 const decode = (c: number) => c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92;
@@ -34,6 +35,27 @@ test("on a known backdrop the browser's sum is the right one in every channel, t
       assert.ok(p >= -1e-9, "never takes light away");
       assert.ok(Math.abs(shown - wanted) <= 1, `${glowName} on ${name}, channel ${i}: ${shown}, wanted ${wanted}`);
     });
+});
+
+test("a saved picture shows what the screen shows for the same glow and backdrop", () => {
+  for (const [name, hex] of Object.entries(BACKDROPS)) for (const [glowName, glow] of Object.entries(GLOWS)) {
+    const behind = displayColor(hex), shown = glow.map(encode);
+    const screen = behind.map((b, i) => browser(glowOver(shown[i], b), 0, b));
+    const saved = behind.map((b, i) => byte(encode(glowSaved(shown[i], 0, b))));
+    const reference = compositeOver(Uint8Array.from([...shown.map(byte), 0]), Uint8Array.from([...behind.map(byte), 255]));
+    for (let i = 0; i < 3; i++) {
+      assert.ok(Math.abs(saved[i] - screen[i]) <= 1, `${glowName} on ${name}, channel ${i}: saved ${saved[i]}, screen ${screen[i]}`);
+      assert.ok(Math.abs(reference[i] - screen[i]) <= 1, `reference, ${glowName} on ${name}, channel ${i}`);
+    }
+  }
+});
+
+test("a saved picture is unchanged where the character covers, and where nothing glows", () => {
+  for (const b of [0, 0.3, 211 / 255, 1]) {
+    assert.ok(Math.abs(glowSaved(0, 0, b) - decode(b)) < 1e-12, "bare backdrop");
+    for (const a of [0.002, 0.25, 0.5, 1]) for (const p of [0, a * 0.4, a])
+      assert.ok(Math.abs(glowSaved(p, a, b) - decode(Math.min(1, p + (1 - a) * b))) < 1e-12, "the browser's own sum");
+  }
 });
 
 test("on an unknown backdrop the result lies between the right sum and plain adding, whatever is behind", () => {

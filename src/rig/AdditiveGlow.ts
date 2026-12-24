@@ -15,6 +15,10 @@ import type { BackdropPaint } from "../lib/stage-lighting";
 //   8-bit level), whatever the backdrop. So the result always lies between the right sum and what plain adding gave, and no channel gets darker
 //   than the backdrop. A pure red glow has nothing in green and blue, so it keeps alpha 0 and looks as before.
 //
+// A saved picture or video on the backdrop (ViewerScreenshot.ts) has the backdrop's pixels at hand: it adds the glow to them as
+// light (glowSaved), so it matches the screen. A transparent one cannot: a file with straight alpha can only cover what is
+// behind it, not add light to it. It is exact over black and too dark over anything lighter.
+//
 // The functions below are written so that the test runs this very text as JavaScript (tests/additive-glow.test.ts).
 
 /** What the page shows behind the canvas: its gradient, or a picture whose pixels the canvas does not know. */
@@ -26,6 +30,14 @@ float glowDecode(float c) { return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 
 float glowEncode(float c) { return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055; }
 float glowOver(float glow, float backdrop) { return glowEncode(min(1.0, glowDecode(backdrop) + glowDecode(glow))) - backdrop; }
 float glowCover(float weakest) { return weakest < 0.9999 ? max(0.0, 1.0 - (1.0 - weakest) / glowEncode(1.0 - glowDecode(weakest))) : 1.0; }
+`;
+
+/** One channel of a saved picture, as linear light: the capture's output `p` at coverage `a`, over the backdrop `b`. Covered
+ *  or partly covered: the browser's own sum of display values. Uncovered: the glow and the backdrop added as light. */
+export const GLOW_SAVED = `
+float glowSaved(float p, float a, float b) {
+  return a > 0.000001 ? glowDecode(min(1.0, max(0.0, p + (1.0 - min(1.0, a)) * b))) : min(1.0, glowDecode(max(0.0, p)) + glowDecode(b));
+}
 `;
 
 const PARS = `${GLOW_FUNCTIONS}
