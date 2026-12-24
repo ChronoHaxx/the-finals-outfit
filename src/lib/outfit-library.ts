@@ -73,9 +73,10 @@ export interface OutfitRecord {
    *  the same file again does not copy it twice. */
   importedFrom?: { id: string; rev: number; writer?: string };
   /** Set by an import's Undo on the revision it writes: the import's revision it undid (`added`: the import had added the
-   *  outfit). Importing that file again then brings it in again instead of reading the Undo as newer work. Any later
-   *  change drops it. */
-  undoneImport?: { rev: number; writer: string; added?: boolean };
+   *  outfit). Importing that file again then brings it in again instead of reading the Undo as newer work. `at`: the
+   *  Undo's own revision. The mark counts only while the record is still at exactly that one, so any later change ends it,
+   *  also one by an older tab or site that does not know the field. `back`: the revision the Undo went back to. */
+  undoneImport?: Revision & { added?: boolean; at?: Revision; back?: Revision };
   [field: string]: unknown;
 }
 
@@ -84,20 +85,22 @@ const KNOWN_FIELDS = ["v", "id", "rev", "writer", "name", "createdAt", "updatedA
   "undoneImport"] as const;
 
 /** The import revision an Undo undid on this record, while the Undo's revision is still the latest. */
-export function undoneImportOf(record: OutfitRecord): (Revision & { added?: boolean }) | undefined {
+export function undoneImportOf(record: OutfitRecord): (Revision & { added?: boolean; back?: Revision }) | undefined {
   const undone = record.undoneImport;
-  return isObject(undone) && isRevision(undone) ? undone as Revision & { added?: boolean } : undefined;
+  return isObject(undone) && isRevision(undone) && isRevision(undone.at) && undone.at.rev === record.rev
+    && undone.at.writer === record.writer ? undone : undefined;
 }
 const KNOWN = new Set<string>(KNOWN_FIELDS);
 
-/** One revision of one record: its write counter and the tab session that wrote it. */
-export interface Revision { rev: number; writer: string }
+/** One revision of one record: its write counter and the tab session that wrote it. `undone`, in a lineage: this record
+ *  has seen that revision and an import's Undo took it out again, so its work is not in here. */
+export interface Revision { rev: number; writer: string; undone?: true }
 
 const isRevision = (value: unknown): value is Revision => isObject(value) && typeof value.writer === "string"
   && !!value.writer && typeof value.rev === "number" && Number.isFinite(value.rev);
 
 /** The record's own revision, or undefined for a record with no writer (nothing can be proved about it). */
-export const revisionOf = (record: OutfitRecord): Revision | undefined =>
+export const revisionOf = (record: Pick<OutfitRecord, "rev" | "writer">): Revision | undefined =>
   record.writer ? { rev: record.rev, writer: record.writer } : undefined;
 
 /** The lineage entries this version can read; an unreadable lineage reads as none (nothing proved, never a guess). */
@@ -105,22 +108,32 @@ export function readLineage(value: unknown): Revision[] {
   return Array.isArray(value) && value.every(isRevision) ? value : [];
 }
 
-/** `lineage` with `ancestors` added: one entry per writer at its latest revision, the most recent last, at most
- *  LINEAGE_MAX. Undefined when `lineage` is something this version cannot read: it is then left exactly as it is. */
+/** `lineage` with `ancestors` added: one entry per writer at its latest revision, and one for a later revision of it that
+ *  was undone, the most recent last, at most LINEAGE_MAX. Undefined when `lineage` is something this version cannot
+ *  read: it is then left exactly as it is. */
 export function withAncestors(lineage: unknown, ...ancestors: (Revision | undefined)[]): Revision[] | undefined {
   if (lineage !== undefined && !(Array.isArray(lineage) && lineage.every(isRevision))) return undefined;
-  const latest = new Map<string, number>();
+  const latest = new Map<string, number>(), undone = new Map<string, number>();
   for (const entry of [...(lineage as Revision[] | undefined ?? []), ...ancestors]) {
     if (!entry) continue;
-    const rev = Math.max(entry.rev, latest.get(entry.writer) ?? -Infinity);
-    latest.delete(entry.writer); // re-inserted last: the most recent writer goes to the end
-    latest.set(entry.writer, rev);
+    const seen = entry.undone ? undone : latest, rev = Math.max(entry.rev, seen.get(entry.writer) ?? -Infinity);
+    seen.delete(entry.writer); // re-inserted last: the most recent writer goes to the end
+    seen.set(entry.writer, rev);
   }
-  return [...latest].slice(-LINEAGE_MAX).map(([writer, rev]) => ({ rev, writer }));
+  const out = [...undone].filter(([writer, rev]) => rev > (latest.get(writer) ?? -Infinity));
+  return [...out.map(([writer, rev]) => ({ rev, writer, undone: true as const })),
+    ...[...latest].map(([writer, rev]) => ({ rev, writer }))].slice(-LINEAGE_MAX);
 }
 
-/** True when `revision` is `record`'s own revision or one it descends from. False means "not proved", not "no". */
-export function descendsFrom(record: OutfitRecord, revision: Revision | undefined): boolean {
+/** True when the work of `revision` is in `record`: its own revision, or an earlier one that was not undone. */
+export function contains(record: Pick<OutfitRecord, "rev" | "writer" | "lineage">, revision: Revision | undefined): boolean {
+  if (!revision) return false;
+  return (record.writer === revision.writer && revision.rev <= record.rev)
+    || readLineage(record.lineage).some(entry => !entry.undone && entry.writer === revision.writer && revision.rev <= entry.rev);
+}
+
+/** True when `record` knows `revision`: it contains it, or saw it and undid it. False means "not proved", not "no". */
+export function descendsFrom(record: Pick<OutfitRecord, "rev" | "writer" | "lineage">, revision: Revision | undefined): boolean {
   if (!revision) return false;
   if (record.writer === revision.writer && revision.rev <= record.rev) return true;
   return readLineage(record.lineage).some(entry => entry.writer === revision.writer && revision.rev <= entry.rev);
@@ -746,7 +759,8 @@ export class OutfitLibrary {
       let exact: Record<string, unknown> = { ...action.raw };
       if (action.kind === "merge" && before) {
         // A new revision descending from both: rev past both, this tab as writer, both lineages.
-        const bookkeeping: Record<string, unknown> = { rev: Math.max(before.rev, source.rev) + 1, writer: this.writer,
+        // The writer is this import's own, not the tab's: an Undo can then say that this revision's work is out again.
+        const bookkeeping: Record<string, unknown> = { rev: Math.max(before.rev, source.rev) + 1, writer: makeId(),
           updatedAt: Math.max(this.now(), before.updatedAt + 1, source.updatedAt + 1) };
         const lineage = withAncestors(before.lineage, ...readLineage(source.lineage), revisionOf(before), revisionOf(source));
         if (lineage) bookkeeping.lineage = lineage;
@@ -780,26 +794,30 @@ export class OutfitLibrary {
       const now = this.records.get(id);
       if (!now || now.rev !== after.rev || (now.writer ?? "") !== after.writer) { changedSince++; continue; }
       const undoneRevision = applied?.writer ? { rev: applied.rev, writer: applied.writer } : after;
-      const mark = { ...undoneRevision, ...(before ? {} : { added: true }) };
+      const earlier = before && undoneImportOf(before); // an Undo already: it went back to the same place
+      const back = earlier ? earlier.back : before && revisionOf(before);
+      const mark = { ...undoneRevision, ...(before && !earlier?.added ? {} : { added: true }), ...(back ? { back } : {}) };
       if (!before) {
         // An added outfit is deleted (a tombstone, like any deletion); a deletion noted from the file stays noted.
-        if (now.deletedAt === undefined) this.markUndone(now, { ...now, deletedAt: this.now() }, mark, false);
+        if (now.deletedAt === undefined) this.markUndone(now, { ...now, deletedAt: this.now() }, mark, undefined);
       } else {
-        this.markUndone(now, { ...before }, mark, true); // exactly as it was, every field
+        this.markUndone(now, { ...before }, mark, before); // exactly as it was, every field
       }
       undone++;
     }
     return { undone, changedSince };
   }
 
-  /** The Undo's revision: `content` as a new revision past `now`, descending from it, marked with what it undid. */
-  private markUndone(now: OutfitRecord, content: OutfitRecord, mark: OutfitRecord["undoneImport"], whole: boolean) {
-    const next: OutfitRecord = { ...content, rev: now.rev + 1, writer: this.writer,
-      updatedAt: Math.max(this.now(), now.updatedAt + 1), undoneImport: mark };
-    const lineage = withAncestors(now.lineage, revisionOf(now));
-    if (lineage) next.lineage = lineage; else if (now.lineage !== undefined) next.lineage = now.lineage; else delete next.lineage;
+  /** The Undo's revision: `content` as a new revision past `now`, marked with what it undid. It descends from the outfit
+   *  as it was `before`; what the import brought is listed as undone, so no other browser takes this for newer work. */
+  private markUndone(now: OutfitRecord, content: OutfitRecord, mark: Revision & { added?: boolean; back?: Revision }, before: OutfitRecord | undefined) {
+    const at = { rev: now.rev + 1, writer: this.writer };
+    const next: OutfitRecord = { ...content, ...at, updatedAt: Math.max(this.now(), now.updatedAt + 1), undoneImport: { ...mark, at } };
+    const imported = [...readLineage(now.lineage), revisionOf(now)].map(entry => entry && { ...entry, undone: true as const });
+    const lineage = withAncestors(before?.lineage, before && revisionOf(before), ...imported);
+    if (lineage) next.lineage = lineage; // else the outfit's own, in a form this version cannot read: left as it is
     this.heldFrom.delete(now.id); // it no longer holds the file's revision
-    this.put(next, whole);
+    this.put(next, !!before);
   }
 
   // ---------------------------------------------------------------- writing

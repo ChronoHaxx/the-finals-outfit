@@ -28,14 +28,17 @@ test("the manifest opens the app at the deployment's own base path, without brow
     const at = new URL("manifest.webmanifest", base);
     assert.equal(new URL(manifest.start_url, at).href, base, `start_url under ${base}`);
     assert.equal(new URL(manifest.scope, at).href, base, `scope under ${base}`);
-    assert.equal(new URL(manifest.id, at).href, base, `id under ${base}`);
   }
+  // Browsers resolve `id` against the start URL's ORIGIN, not the manifest's folder ("./" was the whole github.io account).
+  // It is the app's identity for good: changing it later makes a second app for everyone who installed the first.
+  const live = "https://chronohaxx.github.io/the-finals-outfit/";
+  assert.equal(new URL(manifest.id, new URL(manifest.start_url, live).origin).href, live);
   // The builder is a hash router: the start URL must not carry a route or a query of its own.
   assert.doesNotMatch(manifest.start_url, /[#?]/);
 });
 
 test("every manifest URL is relative, and every icon exists at its stated size", () => {
-  for (const url of [manifest.start_url, manifest.scope, manifest.id, ...manifest.icons.map(icon => icon.src)])
+  for (const url of [manifest.start_url, manifest.scope, ...manifest.icons.map(icon => icon.src)])
     assert.doesNotMatch(url, /^(?:\/|[a-z]+:)/i, `${url} is relative to the manifest`);
   assert.ok(manifest.icons.some(icon => icon.sizes === "192x192" && icon.purpose === "any"), "a 192 icon");
   assert.ok(manifest.icons.some(icon => icon.sizes === "512x512" && icon.purpose === "any"), "a 512 icon");

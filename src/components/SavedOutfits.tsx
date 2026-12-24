@@ -184,11 +184,11 @@ function ImportPlanView({ preview, onBringBack }: { preview: Extract<ImportPrevi
   const rows: [number, string, string][] = [
     [counts.added, "new", someNames(names.added)],
     [counts.updated, "updated (changed in the file since)", someNames(names.updated)],
-    [counts.restored, "back (deleted here, but changed in the file since)", someNames(names.restored)],
+    [counts.restored, "back (deleted here)", someNames(names.restored)],
     [counts.deleted, "deleted (deleted in the file after this copy)", someNames(names.deleted)],
     [counts.copies, "kept as copies (changed both here and in the file)", someNames(names.copies)],
     [counts.keptLocal, "kept as they are (newer here)", ""],
-    [counts.keptDeleted, "stay deleted (deleted here, changed in the file; which came first is unknown)", ""],
+    [counts.keptDeleted, "stay deleted (deleted here)", ""],
     [counts.same, "already here", ""],
     [counts.newer, "skipped (saved by a newer version of the site)", ""],
     [counts.skipped, "skipped (damaged in the file)", ""],
@@ -200,13 +200,14 @@ function ImportPlanView({ preview, onBringBack }: { preview: Extract<ImportPrevi
     {names.bringBack.length > 0 && <li className="mt-1">
       <label className="flex items-start gap-2 text-fg">
         <input type="checkbox" checked={bringBack} onChange={event => onBringBack(event.target.checked)} className="mt-0.5 shrink-0" />
-        <span>Bring back {someNames(names.bringBack)}: deleted here, but changed in the file.</span>
+        <span>Bring back {someNames(names.bringBack)}: deleted here, but still in the file.</span>
       </label>
     </li>}
     {counts.undone > 0 && <li>{counts.undone === 1 ? "1 of these was" : `${counts.undone} of these were`} imported from
       this file before and then undone here: importing brings {counts.undone === 1 ? "it" : "them"} in again.</li>}
     {preview.file.otherParts > 0 && <li>Parts of this file need a newer version of the site and are left out.</li>}
     <li className="mt-1 text-fg">Afterwards: {liveAfter} of {cap} saved outfits.</li>
+    {preview.plan.changes && <li>You can undo this import until you reload the page or import another file.</li>}
   </ul>;
 }
 

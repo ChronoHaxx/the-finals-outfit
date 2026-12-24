@@ -200,7 +200,8 @@ test('an outfit deleted here after the file was made stays deleted', async () =>
   await later.flush();
   const result = await importInto(later, oldFile);
   assert.equal(result.plan.changes, false);
-  assert.equal(result.plan.counts.keptLocal, 1);
+  assert.equal(result.plan.counts.keptDeleted, 1);
+  assert.deepEqual(result.plan.names.bringBack, ['Look'], 'offered, unticked (24 Dec 2026: a backup must be able to restore it)');
   assert.notEqual(later.get(outfit.id)?.deletedAt, undefined, 'not brought back');
 });
 

@@ -4,10 +4,13 @@
 // in which case the app keeps working and says saving is off. Every storage access is wrapped: a private
 // window, blocked site data or a full disk throws from places that look harmless (even reading
 // `window.localStorage`).
-import { readRecord, type Channel, type Journal, type OutfitBackend, type TabMemory } from "./outfit-library";
+import { contains, descendsFrom, readRecord, revisionOf, type Channel, type Journal, type OutfitBackend, type OutfitRecord, type TabMemory } from "./outfit-library";
 
 const DB_VERSION = 1;
 const META = "meta";
+
+/** What storage has to read of a record: which one it is, its revision and what it descends from. */
+type Stamp = Pick<OutfitRecord, "id" | "updatedAt" | "rev" | "writer" | "lineage"> & { name?: string };
 
 /** Where one kind of record lives: its IndexedDB database and every browser-storage key, all under one root. Saved
  *  outfits use `finals-outfit`; squads (lib/squad-library.ts, 22 Nov 2026) the disjoint `finals-squad`. The roots must
@@ -27,15 +30,17 @@ export interface StorageNames {
   channel: string;
   /** For console messages. */
   label: string;
-  /** A stored record's id and last edit, for adopting localStorage copies into IndexedDB (newest copy wins). */
-  stamp(raw: unknown): { id: string; updatedAt: number } | undefined;
+  /** A stored record's id, revision and last edit, for adopting localStorage copies into IndexedDB. */
+  stamp(raw: unknown): Stamp | undefined;
+  /** Keep both when neither copy contains the other (outfits, which an import can bring in). Else the newest wins. */
+  keepBoth?: true;
 }
 
 /** Saved outfits: the names they have always had. */
 export const OUTFIT_STORAGE: StorageNames = {
   db: "finals-outfit", store: "outfits", records: "finals-outfit:outfit:", meta: "finals-outfit:meta",
   journal: "finals-outfit:journal:", tab: "finals-outfit:tab-current", channel: "finals-outfit", label: "saved outfits",
-  stamp: readRecord,
+  stamp: readRecord, keepBoth: true,
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -356,16 +361,24 @@ export async function openRecordStorage(names: StorageNames, env: StorageEnviron
   return { backend: new MemoryBackend(false), ...extras };
 }
 
-/** Records saved while IndexedDB was unavailable move into it, newest copy of each record winning. */
+/** Records saved while IndexedDB was unavailable move into it, newest copy of each record winning. An outfit whose newer
+ *  copy does not contain the stored one's work (a backup imported and edited while IndexedDB was away) is kept beside it
+ *  instead, under an id made from its revision, so doing this again adds nothing. */
 async function adoptLocalStorageRecords(storage: Storage, backend: OutfitBackend, names: StorageNames) {
   for (const key of keysWithPrefix(storage, names.records)) {
     const raw = parse(storage.getItem(key));
     const incoming = names.stamp(raw);
     if (!incoming) continue;
+    let apart = false;
     await backend.update(incoming.id, stored => {
       const existing = names.stamp(stored);
-      return !existing || incoming.updatedAt > existing.updatedAt ? raw : undefined;
+      if (!existing) return raw;
+      if (incoming.updatedAt <= existing.updatedAt || (names.keepBoth && descendsFrom(existing, revisionOf(incoming)) && !contains(incoming, revisionOf(existing)))) return undefined;
+      apart = !!names.keepBoth && !contains(incoming, revisionOf(existing));
+      return apart ? undefined : raw;
     });
+    const id = `${incoming.id}~${incoming.rev}-${incoming.writer}`;
+    if (apart) await backend.update(id, stored => stored ? undefined : { ...(raw as object), id, name: `${incoming.name} (2)` });
     // Only after the transaction committed.
     try { storage.removeItem(key); } catch { /* left in place; adopted again next time, harmlessly */ }
   }

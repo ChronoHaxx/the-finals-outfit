@@ -10,14 +10,15 @@
 // - The whole file is checked before anything is written. A cut-short, damaged or foreign file changes nothing.
 // - A record is replaced only by a later revision of itself, proved by its lineage (outfit-library.ts). A newer copy
 //   here is never replaced by an older one from the file; when both changed, both are kept (the file's as a copy).
-// - Deletions are honoured both ways: the file deletes only a copy here that is older than its deletion, and cannot
-//   bring back an outfit deleted here after the file's copy. A deletion never beats an edit made on the other side.
+// - Deletions are honoured both ways: the file deletes only a copy here that is older than its deletion, and brings back
+//   an outfit deleted here only if the visitor ticks it. A deletion never beats an edit made on the other side.
+// - An import's Undo is not an edit: in a file, an undone outfit counts as the revision the Undo went back to.
 // - Records from a newer version of the site are skipped and counted, never cut down to what this version knows.
 // - The import never evicts: if it would take the outfits here past the cap, it is refused before anything changes.
 // - Importing the same file again changes nothing.
 import { z } from "zod";
 import {
-  descendsFrom, extraFields, isReadOnly, readRecord, revisionOf, sameContent, SCHEMA_VERSION, seenOf, undoneImportOf, uniqueName,
+  contains, descendsFrom, extraFields, isReadOnly, readRecord, revisionOf, sameContent, SCHEMA_VERSION, seenOf, undoneImportOf, uniqueName,
   type ImportAction, type OutfitRecord,
 } from "./outfit-library";
 
@@ -160,8 +161,7 @@ export interface ImportCounts {
   deleted: number;
   /** Changed here after the file's copy (or deleted here, or changed here while the file deleted it): kept as is. */
   keptLocal: number;
-  /** Deleted here while the file changed them, with nothing to prove which came first: they stay deleted unless the
-   *  visitor ticks `bringBack`. */
+  /** Deleted here, still an outfit in the file: they stay deleted unless the visitor ticks `bringBack`. */
   keptDeleted: number;
   /** Changed on both sides: the file's version kept beside this one. */
   copies: number;
@@ -183,7 +183,7 @@ export interface ImportPlan {
   counts: ImportCounts;
   /** Names to show beside the counts that change what the visitor sees. */
   names: { added: string[]; updated: string[]; restored: string[]; deleted: string[]; copies: string[]; keptLocal: string[];
-    /** Deleted here, changed in the file, order unproven: what the "bring back" choice lists (ticked or not). */
+    /** Deleted here, still in the file: what the "bring back" choice lists (ticked or not). */
     bringBack: string[] };
   /** Whether those are brought back in this plan. */
   bringBack: boolean;
@@ -242,10 +242,14 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
     delta++;
   };
   const keep = (here: OutfitRecord) => { counts.keptLocal++; names.keptLocal.push(here.name); };
+  const merge = (record: OutfitRecord, here: OutfitRecord) =>
+    actions.push({ kind: "merge", record, raw: exact(record), seen: seenOf(here)! });
 
   for (const theirs of file.records) {
     const here = byId.get(theirs.id);
     const theirsLive = theirs.deletedAt === undefined;
+    const theirUndo = undoneImportOf(theirs);
+    if (theirUndo?.added) continue; // that browser undid the import that brought this outfit: it says nothing about it
     if (copied.has(copyKey(theirs.id, theirs.rev, theirs.writer))) { counts.same++; continue; } // copied by an earlier import
     const undone = here && undoneImportOf(here);
     if (here && undone && descendsFrom(theirs, undone)) {
@@ -254,7 +258,7 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
       if (sameOutfit(here, theirs)) { counts.same++; continue; }
       counts.undone++;
       const hereLive = here.deletedAt === undefined;
-      actions.push({ kind: "merge", record: theirs, raw: exact(theirs), seen: seenOf(here)! });
+      merge(theirs, here);
       if (hereLive && theirsLive) { counts.updated++; names.updated.push(theirs.name); }
       else if (hereLive) { counts.deleted++; names.deleted.push(here.name); delta--; }
       else if (theirsLive && undone.added) { counts.added++; names.added.push(theirs.name); taken.push(theirs.name); delta++; }
@@ -262,8 +266,9 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
       else counts.noted++;
       continue;
     }
-    if (!here) {
-      adopt(theirs, undefined);
+    if (!here || undone?.added) { // here only as the trace of an undone import: as good as never seen
+      if (here && !theirsLive) { counts.same++; continue; }
+      if (here) merge(theirs, here); else adopt(theirs, undefined);
       if (theirsLive) { counts.added++; names.added.push(theirs.name); taken.push(theirs.name); delta++; }
       else counts.noted++;
       continue;
@@ -271,11 +276,14 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
     if (sameOutfit(here, theirs)) { counts.same++; continue; }
     const hereLive = here.deletedAt === undefined;
     const sameRevision = here.rev === theirs.rev && here.writer === theirs.writer; // yet different: edited by hand
-    const hereNewer = !sameRevision && descendsFrom(here, revisionOf(theirs));
-    const theirsNewer = !sameRevision && descendsFrom(theirs, revisionOf(here));
-    if (hereNewer) { keep(here); continue; }
-    if (theirsNewer && !isReadOnly(here)) {
-      adopt(theirs, here);
+    // An undone import stands where its Undo went back to. Otherwise: newer here if this copy knows the file's (contains
+    // it, or saw it and undid it), newer there only if the file's really contains this one.
+    const theirRevision = theirUndo ? theirUndo.back : revisionOf(theirs);
+    const hereNewer = !sameRevision && (undone ? contains : descendsFrom)(here, theirRevision);
+    const theirsNewer = !sameRevision && contains(theirs, undone ? undone.back : revisionOf(here));
+    if (hereNewer && (hereLive || !theirsLive || isReadOnly(here))) { keep(here); continue; }
+    if (!hereNewer && theirsNewer && !isReadOnly(here)) {
+      if (undone) merge(theirs, here); else adopt(theirs, here); // a revision never goes backwards
       if (hereLive && theirsLive) { counts.updated++; names.updated.push(theirs.name); }
       else if (hereLive) { counts.deleted++; names.deleted.push(here.name); delta--; }
       else if (theirsLive) { counts.restored++; names.restored.push(theirs.name); taken.push(theirs.name); delta++; }
@@ -285,12 +293,12 @@ export function planImport(local: readonly OutfitRecord[], file: LibraryFile, ca
     // Both changed since they parted (or nothing proves which came first), or the copy here is a newer site's.
     if (!theirsLive) { if (hereLive) keep(here); else counts.same++; continue; } // a deletion never beats an edit
     if (!hereLive && !isReadOnly(here)) {
-      // Deleted here, changed there, and nothing proves which came first (an older tab, a long lineage, a lineage this
-      // version cannot read): the deletion stays unless the visitor chooses to bring it back. A deletion proved older
-      // than the edit was handled above: the edit wins.
+      // Deleted here, still an outfit there: a backup from before the deletion, or changed there with nothing to prove
+      // which came first. The deletion stays unless the visitor chooses to bring it back. A deletion proved older than the
+      // edit was handled above: the edit wins.
       names.bringBack.push(theirs.name);
       if (!bringBack) { counts.keptDeleted++; continue; }
-      actions.push({ kind: "merge", record: theirs, raw: exact(theirs), seen: seenOf(here)! });
+      merge(theirs, here);
       counts.restored++; names.restored.push(theirs.name); taken.push(theirs.name); delta++;
       continue;
     }

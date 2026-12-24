@@ -802,7 +802,7 @@ export function confirmImport(preview: Extract<ImportPreview, { ok: true }>): Im
   const { plan } = preview;
   const blocker = importBlocker(plan);
   if (blocker) return { kind: "refused", message: blocker };
-  if (!plan.changes) return { kind: "done", message: "Nothing to import: everything in this file is already here, or newer here." };
+  if (!plan.changes) return { kind: "done", message: plan.names.bringBack.length ? "Nothing was imported: the outfits deleted here stay deleted." : "Nothing to import: everything in this file is already here, or newer here." };
   const receipt = own(() => lib.applyImport(plan.actions, plan.liveBefore));
   if (receipt === "stale")
     return { kind: "stale", preview: replanImport(preview, plan.bringBack) };
