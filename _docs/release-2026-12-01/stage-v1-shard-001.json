@@ -1,0 +1,12 @@
+{
+  "dryRun": false,
+  "output": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\release-2026-12-01\\_assets-upload\\v21-release-20261201-reconstruction-001",
+  "shard": "reconstruction-001",
+  "files": 20000,
+  "bytes": 8063558941,
+  "rewrittenIndices": [],
+  "manifestSha256": "7607e0d55714727d62941db598d3bf23d77fea8fffc2a42eafdbdf9ca174bc60",
+  "linkedFromPrevious": 19997,
+  "encodedFresh": 0,
+  "fresh": []
+}

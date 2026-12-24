@@ -1,0 +1,16 @@
+{
+  "base": "https://8dfa5134.the-finals-outfit-assets.pages.dev/",
+  "status": 200,
+  "manifestSha256": "617502f471d646b11c15b3cad53a7886ef7b83aa68b772f808d7224e6260a739",
+  "expected": "617502f471d646b11c15b3cad53a7886ef7b83aa68b772f808d7224e6260a739",
+  "manifestMatches": true,
+  "cors": "*",
+  "cacheControl": "public, max-age=31536000, immutable",
+  "missingStatus": 404,
+  "manifest": {
+    "version": "v21-release-20261201",
+    "shard": "reconstruction-000",
+    "count": 19997
+  },
+  "ok": true
+}

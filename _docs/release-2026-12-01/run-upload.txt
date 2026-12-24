@@ -1,0 +1,12 @@
+21:44:03Z uploaded 1 https://01b0e1a4.the-finals-outfit-assets.pages.dev Uploaded 1 files (19998 already uploaded) (4.28 sec)
+21:47:31Z uploaded 2 https://fd6c80d7.the-finals-outfit-assets.pages.dev Uploaded 5 files (10446 already uploaded) (2.38 sec)
+21:48:49Z staged control 0
+21:53:53Z uploaded 0 https://8dfa5134.the-finals-outfit-assets.pages.dev Uploaded 748 files (19251 already uploaded) (44.37 sec)
+21:53:53Z verify hosts
+21:54:37Z repo verifier PASS
+21:55:45Z hosted files PASS
+21:55:46Z deployment 0 PASS
+21:55:50Z deployment 1 PASS
+21:55:53Z deployment 2 PASS
+21:55:56Z settings ok
+21:55:56Z done: every check passed. Next: (1) message 602 and the coordinator that v21 is uploaded (their v22 applies may start); (2) once #150 is on main, merge main into #144, then write settings build.VITE_RECONSTRUCTION_ROUTES into src/data/reconstruction-routes.json and the RECONSTRUCTION_BASE line in deploy.yml, and merge #144 only when CLEAN with green CI on that head

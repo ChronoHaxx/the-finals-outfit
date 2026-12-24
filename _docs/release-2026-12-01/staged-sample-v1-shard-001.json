@@ -1,0 +1,188 @@
+{
+  "shard": "reconstruction-001",
+  "dir": "E:\\Coding\\the-finals-outfit\\scripts\\generated\\release-2026-12-01\\_assets-upload\\v21-release-20261201-reconstruction-001",
+  "checkedAt": "2026-12-01T22:33:06.901Z",
+  "files": 20000,
+  "sizesChecked": 19997,
+  "fresh": 0,
+  "linkedSampled": 25,
+  "gzipRows": 986,
+  "headers": "/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable\n",
+  "rows": [
+    {
+      "path": "models/reconstructed-w111-emission-b2/materials/7c84f60f2286e1eb.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-accessory-frames-v1/meshes/SM_Boombox_01_A.glb",
+      "kind": "linked",
+      "encoding": "gzip",
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w125-resweep-s1-v6/materials/mi-cowboy-spurboots-neon.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w91-blankface-led-v5/materials/skin-978702e958466ab390f26eec.coverage.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-multipart-batch23-streetwear-commando-jacket-v1/coverage/SK_Streetwear_CommandoVest_M.bodymask.png",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w115-fur-b3/materials/7af01f071467b521.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w157-sss-b5-v1/materials/80a2e312bea9bdb2.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w125-resweep-s1-v6/materials/58c2779e8865cad0.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w157-sss-b11-v1/materials/8c318ff3932b90b4.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w157-sss-b8-v1/materials/mi-sport-cleats-nylon-redblue.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w125-resweep-s3/meshes/SK_Robots_SportyRobotShoes_M.glb",
+      "kind": "linked",
+      "encoding": "gzip",
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch11-tactical-bandolier-v1/materials/c86a8ab9a1d7dda8.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-attached-b24-v2/materials/788ad803ebdc79d5.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-g100-rerunfixed-multipart-b1-from-tencent-asian-spirit-pants-v1-v1/materials/388cd3a945e4e73a.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w91-shinysilver-v2/materials/skin-1f2df8310f58743d4917b45a.coverage.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch04-untied-sneakers-v1/materials/78170dffb939730b.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w157-sss-b11-v1/materials/ef5eeeb4c35d4a95.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-coverage-a-v1/casual-basictshirt-cotton-esportfivefears-db7f446187.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w80-wrap-w1-v2/materials/9c432d0d1f364785.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-s12-c2-v1/materials/0b1fcfc529450342.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-w91-galaxy-v3/materials/skin-0f8d55d882aaedc85030368a.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-materials-batch-01/5cdff075ac216836.rgba.gz.bin",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-eye-cosmetics-v2/materials/eye-mi-head-face-01-base-eyes--mi-bodycosmetics-eyes-jaguaryellow-01.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/s12-bodytype-refresh-v1/meshes/SK_Casual_CozySweater_M.glb",
+      "kind": "linked",
+      "encoding": "gzip",
+      "freshEncodeMatches": true,
+      "ok": true
+    },
+    {
+      "path": "models/reconstructed-family-batch10-geisha-goth-gloves-v1/materials/mi-traditional-geishagothgloves-leather-blackgold.glsl",
+      "kind": "linked",
+      "encoding": null,
+      "freshEncodeMatches": true,
+      "ok": true
+    }
+  ]
+}
