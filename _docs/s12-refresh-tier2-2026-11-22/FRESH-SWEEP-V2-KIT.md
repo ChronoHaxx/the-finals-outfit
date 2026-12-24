@@ -4,8 +4,8 @@
 candidate, `scripts/generated/shader-probe/fresh-sweep-v2/activation-candidate/` (97 implemented, 651 runtime files,
 preview `public/models/reconstructed-fresh-sweep-v2-preview`; draft PR #157 at `e464224`, `results-v2.tsv`).
 **Kit folder** (gitignored): `scripts/generated/fresh-sweep-v2-kit/`. `kit.json` (`64599cea`) has every sha below.
-**Apply:** needs the coordinator's verification and the user's board go. The steward's sweep OK excluded any merge into
-the active index. Then 602 activates.
+**Status: ACTIVATED in the local index by 602 on 24 Dec 2026, 09:24Z**, on the user's board go (last section). Not live:
+a release (v22) needs the user's own typed yes.
 
 ## Gate
 Active `assets.json` `f8e882ec`, `skin-pairs.json` `f15a73a2`, `supported-items.json` `54e8789c`, `face-cosmetics.json`
@@ -93,10 +93,33 @@ Its own checks:
 - No reweight or SeaBandolier entry is touched.
 - `expected.py` was read: read-only on the root.
 
-**Apply HELD for the user's board go** (asked of the steward). Then the coordinator briefs 602:
+On 5 Dec the apply was held for the user's board go (asked of the steward). The coordinator's terms for 602:
 - the same plan and evidence folder;
 - the three expected shas;
 - the census rerun on the active index (0 failing);
 - a 12-item app check.
 
-If the index moves past `f8e882ec` first, the kit is rebuilt.
+If the index moved past `f8e882ec` first, the kit was to be rebuilt. It did not move.
+
+## Applied, 24 Dec 2026 (602; LOCAL index only)
+602's record: `_docs/goal-100-2026-10-11/fresh-sweep-v2-apply-2026-12-24/APPLY.md` (root checkout). It cites the user's
+go from the steward chat that day (card `d-f-sweep-merge`) and the coordinator's release.
+
+**Reported by 602:**
+- `additive-merge.py --activate`, same plan and evidence folder, 09:24:44Z, exit 0: 97 added, advertised 2,955 → 3,052.
+- Census on the active index: 271,527 pairs, 0 failing.
+- App check PASS: 12 new items and one control, 26 shots, plus 2 front views for the chest pins; 0 errors, 0 bad
+  responses. The control (the leather long coat) loads its material from inside the active folder, the path the
+  staged-versus-activation prefix concerns.
+- The job's first `.done` said `census-failing`. That was a CRLF string compare (`0\r` against `0`), not a census
+  failure; 602 corrected it with a note.
+
+**Checked by this session, read-only, after the apply:**
+- Active `assets.json` `f67cc873`, `skin-pairs.json` `f15a73a2`, `supported-items.json` `8de1f46b`: each byte-identical
+  (`cmp`) to the kit's `expected/`. `face-cosmetics.json` is still `df8dbfc6`.
+- The backup `public/models/s12-refresh-tier2-v1/backup-active-f8e882ec-2026-12-24/` holds the four earlier files:
+  `f8e882ec` / `f15a73a2` / `54e8789c` / `df8dbfc6`.
+- Not repeated here: the census and the app shots.
+
+**From now on**, a kit gates on `f67cc873` / `f15a73a2` / `8de1f46b` / `df8dbfc6`. This kit is spent: its gate
+(`f8e882ec`) no longer matches. The coordinator's check of the apply is still to come.
