@@ -48,7 +48,7 @@ import { CameraPanel } from "./CameraPanel";
 import { CameraBridge, cameraCreatedFor } from "./CameraBridge";
 import { defaultViewFor, getFramingClass, setFramingClass } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
-import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
+import { backdropCss, backdropIsDark, backdropPaint } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
 import { trackError } from "../lib/track";
 
@@ -218,6 +218,8 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // unknown id shows the look's colours). While one is shown the camera stays put and a drag turns the character.
   const scene = sceneById(backdrop.scene);
   const darkBackdrop = scene ? scene.dark : backdropIsDark(backdrop);
+  // For additive light past the character (AdditiveGlow.ts): the gradient, or a scene's picture, unknown to the canvas.
+  const glowBackdrop = useMemo(() => scene ? "unknown" as const : backdropPaint(backdrop), [scene, backdrop]);
   // Showcase animation: null unless this deployment publishes clips (the controls then stay hidden). Chinals mode
   // (lib/site-mode.ts) plays its own clip set: a mode switch replaces the animator, the character stays loaded.
   const animator = useRigAnimator(mode === "chinals" ? chinalsAnimationsBase() : animationsBaseUrl());
@@ -465,7 +467,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
         <ScreenshotBridge target={screenshotContext} />
         <PreviewBridge root={rig.root} backdrop={backdrop} active={ready && !busy} animator={animator} />
         {animator && <AnimationFrameDriver animator={animator} yaw={() => rig.root.rotation.y} />}
-        {STABLE_PREVIEW && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} />}
+        {STABLE_PREVIEW && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} backdrop={glowBackdrop} />}
         <CaptureDriver ownsDraw={!STABLE_PREVIEW} />
         <AutoGraphics status={temporalStatus} active={ready && !busy} deviceDpr={deviceDpr} />
         {showFps && <FpsMeter status={temporalStatus} />}

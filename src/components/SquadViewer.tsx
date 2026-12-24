@@ -29,7 +29,7 @@ import { DEFAULT_BODY_TYPE } from "../lib/body-type";
 import { getDownloadProgress, subscribeDownloadProgress } from "../lib/load-progress";
 import { clockFrozen, clockHeldStill, frameClock } from "../lib/frame-clock";
 import { useLightingStore } from "../lib/lighting-store";
-import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
+import { backdropCss, backdropIsDark, backdropPaint } from "../lib/stage-lighting";
 import { effectiveTier, renderDpr, useGraphicsStore } from "../lib/graphics-quality";
 import type { ContestantRecord } from "../lib/squad-library";
 import type { Build } from "../store/useBuildStore";
@@ -215,6 +215,7 @@ export default function SquadViewer({ contestants, onStatus }: {
 }) {
   const look = useLightingStore(s => s.look);
   const backdrop = look.backdrop;
+  const glowBackdrop = useMemo(() => backdropPaint(backdrop), [backdrop]);
   const graphicsTier = useGraphicsStore(effectiveTier);
   const antiAliasing = useGraphicsStore(s => s.aa);
   const resolution = useGraphicsStore(s => s.resolution);
@@ -279,7 +280,7 @@ export default function SquadViewer({ contestants, onStatus }: {
           ))}
         </primitive>
         <SquadFrameDriver driven={driven} />
-        {STABLE_PREVIEW && <StablePreview isMoving={isMoving} aa={antiAliasing} statusRef={temporalStatus} />}
+        {STABLE_PREVIEW && <StablePreview isMoving={isMoving} aa={antiAliasing} statusRef={temporalStatus} backdrop={glowBackdrop} />}
         <AutoGraphics status={temporalStatus} active={allSettled && contestants.length > 0} deviceDpr={deviceDpr} />
         <OrbitControls target={CAMERA_TARGET} enablePan screenSpacePanning minDistance={0.05} maxDistance={14} makeDefault />
         <FollowGroup centre={centre} />
