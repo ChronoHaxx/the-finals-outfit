@@ -253,7 +253,7 @@ function hosted(t) {
   // Staging pinned v1's real manifests, so v2 is planned again on top of them.
   const two = l.stage(l.plan('v2', v2.files, [asPrevious(one)]), ['--gzip-meshes']);
   const verify = (release = two, previous = [one.plan], fetcher = l.serve) => verifyShardRelease(release.plan, release.config, fetcher, { previous });
-  return { l, one, two, verify, oldLeaf: l.served.get('v1-1.example') };
+  return { l, one, two, verify, oldLeaf: l.served.get('v1-1') };
 }
 
 test('a release with frozen hosts verifies: new hosts by this plan, frozen ones by their own', async t => {
@@ -276,11 +276,11 @@ test('staging publishes only this release\'s own shards, and the settings name e
   assert.ok(!fs.existsSync(path.join(l.root, 'never')));
   // The staged indexes link old files on the old hosts, new ones on the new leaf, and never the old control folder.
   for (const index of [ASSETS, PAIRS]) {
-    const text = fs.readFileSync(path.join(l.served.get('v2-0.example'), index), 'utf8');
+    const text = fs.readFileSync(path.join(l.served.get('v2-0'), index), 'utf8');
     assert.ok(text.includes(`https://v1-0.example/${BODY}`), index);
     assert.ok(!/v1-\d\.example\/models\/reconstructed-assemblies-v1/.test(text), index);
   }
-  assert.ok(fs.readFileSync(path.join(l.served.get('v2-0.example'), ASSETS), 'utf8').includes(`https://v2-1.example/${NEW}`));
+  assert.ok(fs.readFileSync(path.join(l.served.get('v2-0'), ASSETS), 'utf8').includes(`https://v2-1.example/${NEW}`));
   const settings = run('scripts/asset-shard-config.mjs', two.hostsFile);
   assert.equal(settings.status, 0, settings.stderr);
   const { VITE_RECONSTRUCTION_BASE: base, VITE_RECONSTRUCTION_ROUTES: routes } = JSON.parse(settings.stdout).build;
@@ -298,7 +298,7 @@ test('the previous release still verifies on its own afterwards, for a rollback'
 });
 
 test('a frozen host must be the deployment that was pinned', async t => {
-  const { l, two, verify } = hosted(t), manifest = path.join(l.served.get('v1-0.example'), 'manifest.json'), text = fs.readFileSync(manifest, 'utf8');
+  const { l, two, verify } = hosted(t), manifest = path.join(l.served.get('v1-0'), 'manifest.json'), text = fs.readFileSync(manifest, 'utf8');
   await assert.rejects(verify(two, []), /needs the plan it was staged from/);
   // A plan edited after planning, with one route that reaches the retired file, is refused before any request.
   const careless = structuredClone(two); careless.plan.prefixShards[RETIRED] = 3; careless.config.planSha256 = digest(JSON.stringify(careless.plan));
@@ -306,9 +306,9 @@ test('a frozen host must be the deployment that was pinned', async t => {
   await assert.rejects(verify(careless), new RegExp(`old file on a frozen host: ${RETIRED}`));
   assert.equal(l.requests.length, 0);
   // Another deployment answering at that address: its manifest is valid in itself but not the pinned one.
-  l.served.set('v1-1.example', l.served.get('v1-0.example'));
+  l.served.set('v1-1', l.served.get('v1-0'));
   await assert.rejects(verify(), /Hosted manifest differs from staged bytes: v1-reconstruction-001/);
-  l.served.delete('v1-1.example');
+  l.served.delete('v1-1');
   await assert.rejects(verify(), /Manifest HTTP 404: https:\/\/v1-1\.example/);
   fs.writeFileSync(manifest, text.replace('"count":', '"count": '));
   await assert.rejects(verify(), /Hosted manifest differs from staged bytes: v1-reconstruction-000/);

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Release v22: UPLOAD. Runs ONLY after the user's own typed go for the release. Git Bash, from anywhere:
 #   RELEASE_GO='<the typed words, chat and time>' bash _docs/release-2026-12-24/run-upload.sh
-# Uploads the leaves, stages and uploads shard 0 (the control, rewritten with the leaf hosts), then checks every host.
+# Uploads the leaves, stages and uploads shard 0 (the control, rewritten with the leaf hosts), then checks every host,
+# and every file that stays on v21's hosts (about 18 minutes of small requests: not while the user is playing online).
 # The live site doesn't change: it moves only when the release PR merges with the new RECONSTRUCTION_BASE and routes.
 # Everything is read from the NVMe copy, so a later local index change can't leak into this release.
 # STAGING_ROOT and V must be the ones stage-local.sh used.
@@ -48,7 +49,7 @@ log "checking the hosts"; sleep 20
 FAILED=""
 fail() { log "FAIL $1"; FAILED="$FAILED $1;"; }
 T="$(date -u +%H%M%S)" # each run of the checks keeps its own records
-node scripts/validate-asset-shards.mjs "$PLAN" "$G/hosts-$V.json" "$G/shard-validation-$V-$T.json" > "$G/shard-validation-$V-$T.log" 2>&1 && log "repo verifier PASS" || fail "repo verifier"
+node scripts/validate-asset-shards.mjs "$PLAN" "$G/hosts-$V.json" "$G/shard-validation-$V-$T.json" --previous "$PREV_PLAN" > "$G/shard-validation-$V-$T.log" 2>&1 && log "repo verifier PASS" || fail "repo verifier"
 node -e "const d=require('./$G/plan-diff-$V.json'); console.log([...d.added,...d.changed].join('\n'))" > "$G/verify-list-$V.txt" || fail "verify list"
 node $OLD_TOOLS/verify-hosted-files.mjs "$WT" "$PLAN" "$G/hosts-$V.json" "$G/verify-list-$V.txt" "$G/hosted-files-$V-$T.json" > "$G/hosted-files-$V-$T.log" 2>&1 && log "hosted files PASS" || fail "hosted files"
 for n in $(seq 0 $((SHARDS - 1))); do
@@ -56,6 +57,14 @@ for n in $(seq 0 $((SHARDS - 1))); do
   node $OLD_TOOLS/check-deployment.mjs "$b" "$s" > "$G/check-deployment-$V-00$n-$T.json" 2>&1 && log "deployment $n PASS" || fail "deployment $n"
 done
 node scripts/asset-shard-config.mjs "$PLAN" "$G/hosts-$V.json" > "$G/settings-$V.json" 2> "$G/settings-$V.err" && log "settings ok" || fail "settings"
+# Last, because it is the long one: is every file this release leaves on an earlier host really there? A stopped run goes
+# on where it was, so this record keeps its name between runs.
+if [ -z "$FAILED" ]; then
+  log "checking the reused files: $(node scripts/check-frozen-files.mjs "$PLAN" --estimate)"
+  if [ -e "$G/frozen-files-$V.json" ]; then log "reused files already passed"
+  else node scripts/check-frozen-files.mjs "$PLAN" "$G/frozen-files-$V.json" ${CHECKS_AT_ONCE:+--at-once $CHECKS_AT_ONCE} >> "$G/frozen-files-$V.log" 2>&1 \
+    && log "reused files PASS: $(tail -n 1 "$G/frozen-files-$V.log")" || fail "reused files (rerun to go on; frozen-files-$V.log)"; fi
+fi
 if [ -n "$FAILED" ]; then
   log "STOPPED: checks failed:$FAILED do NOT bump RECONSTRUCTION_BASE (see the logs above)"
   exit 1

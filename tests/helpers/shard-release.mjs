@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import http from 'node:http';
 import { spawnSync } from 'node:child_process';
 import { planAssetShards, readAssetGraph, digest, CONTROL_FILES } from '../../scripts/lib/asset-shards.mjs';
 
@@ -36,19 +37,22 @@ export const FIRST = () => ({
     [`models/reconstructed-${id}/shader.glsl`, `shader ${id}`], [`models/reconstructed-${id}/texture.bin`, `texture ${id}`]])),
 });
 
-export function shardLab() {
+// Hosts are https://v1-0.example/ for release v1's shard 0. With `origin` (from listen) they are folders of a real local
+// server instead, for commands that make their own requests.
+export function shardLab({ origin } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'finals-release-')), served = new Map(), requests = [];
+  const hostUrl = (version, id) => origin ? `${origin}/${version}-${id}/` : `https://${version}-${id}.example/`;
   const write = (file, bytes) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, bytes); };
   const bytesOf = value => typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value);
 
-  // files: { path: content }. Hosts are named after the release and the shard: https://v1-0.example/
+  // files: { path: content }
   function plan(version, files, previous = [], options = {}) {
     const source = path.join(root, version, 'public');
     for (const [p, value] of Object.entries(files)) write(path.join(source, p), bytesOf(value));
     const controls = CONTROL_FILES.filter(p => files[p]), nodes = readAssetGraph(source, [...controls, WRAPS, CATALOG, BODY]);
     const made = planAssetShards(nodes, { version, limits, requiredRoots: [...controls, WRAPS, CATALOG, BODY], previous, ...options });
     const config = { planSha256: digest(JSON.stringify(made)), shards: Object.fromEntries(made.shards.map(s =>
-      [s.name, { immutable: true, baseUrl: `https://${version}-${s.id}.example/`, manifestSha256: digest(`${version} ${s.name}`) }])) };
+      [s.name, { immutable: true, baseUrl: hostUrl(version, s.id), manifestSha256: digest(`${version} ${s.name}`) }])) };
     return { version, source, plan: made, config, files };
   }
   // Leaves first, then the indexes, as in a real release; every staged folder goes on its host.
@@ -61,16 +65,31 @@ export function shardLab() {
         { encoding: 'utf8', env: { ...process.env, ASSET_SOURCE_DIR: release.source, ASSET_SHARD_OUT: out } });
       if (run.status !== 0) throw new Error(run.stderr);
       release.config.shards[shard.name].manifestSha256 = digest(fs.readFileSync(path.join(out, 'manifest.json')));
-      served.set(`${release.version}-${shard.id}.example`, out);
+      served.set(`${release.version}-${shard.id}`, out);
     }
     write(hostsFile, JSON.stringify(release.config));
     return { ...release, planFile, hostsFile };
   }
   const serve = async (input, init) => {
-    const url = new URL(input), folder = served.get(url.hostname), file = folder && path.join(folder, url.pathname);
+    const url = new URL(input), folder = served.get(url.hostname.replace('.example', '')), file = folder && path.join(folder, url.pathname);
     requests.push(`${init?.method ?? 'GET'} ${url.href}`);
     return file && fs.existsSync(file) ? new Response(init?.method === 'HEAD' ? null : fs.readFileSync(file)) : new Response('missing', { status: 404 });
   };
   return { root, served, requests, plan, stage, serve, clean: () => fs.rmSync(root, { recursive: true, force: true }) };
+}
+
+// The same hosts over real HTTP on this PC: http://127.0.0.1:PORT/v1-0/... `answer` may take over a request.
+export async function listen(served, answer = () => false) {
+  const types = { json: 'application/json', glb: 'model/gltf-binary', bin: 'application/octet-stream', glsl: 'text/plain' }, asked = [];
+  const server = http.createServer((request, response) => {
+    const [, key, rest] = /^\/([^/]+)\/(.*)$/.exec(request.url) ?? [], file = served().get(key) && path.join(served().get(key), rest);
+    asked.push(`${request.method} ${request.url}`);
+    if (answer(request, response)) return;
+    if (!file || !fs.existsSync(file)) { response.writeHead(404, { 'content-type': 'text/html' }).end('missing'); return; }
+    response.writeHead(200, { 'content-type': types[file.split('.').pop()] ?? 'text/plain', 'access-control-allow-origin': '*',
+      'cache-control': 'public, max-age=31536000, immutable' }).end(request.method === 'HEAD' ? undefined : fs.readFileSync(file));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  return { origin: `http://127.0.0.1:${server.address().port}`, asked, close: () => { server.closeAllConnections(); server.close(); } };
 }
 export const asPrevious = release => ({ plan: release.plan, config: release.config });
