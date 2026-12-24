@@ -84,7 +84,8 @@ needs. If v22's code is at fault too, revert the merge. Rehearsed on made-up rel
 
 `scripts/check-in-place.py` lists the folders of v21's plan and compares each file's size and three dates (created, written,
 changed) with the plan and the moment v21's hashing started (12:46:07Z on 1 Dec). It is a hard stop: the planner refuses to
-run without a full report about exactly that plan, and refuses any file v22 needs that was edited or is missing. A file with
+run without a full report about exactly that plan, and refuses any file v22 needs that was edited or is missing. The gate
+also holds the report to `release.json`: v21's plan, the folder on E:, and v21's hashing time. A file with
 newer dates but the same bytes is fine; it is read and hashed to find out.
 
 - Tested: it catches a rewrite, a rewrite with the old date put back, and a same-size replacement carrying an older date,

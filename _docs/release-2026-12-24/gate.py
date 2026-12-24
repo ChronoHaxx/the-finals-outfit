@@ -3,8 +3,11 @@
   python -I gate.py                    # lists only: check each list's sha and rows, print the union
   python -I gate.py PREDICTED          # also compare tools/predict-diff.mjs's output (light, no planner run), and
                                        # freeze every new file's size in expected-lists.tsv for the real gate
-  python -I gate.py PLAN PLAN_DIFF [listed|read|upload]     # the real gate: plan v22 and its diff against v21, and
-                                       # (listed, read) which files stay on v21's hosts; upload is a full release
+  python -I gate.py --listing REPORT   # is scripts/check-in-place.py's report about v21's plan, the E: source and v21's
+                                       # hashing time, all as release.json has them?
+  python -I gate.py PLAN PLAN_DIFF listed REPORT     # the real gate: plan v22 and its diff against v21, which files stay
+                                       # on v21's hosts, and that report again
+  python -I gate.py PLAN PLAN_DIFF read|upload       # the same without a report: every file was read; upload is a full release
 
 Everything release-specific is in release.json, so a late apply is a data edit: add its publish list to lists/, append it
 to "lists", update "controls", and name what it re-points.
@@ -69,6 +72,21 @@ def gate(rel, rows, added, changed, removed, control_sha, title):
     print("GATE PASS")
 
 
+def listing(rel, report):
+    """The report the planner trusted instead of reading files. The planner checks that it is complete and about a plan;
+    only release.json knows which plan, which folder and since when."""
+    previous = rel["previous"]
+    norm = lambda p: str(p).replace("\\", "/").rstrip("/").lower()
+    want = {"plan": hashlib.sha256(Path(previous["plan"]).read_bytes()).hexdigest(), "since": previous["hashedFrom"], "publicDir": norm(rel["source"])}
+    got = {"plan": report.get("plan"), "since": report.get("since"), "publicDir": norm(report.get("publicDir"))}
+    wrong = [f"  listing {key}: {got[key]}, expected {want[key]}" for key in want if got[key] != want[key]]
+    if report.get("folders") != report.get("allFolders"):
+        wrong.append(f"  listing covers {report.get('folders')} of {report.get('allFolders')} folders")
+    if wrong:
+        sys.exit("GATE FAIL\n" + "\n".join(wrong))
+    print(f"listing: {report['checked']} files in {report['publicDir']}, since {report['since']}, against v21's plan")
+
+
 def hosts(rel, rows, plan, mode):
     """Which host serves what: new and changed files on the new hosts, everything else where v21 published it."""
     new, frozen = plan["shards"], plan.get("frozen", [])
@@ -104,12 +122,17 @@ def load(path):
 
 if __name__ == "__main__":
     rel = load(HERE / "release.json")
-    rows = read_lists(rel)
     args = sys.argv[1:]
-    if len(args) in (2, 3):
-        mode = args[2] if len(args) == 3 else "listed"
-        if mode not in ("listed", "read", "upload"):
-            sys.exit(f"FAIL unknown mode {mode}")
+    if args[:1] == ["--listing"] and len(args) == 2:
+        listing(rel, load(args[1]))
+        sys.exit(0)
+    rows = read_lists(rel)
+    if len(args) > 1:
+        mode = args[2] if len(args) > 2 else ""
+        if len(args) != {"listed": 4, "read": 3, "upload": 3}.get(mode):
+            sys.exit("FAIL give the mode, and with listed the report: PLAN PLAN_DIFF listed REPORT | read | upload")
+        if mode == "listed":
+            listing(rel, load(args[3]))
         plan, diff = load(args[0]), load(args[1])
         if plan["version"] != rel["name"]:
             sys.exit(f"FAIL plan is {plan['version']}, expected {rel['name']}")

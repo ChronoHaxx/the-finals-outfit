@@ -43,6 +43,7 @@ LISTING="$G/in-place-$V.json"
 if [ "$UNCHANGED" = listed ]; then
   [ -e "$LISTING" ] || python -I scripts/check-in-place.py "$PREV_PLAN" "$SRC" "$(rel r.previous.hashedFrom)" "$LISTING" > "$G/in-place-$V.log" 2>&1 \
     || { log "FAIL listing (in-place-$V.log)"; exit 3; }
+  python -I $R/gate.py --listing "$LISTING" > "$G/gate-listing-$V.log" 2>&1 || { tail -n 5 "$G/gate-listing-$V.log"; log "GATE FAIL on the listing"; exit 3; }
   MSG="$(node $R/tools/check-listing.mjs "$PREV_PLAN" "$LISTING" "$NEEDED" 2>&1)" || { log "FAIL edited in place: $MSG"; exit 3; }
   log "$MSG"
 fi
@@ -69,7 +70,8 @@ if [ ! -e "$PLAN" ]; then
   log "plan done $(sha256sum "$PLAN" | cut -c1-16)"
 fi
 [ -e "$G/plan-diff-$V.json" ] || node $OLD_TOOLS/diff-plans.mjs "$PREV_PLAN" "$PLAN" "$G/plan-diff-$V.json" > "$G/plan-diff-$V.log" 2>&1 || { log "FAIL diff"; exit 5; }
-python -I $R/gate.py "$PLAN" "$G/plan-diff-$V.json" "$UNCHANGED" > "$G/gate-$V.log" 2>&1; GATE=$?
+REPORT=(); [ "$UNCHANGED" = listed ] && REPORT=("$LISTING")
+python -I $R/gate.py "$PLAN" "$G/plan-diff-$V.json" "$UNCHANGED" ${REPORT[@]+"${REPORT[@]}"} > "$G/gate-$V.log" 2>&1; GATE=$?
 tail -n 25 "$G/gate-$V.log" | tee -a "$G/$LOG"
 [ $GATE -eq 0 ] || { log "GATE FAIL: nothing staged; report to the coordinator"; exit 6; }
 SHARDS="$(shards)"
