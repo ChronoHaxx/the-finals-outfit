@@ -775,7 +775,7 @@ export class RigAnimator {
     this.props.attach(root);
     this.mixer = new THREE.AnimationMixer(root);
     // Built before anything moves: it keeps the still pose of the joints it drives, to restore them exactly.
-    this.deform = DeformationRig.find(root);
+    this.deform = DeformationRig.find(root, archetypeTranslationScale(root));
     this.mixer.addEventListener("finished", this.onFinished);
     return this.mixer;
   }

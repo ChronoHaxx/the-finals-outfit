@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { clone as cloneHierarchy } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { dilate, linearToSrgb, uvTiles } from "../lib/bake-image";
+import { restClavicleAttachment } from "./DeformationRig";
 
 // Developer export: the composed outfit as one binary glTF (.glb), the interchange format Blender imports natively,
 // Unity reads through glTFast and Unreal through its glTF importer.
@@ -406,6 +407,18 @@ function exportGeometry(mesh: THREE.Mesh, hidden: Set<number> | undefined, baked
   return geometry;
 }
 
+/** Puts an outfit's copy in its rest pose. One rest for the shared skeleton: the body's (most bones). Every skin keeps its
+ *  own inverse binds. */
+export function restPose(copy: THREE.Object3D): void {
+  let body: THREE.SkinnedMesh | undefined;
+  copy.traverse(o => {
+    const skin = o as THREE.SkinnedMesh;
+    if (skin.isSkinnedMesh && (!body || skin.skeleton.bones.length > body.skeleton.bones.length)) body = skin;
+  });
+  body?.skeleton.pose();
+  restClavicleAttachment(copy); // not a bone of the body's skin, so pose() leaves it as last animated
+}
+
 /** Every visible section of an outfit, baked (bakeOutfit): what a file writer needs, and what it must leave out. */
 export interface BakedOutfit {
   meshes: THREE.Mesh[];
@@ -513,15 +526,7 @@ export async function exportOutfit(root: THREE.Object3D, renderer: THREE.WebGLRe
     target.morphTargetInfluences = undefined;
     target.morphTargetDictionary = undefined;
   });
-  if (options.pose === "bind") {
-    // One rest pose for the shared skeleton: the body's (most bones). Every skin keeps its own inverse binds.
-    let body: THREE.SkinnedMesh | undefined;
-    copy.traverse(o => {
-      const skin = o as THREE.SkinnedMesh;
-      if (skin.isSkinnedMesh && (!body || skin.skeleton.bones.length > body.skeleton.bones.length)) body = skin;
-    });
-    body?.skeleton.pose();
-  }
+  if (options.pose === "bind") restPose(copy);
   copy.updateMatrixWorld(true);
   try {
     const glb = await new GLTFExporter().parseAsync(copy, { binary: true, onlyVisible: true }) as ArrayBuffer;
