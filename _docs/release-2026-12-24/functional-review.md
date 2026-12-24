@@ -22,7 +22,8 @@ node E:\Coding\the-finals-outfit\.claude\worktrees\jovial-fermat-65dc6d\_docs\re
 ```
 
 Open the address it prints. If the welcome page shows, click **ENTER BUILDER**. Ctrl+C in that window stops it. It
-uploads nothing, and outfits you save there stay on that address, apart from your real ones.
+uploads nothing, and outfits you save there stay on that address, apart from your real ones. It opens only the new files
+from E:, by name; everything unchanged comes from the live site's hosts, so it needs the internet.
 
 ## Try it yourself
 
