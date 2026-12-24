@@ -54,7 +54,7 @@ import { CameraPanel } from "./CameraPanel";
 import { CameraBridge } from "./CameraBridge";
 import { cameraCreated, getFramingClass, loadBodyFramed, subscribeCamera } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
-import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
+import { backdropCss, backdropIsDark, backdropPaint } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
 import { trackError } from "../lib/track";
 
@@ -231,6 +231,8 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // unknown id shows the look's colours). While one is shown the camera stays put and a drag turns the character.
   const scene = sceneById(backdrop.scene);
   const darkBackdrop = scene ? scene.dark : backdropIsDark(backdrop);
+  // For additive light past the character (AdditiveGlow.ts): the gradient, or a scene's picture, unknown to the canvas.
+  const glowBackdrop = useMemo(() => scene ? "unknown" as const : backdropPaint(backdrop), [scene, backdrop]);
   // Showcase animation: null unless this deployment publishes clips (the controls then stay hidden). Chinals mode
   // (lib/site-mode.ts) plays its own clip set: a mode switch replaces the animator, the character stays loaded.
   const animator = useRigAnimator(mode === "chinals" ? chinalsAnimationsBase() : animationsBaseUrl());
@@ -542,7 +544,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
         {/* In AR (ArView.tsx) the frame is drawn straight to the XR layer: the accumulator draws through its own targets
             and camera, which three would swap for the XR camera, and the automatic resolution would resize a layer the
             session owns. Both come back with the page view. */}
-        {STABLE_PREVIEW && !inAr && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} />}
+        {STABLE_PREVIEW && !inAr && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} backdrop={glowBackdrop} />}
         <CaptureDriver ownsDraw={!STABLE_PREVIEW || inAr} />
         {arSession && <ArSessionDriver session={arSession} root={rig.root} framebufferScale={arFramebufferScale(canvasDpr, deviceDpr)}
           onStatus={onArStatus} onEnd={endAr} placeRequest={arPlaceRequest} />}

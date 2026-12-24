@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { StableFrameAccumulator, type AccumulatorQuality } from '../rig/StableFrameAccumulator';
+import type { GlowBackdrop } from '../rig/AdditiveGlow';
 import type { AntiAliasing } from '../lib/graphics-quality';
 import type { TemporalStatusRef } from './GraphicsSetting';
 
@@ -26,10 +27,12 @@ const TUNING = (() => {
   return { blend: weight('rpBlend'), cubic: p.get('rpCubic') !== '0', opaque: weight('rpOpaque'), opaqueFast: weight('rpOpaqueFast'), reset: p.get('rpReset') !== '0' };
 })();
 
-export function StablePreview({ isMoving, aa = 'taa', statusRef }: {
+export function StablePreview({ isMoving, aa = 'taa', statusRef, backdrop }: {
   isMoving?: () => boolean; aa?: AntiAliasing;
   /** Shares the accumulator's status (the Auto graphics measurer and the FPS counter read it). */
   statusRef?: TemporalStatusRef;
+  /** What the page shows behind the canvas, so a hologram's light past the character adds to it correctly. */
+  backdrop?: GlowBackdrop;
 } = {}) {
   const accumulator = useMemo(() => {
     const made = new StableFrameAccumulator();
@@ -61,6 +64,7 @@ export function StablePreview({ isMoving, aa = 'taa', statusRef }: {
     accumulator.quality = quality;
     accumulator.jitter = taa;
     accumulator.msaaSamples = aa === 'msaa' ? 4 : 0;
+    accumulator.backdrop = backdrop;
     accumulator.render(gl, scene, camera, true, taa && moving, moving);
   }, 1);
   return null;

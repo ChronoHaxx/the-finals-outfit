@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLOW_FUNCTIONS, GLOW_SAVED } from "./AdditiveGlow";
 import { StableFrameAccumulator } from "./StableFrameAccumulator";
 import { withoutOverlays } from "./ViewerOverlay";
 import type { BackdropPaint } from "../lib/stage-lighting";
@@ -22,12 +23,13 @@ import type { BackdropPaint } from "../lib/stage-lighting";
 // Where the average is taken. A browser shows the canvas composited over the CSS backdrop in display (sRGB-encoded)
 // values, out = P + (1 - A) * B, and an eye or a downscaling screen averages light. So:
 // - On the backdrop: each fine pixel is composited over the backdrop exactly as the browser does (premultiplied, in
-//   display values, clamped: additive glow adds), then decoded to linear light, averaged, and encoded. Opaque result.
+//   display values, clamped), then decoded to linear light, averaged, and encoded. Opaque result. Additive glow over
+//   nothing adds to the backdrop as light, as the screen shows it (AdditiveGlow.ts, 24 Dec 2026).
 // - Transparent: the accumulator writes straight alpha (straightAlpha): display colour and coverage apart. Colours are
 //   averaged in linear light weighted by coverage, coverage by plain mean; the result stays straight, so soft edges
 //   keep full 8-bit colour and composite correctly in any editor. The floor shadow and contact shadow are left out
 //   (they are part of the floor, not the character), unless asked for. Uncovered additive glow has no straight form:
-//   it is exact over black (see StableFrameAccumulator.straightAlpha).
+//   it is exact over black and too dark over a lighter background (see StableFrameAccumulator.straightAlpha).
 
 /** userData of the stage's floor objects (the floor shadow, the contact shadow): left out of a transparent capture. */
 export const STAGE_FLOOR = { stageFloor: true };
@@ -92,6 +94,7 @@ uniform bool transparent;
 out vec4 color;
 vec3 decode(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
 vec3 encode(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
+${GLOW_FUNCTIONS}${GLOW_SAVED}
 void main() {
   ivec2 pixel = ivec2(floor(gl_FragCoord.xy - outOrigin));
   vec3 light = vec3(0.0);
@@ -108,7 +111,7 @@ void main() {
         coverage += a;
       } else {
         vec3 b = texture(backdrop, (tileOrigin + vec2(fine) + 0.5) / fullSize).rgb;
-        light += decode(s.rgb + (1.0 - clamp(s.a, 0.0, 1.0)) * b);
+        light += vec3(glowSaved(s.r, s.a, b.r), glowSaved(s.g, s.a, b.g), glowSaved(s.b, s.a, b.b));
       }
     }
   }
@@ -325,17 +328,23 @@ export function isBlank(pixels: Uint8Array): boolean {
   return true;
 }
 
+const decode = (c: number) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const encode = (c: number) => c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
+
 /**
- * Premultiplied capture over an opaque backdrop, exactly as the browser composites the canvas over the CSS backdrop:
- * out = P + (255 - A) * B / 255 per channel, clamped (an additive glow, P above A, adds to the backdrop). Opaque result.
- * (The capture composites on the GPU per fine pixel since 21 Nov 2026; this is the same formula, kept as its reference.)
+ * Premultiplied capture over an opaque backdrop, as the screen shows the canvas over the CSS backdrop: out = P + (255 - A)
+ * * B / 255 per channel, clamped, where anything is covered; an additive glow over nothing adds to the backdrop as light
+ * (AdditiveGlow.ts). Opaque result. (The capture composites on the GPU per fine pixel since 21 Nov 2026; this is the same
+ * formula, kept as its reference.)
  */
 export function compositeOver(premultiplied: Uint8Array, backdrop: Uint8Array | Uint8ClampedArray): Uint8Array {
   if (premultiplied.length !== backdrop.length) throw new Error("Capture and backdrop sizes differ");
   const out = new Uint8Array(premultiplied.length);
   for (let i = 0; i < premultiplied.length; i += 4) {
     const keep = 255 - premultiplied[i + 3];
-    for (let c = 0; c < 3; c++) out[i + c] = Math.min(255, premultiplied[i + c] + (((keep * backdrop[i + c] + 127) / 255) | 0));
+    for (let c = 0; c < 3; c++) out[i + c] = keep < 255 || !premultiplied[i + c]
+      ? Math.min(255, premultiplied[i + c] + (((keep * backdrop[i + c] + 127) / 255) | 0))
+      : Math.round(encode(Math.min(1, decode(premultiplied[i + c] / 255) + decode(backdrop[i + c] / 255))) * 255);
     out[i + 3] = 255;
   }
   return out;

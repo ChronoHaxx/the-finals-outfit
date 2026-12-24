@@ -5,6 +5,7 @@ import { StableFrameState } from './StableFrameState';
 import { StableCamera } from './StableCamera';
 import { setAlphaHashMotionFrame, setAlphaHashSample } from './AlphaHashSampling';
 import { VelocityPass } from './VelocityPass';
+import { displayColor, withGlow, type GlowBackdrop } from './AdditiveGlow';
 
 const toneMappingDefines: Record<number, string> = {
   [THREE.LinearToneMapping]: 'LINEAR_TONE_MAPPING', [THREE.ReinhardToneMapping]: 'REINHARD_TONE_MAPPING',
@@ -112,6 +113,12 @@ export class StableFrameAccumulator {
    * drawing to the canvas.
    */
   straightAlpha = false;
+  /**
+   * What the page shows behind the canvas (24 Dec 2026, AdditiveGlow.ts): additive light over nothing is then written so
+   * that the browser's sum with it is right. Undefined: that light is written as its plain colour, as a caller that
+   * composites the target itself expects.
+   */
+  backdrop: GlowBackdrop | undefined = undefined;
   private state = new StableFrameState();
   private camera = new StableCamera();
   private sample: THREE.WebGLRenderTarget | null = null;
@@ -131,6 +138,7 @@ export class StableFrameAccumulator {
   private copy: THREE.ShaderMaterial;
   private resolve: THREE.ShaderMaterial;
   private output: THREE.RawShaderMaterial;
+  private plainOutput: string;
   private quad: FullScreenQuad;
   private outputKey = '';
   private invalidated = 'initial';
@@ -273,8 +281,11 @@ export class StableFrameAccumulator {
         + '#ifdef STRAIGHT_OUTPUT\n #ifdef ADDITIVE_PASS_THROUGH\n if (additivePassThrough) {\n'
         + '  float peak = clamp(max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b), 0.0, 1.0);\n'
         + '  gl_FragColor = peak > 0.0 ? vec4(gl_FragColor.rgb / peak, peak) : vec4(0.0);\n }\n #endif\n#endif\n }');
+    this.plainOutput = fragmentShader;
     this.output = new THREE.RawShaderMaterial({
-      uniforms: { ...THREE.UniformsUtils.clone(OutputShader.uniforms), historyScale: { value: 1 } },
+      uniforms: { ...THREE.UniformsUtils.clone(OutputShader.uniforms), historyScale: { value: 1 },
+        glowColors: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] }, glowStops: { value: new THREE.Vector3() },
+        glowEllipse: { value: new THREE.Vector4() }, glowWindow: { value: new THREE.Vector4(0, 0, 1, 1) } },
       vertexShader: OutputShader.vertexShader, fragmentShader,
       depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false,
     });
@@ -519,17 +530,27 @@ export class StableFrameAccumulator {
       const premultiplied = !straight && (!!destination || renderer.getContext().getContextAttributes()?.premultipliedAlpha !== false);
       const passThrough = input.additive && (premultiplied || straight);
       this.status.additive = passThrough;
-      const outputKey = `${renderer.outputColorSpace}/${renderer.toneMapping}/${premultiplied}/${passThrough}/${straight}`;
+      const srgb = THREE.ColorManagement.getTransfer(renderer.outputColorSpace) === THREE.SRGBTransfer;
+      const glow = passThrough && !straight && srgb ? this.backdrop : undefined;
+      const outputKey = `${renderer.outputColorSpace}/${renderer.toneMapping}/${premultiplied}/${passThrough}/${straight}/${glow ? glow === 'unknown' ? 'picture' : 'backdrop' : ''}`;
       if (outputKey !== this.outputKey) {
         this.outputKey = outputKey;
         this.output.defines = {};
-        if (THREE.ColorManagement.getTransfer(renderer.outputColorSpace) === THREE.SRGBTransfer) this.output.defines.SRGB_TRANSFER = '';
+        if (srgb) this.output.defines.SRGB_TRANSFER = '';
         const tone = toneMappingDefines[renderer.toneMapping];
         if (tone) this.output.defines[tone] = '';
         if (premultiplied) this.output.defines.PREMULTIPLIED_OUTPUT = '';
         if (straight) this.output.defines.STRAIGHT_OUTPUT = '';
         if (passThrough) this.output.defines.ADDITIVE_PASS_THROUGH = '';
+        if (glow && glow !== 'unknown') this.output.defines.GLOW_ON_BACKDROP = '';
+        this.output.fragmentShader = glow ? withGlow(this.plainOutput) : this.plainOutput;
         this.output.needsUpdate = true;
+      }
+      if (glow && glow !== 'unknown') {
+        const { glowColors, glowStops, glowEllipse } = this.output.uniforms;
+        glow.colors.forEach((color, i) => (glowColors.value as THREE.Vector3[])[i].fromArray(displayColor(color)));
+        glowStops.value.fromArray(glow.stops);
+        glowEllipse.value.set(glow.cx, glow.cy, glow.rx, glow.ry);
       }
       this.output.uniforms.tDiffuse.value = (motionPresented ?? this.history!).texture;
       this.output.uniforms.historyScale.value = motionPresented ? 1 : this.status.maxSamples / this.status.samples;
