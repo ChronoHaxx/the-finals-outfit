@@ -2,10 +2,8 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
-  getFramingClass, notifyCamera, pendingView, reframe, roundView, setCameraHandle, takePendingView, type CameraView,
-  type Vec3,
+  cameraPlaced, nextCameraView, notifyCamera, roundView, setCameraHandle, type CameraView, type Vec3,
 } from "../lib/camera-view";
-import type { ArchetypeId } from "../lib/archetype";
 import { anyPointerClaimed } from "../lib/pointer-claims";
 
 /**
@@ -28,8 +26,9 @@ import { anyPointerClaimed } from "../lib/pointer-claims";
  *
  * Class framing (2 Dec 2026). The opening framing depends on the class (lib/camera-view.ts defaultViewFor: Heavy's is
  * Medium's scaled x1.15, so its head stays in the picture). When the body's class changes, the camera moves to the new
- * class's framing only while it is still exactly on the old one: a view from a link, a recalled view or any move by
- * hand stays where it is. A link's view is placed first in the same frame, so a link always wins.
+ * class's framing only while it is still exactly on the old one and no view has been chosen (lib/camera-view.ts
+ * nextCameraView): a view from a link, a recalled or typed view off the framing, or any move by hand stays where it
+ * is, until Reset camera. A link's view is placed first in the same frame, so a link always wins.
  */
 
 interface Controls {
@@ -44,13 +43,6 @@ interface Controls {
 // Degrees. Module state, so a Canvas remount (Retry after a lost graphics context) keeps the tilt.
 let roll = 0;
 let fixed = false;
-// The class whose opening framing the camera was created at or last moved to by a class change.
-let framedFor: ArchetypeId = "medium";
-
-/** Call when the Canvas creates its camera at `defaultViewFor(archetype)` (CharacterViewer's camera and target props). */
-export function cameraCreatedFor(archetype: ArchetypeId): void {
-  framedFor = archetype;
-}
 
 /** Whether the camera is held still (a scene). Re-read whenever no tool holds the pointer; during a marker drag the
  *  controls are off for the drag only, so the answer from before the drag stands. */
@@ -92,9 +84,10 @@ export function CameraBridge() {
     if (!controls) return;
     setCameraHandle({
       get: () => liveView(camera, controls),
-      set: view => {
+      set: (view, reason = "choice") => {
         if (cameraFixed(controls)) return false;
         place(camera, controls, view);
+        cameraPlaced(reason, liveView(camera, controls)); // where it landed, after the orbit's limits
         invalidate();
         return true;
       },
@@ -114,15 +107,10 @@ export function CameraBridge() {
     const isFixed = cameraFixed(controls);
     if (isFixed !== wasFixed.current) { wasFixed.current = isFixed; notifyCamera(); }
     if (isFixed) return;
-    // A link's view (lib/camera-view.ts) waits for a camera that can move.
-    if (pendingView()) place(camera, controls, takePendingView()!);
-    // The body's class changed: follow its framing if the camera is still on the old class's (see above).
-    const wanted = getFramingClass();
-    if (wanted !== framedFor) {
-      const next = reframe(liveView(camera, controls), framedFor, wanted);
-      if (next) place(camera, controls, next);
-      framedFor = wanted;
-    }
+    // A link's view (lib/camera-view.ts) waits for a camera that can move; then a change of the body's class is
+    // followed while the camera is on the old class's framing and no view was chosen (see above).
+    const next = nextCameraView(() => liveView(camera, controls));
+    if (next) place(camera, controls, next);
     if (!roll) return;
     camera.lookAt(controls.target);
     camera.rotateZ(-THREE.MathUtils.degToRad(roll)); // positive roll tilts the camera clockwise

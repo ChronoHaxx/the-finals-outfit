@@ -25,7 +25,7 @@
 
 import * as THREE from "three";
 import type { ArchetypeId } from "../lib/archetype";
-import type { AssemblyAssets, SkinPairClassBody } from "./SourceAssembly";
+import { loadSourceAssemblyAssets, type AssemblyAssets, type SkinPairClassBody } from "./SourceAssembly";
 
 /** The class the rig is built for, from the index (AssemblyAssets.archetypes). Medium is the absence of one. */
 export interface RigArchetype {
@@ -65,6 +65,16 @@ export function indexClass(assets: AssemblyAssets, id: Exclude<ArchetypeId, "med
     rig: { id, skeletonScale, bodySource: body, bodyUrl, mediumBodyUrl: url(medium.url) },
     skinBody: { mediumBody: medium.source, body, url: bodyUrl, boundsOrigin: boundsOrigin as [number, number, number] },
   };
+}
+
+/** The class record a viewer loads a body for (CharacterViewer, SquadViewer): undefined for Medium, and undefined when
+ *  this build has no source bodies or the index at `assetsUrl` carries no such class (the viewer then builds Medium and
+ *  says so: lib/archetype.ts classUnavailableNotice). */
+export async function classRigFor(archetype: ArchetypeId, sourceBodies: boolean, assetsUrl: string):
+  Promise<RigArchetype | undefined> {
+  if (archetype === "medium" || !sourceBodies) return undefined;
+  return indexClass(await loadSourceAssemblyAssets(assetsUrl), archetype,
+    path => new URL(path, new URL(assetsUrl + "/", window.location.href)).href)?.rig;
 }
 
 /** Scales every bone translation under `bones` by `scale` (the class skeleton is the Medium one scaled this way). */
