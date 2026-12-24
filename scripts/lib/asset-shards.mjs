@@ -35,7 +35,9 @@ export function dependencyPath(parent, value) {
 
 // The plan pins bytes as well as topology; staging refuses a changed extraction.
 // GLB buffers/images with external URIs are included, not assumed embedded.
-export function readAssetGraph(publicDir, roots, { onProgress } = {}) {
+// known(path) may answer with a previous plan's entry; that file is then neither opened nor hashed. Only
+// scripts/lib/unchanged-files.mjs may vouch for one.
+export function readAssetGraph(publicDir, roots, { onProgress, onRead, known } = {}) {
   const root = resolve(publicDir), nodes = {};
   let count = 0, totalBytes = 0;
   function add(rel) {
@@ -43,8 +45,15 @@ export function readAssetGraph(publicDir, roots, { onProgress } = {}) {
     const file = resolve(root, rel), local = relative(root, file);
     if (local === '..' || local.startsWith('..\\') || local.startsWith('../') || isAbsolute(local))
       throw new Error(`Asset escapes public/: ${rel}`);
+    const kept = known?.(rel);
+    if (kept) {
+      nodes[rel] = { bytes: kept.bytes, sha256: kept.sha256, dependencies: [...kept.dependencies] };
+      kept.dependencies.forEach(add);
+      return;
+    }
     if (!existsSync(file) || !statSync(file).isFile()) throw new Error(`Missing asset: ${rel}`);
     const bytes = readFileSync(file); let json;
+    onRead?.(bytes.length);
     if (/\.(json|gltf)$/i.test(rel)) json = JSON.parse(bytes.toString('utf8'));
     if (rel.endsWith('.glb')) {
       if (bytes.length < 20 || bytes.readUInt32LE(0) !== 0x46546c67 || bytes.readUInt32LE(4) !== 2

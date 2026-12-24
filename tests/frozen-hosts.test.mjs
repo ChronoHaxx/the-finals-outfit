@@ -5,8 +5,10 @@ import { test } from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { planAssetShards, validateShardPlan, shardHosts, routesForShards, stagedControlBytes, routedShard, digest,
+import { planAssetShards, validateShardPlan, readAssetGraph, shardHosts, routesForShards, stagedControlBytes, routedShard, digest,
   WHOLE_FOLDERS } from '../scripts/lib/asset-shards.mjs';
+import { unchangedFiles } from '../scripts/lib/unchanged-files.mjs';
+import { collectAssetCompanions, optionalReconstructionRoots } from '../scripts/lib/reconstruction-assets.mjs';
 import { verifyShardRelease } from '../scripts/lib/verify-shards.mjs';
 import { modelUrlFor, parseReconstructionRoutes } from '../src/lib/asset-routing.mjs';
 import { shardLab, asPrevious, FIRST, glb, FOLDER, ASSETS, PAIRS, WRAPS, CATALOG, ONE, BODY, COMMON, RETIRED, OUTFIT } from './helpers/shard-release.mjs';
@@ -198,6 +200,51 @@ test('the planner routes exactly as the app does', t => {
   // models/reconstructed/ is a folder of its own and can be routed; a bare prefix still can't.
   assert.deepEqual(parseReconstructionRoutes({ 'models/reconstructed/': 'https://a.example' }), { 'models/reconstructed/': 'https://a.example/' });
   assert.throws(() => parseReconstructionRoutes({ 'models/reconstructed-': 'https://a.example' }), /Invalid reconstruction route prefix/);
+});
+
+// A full report from scripts/check-in-place.py (Windows only, so made up here) about a release's plan file.
+function listing(release, changes = {}) {
+  const bytes = Buffer.from(JSON.stringify(release.plan, null, 2) + '\n'), checked = Object.keys(release.plan.nodes).length - release.plan.controls.length;
+  return [bytes, { formatVersion: 1, plan: digest(bytes), publicDir: release.source, since: '2026-12-01T12:46:07Z', at: '2026-12-24T14:00:00Z',
+    folders: 9, allFolders: 9, checked, changed: [], touched: [], ...changes }];
+}
+
+test('with a listing, unchanged files are taken from the old plan and neither opened nor hashed', t => {
+  const l = lab(t), v1 = l.plan('v1', FIRST()), full = l.plan('full', second(), [asPrevious(v1)]);
+  // The same release planned from a folder that holds only what is new, and the indexes.
+  const known = unchangedFiles(...listing(v1)), partial = path.join(l.root, 'partial'), roots = [ASSETS, PAIRS, WRAPS, CATALOG, BODY];
+  const write = p => { fs.mkdirSync(path.dirname(path.join(partial, p)), { recursive: true }); fs.copyFileSync(path.join(full.source, p), path.join(partial, p)); };
+  const files = second({ [CHANGED]: 'texture c' }), same = l.plan('same', files, [asPrevious(v1)]); // nothing edited in place
+  for (const p of [ASSETS, PAIRS, NEW, 'models/reconstructed-new/new.bin']) write(p);
+  let read = 0;
+  const nodes = readAssetGraph(partial, roots, { known, onRead: () => read++ });
+  assert.equal(read, 4);
+  assert.deepEqual(nodes, readAssetGraph(same.source, roots), 'the same entries as a full read');
+  assert.throws(() => readAssetGraph(partial, roots), /Missing asset/);
+});
+
+test('the listing is a hard stop: partial, about another plan, or an edited file the release needs', t => {
+  const l = lab(t), v1 = l.plan('v1', FIRST()), other = l.plan('other', FIRST()), [bytes, good] = listing(v1);
+  assert.deepEqual(unchangedFiles(bytes, good)(BODY), v1.plan.nodes[BODY]);
+  assert.throws(() => unchangedFiles(bytes, undefined), /not about this plan/);
+  assert.throws(() => unchangedFiles(bytes, listing(other)[1]), /not about this plan/);
+  assert.throws(() => unchangedFiles(bytes, { ...good, folders: 3 }), /partial/);
+  assert.throws(() => unchangedFiles(bytes, { ...good, checked: good.checked - 1 }), /partial/);
+  assert.throws(() => unchangedFiles(bytes, { ...good, since: undefined }), /Invalid unchanged-files report/);
+  const known = unchangedFiles(bytes, { ...good, changed: [{ path: CHANGED, why: 'size 21, was 9' }, { path: RETIRED, why: 'missing' }],
+    touched: [{ path: COMMON, why: 'dated 2026-12-20T10:00:00Z' }] });
+  assert.throws(() => readAssetGraph(v1.source, [ASSETS], { known }), /Edited in place since the last release: .*(texture|retired)\.bin \((size 21, was 9|missing)\)/);
+  // A file the release no longer needs may be gone, and one that was only touched has the same bytes.
+  assert.ok(readAssetGraph(v1.source, ['models/reconstructed-a/material.json'], { known })[COMMON]);
+  // The indexes are never vouched for: they change in every release and are always read.
+  for (const p of [ASSETS, PAIRS, 'models/reconstructed-new/new.bin']) assert.equal(known(p), undefined);
+});
+
+test('a partial copy cannot quietly drop an optional index or a companion file', t => {
+  const root = lab(t).root;
+  assert.deepEqual(optionalReconstructionRoots(root), []);
+  assert.throws(() => optionalReconstructionRoots(root, p => p === WRAPS), new RegExp(`Missing asset: ${WRAPS}`));
+  assert.deepEqual([...collectAssetCompanions(root, [BODY], p => p.endsWith('.coverage.webp'))], [BODY.replace('.glb', '.coverage.webp')]);
 });
 
 // Two staged releases on made-up hosts, checked over `serve`.

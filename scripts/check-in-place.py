@@ -1,15 +1,23 @@
-"""Has any file v22 reuses from v21 been edited or replaced on this PC since v21 was hashed?
+"""Has any file of the last release been edited or replaced on this PC since that release was hashed?
 
-  python -I check-in-place.py PLAN PATHS.txt PUBLIC_DIR SINCE OUT.json [--dirs N]
+  python -I scripts/check-in-place.py PLAN PUBLIC_DIR SINCE OUT.json [--dirs N]
 
-PATHS.txt is every file the release needs (predict-diff.mjs); only those in PLAN (v21's) are checked here. SINCE is when
-v21's planner started hashing. Folder listings give each file's size and its three dates (created, written, changed)
-without opening the file. Windows moves the "changed" time when a file is written, copied, linked or renamed into place,
-and copying an old date onto a file doesn't undo that.
+A release with frozen hosts takes the hashes of unchanged files from the last release's PLAN instead of reading them, and
+scripts/stage-assets.mjs refuses to do that without this report. SINCE is when the last release's planner started hashing
+or, if it used such a report itself, that report's "at".
+
+Folder listings give each file's size and its three dates (created, written, changed) without opening the file. Windows
+moves the "changed" time when a file is written, copied, linked or renamed into place, and copying an old date onto a
+file doesn't undo that.
 
 A file is suspect when its size differs from the plan or any of the three dates is later than SINCE. Suspects are then read
-and hashed. OUT.json lists them: "changed" (other bytes, or missing: the gate fails) and "touched" (dates moved, same
-bytes: fine). --dirs N checks N folders spread over the release, to time it.
+and hashed. OUT.json lists them: "changed" (other bytes, or missing: the planner stops if the release needs one) and
+"touched" (dates moved, same bytes: fine). The control indexes are left out, because the planner always reads those.
+"at" is when the listing started: the next release's SINCE. --dirs N checks N folders spread over the release, to time it;
+the planner refuses such a partial report.
+
+It cannot see an edit made through a second hard-linked name of the same file, because this folder's listing keeps the old
+size and dates, nor one made while the clock was set back. A full read (no report) has no such gap.
 """
 import ctypes, hashlib, json, os, sys, time
 from ctypes import wintypes
@@ -55,12 +63,13 @@ def listing(folder):
 
 def main(argv):
     limit = int(argv[argv.index("--dirs") + 1]) if "--dirs" in argv else None
-    plan_path, paths_file, public, since, out = argv[:5]
+    plan_path, public, since, out = argv[:4]
     if os.path.exists(out):
         sys.exit(f"refusing to overwrite {out}")
-    plan = json.load(open(plan_path, encoding="utf-8"))
+    plan_bytes = open(plan_path, "rb").read()
+    plan = json.loads(plan_bytes)
     nodes, controls = plan["nodes"], set(plan["controls"])
-    paths = [p for p in open(paths_file, encoding="utf-8").read().split() if p in nodes and p not in controls]
+    paths = [p for p in nodes if p not in controls]
     after = datetime.fromisoformat(since.replace("Z", "+00:00")).timestamp()
     folders = {}
     for p in paths:
@@ -69,6 +78,7 @@ def main(argv):
     if limit:
         chosen = chosen[::max(1, len(chosen) // limit)][:limit]
     started, suspects, checked = time.time(), [], 0
+    at = datetime.fromtimestamp(started, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for folder in chosen:
         # Windows file names ignore case; a name that differs only in case is still the same file.
         found = {name.lower(): row for name, row in (listing(os.path.join(public, folder)) or {}).items()}
@@ -78,7 +88,7 @@ def main(argv):
             if row is None:
                 suspects.append((p, "missing"))
             elif row[0] != nodes[p]["bytes"]:
-                suspects.append((p, f"size {row[0]}, v21 had {nodes[p]['bytes']}"))
+                suspects.append((p, f"size {row[0]}, was {nodes[p]['bytes']}"))
             elif row[1] > after:
                 suspects.append((p, "dated " + datetime.fromtimestamp(row[1], timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
     listed = time.time() - started
@@ -90,7 +100,8 @@ def main(argv):
             read += len(data)
             same = hashlib.sha256(data).hexdigest() == nodes[p]["sha256"]
         (touched if same else changed).append({"path": p, "why": why})
-    report = {"since": since, "folders": len(chosen), "allFolders": len(folders), "checked": checked, "listSeconds": round(listed, 1),
+    report = {"formatVersion": 1, "plan": hashlib.sha256(plan_bytes).hexdigest(), "publicDir": os.path.abspath(public).replace("\\", "/"),
+              "since": since, "at": at, "folders": len(chosen), "allFolders": len(folders), "checked": checked, "listSeconds": round(listed, 1),
               "hashedBytes": read, "changed": changed, "touched": touched}
     with open(out, "x", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=1)
