@@ -121,7 +121,7 @@ export const NUDGES = {
   // app is a separate store on iOS (WebKit bug 181849, by design): it says so before anyone follows it, because saved
   // outfits looking gone, or going with the icon, is the loss the owner's first rule is about.
   "home-screen": { feature: "full-screen", title: "No Safari bars",
-    text: "Share, then Add to Home Screen opens the builder without them. That app keeps its own saved outfits: yours here stay in Safari, and removing its icon deletes what it saved." },
+    text: "Share, then Add to Home Screen opens the builder without them. That app keeps its own saved outfits: yours here stay in Safari, and removing its icon deletes what it saved. To take them along, use Export outfits here and Import outfits there." },
 } as const satisfies Record<string, { feature: FeatureId; title: string; text: string }>;
 
 export interface GuideShortcut {
