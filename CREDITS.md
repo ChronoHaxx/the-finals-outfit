@@ -76,6 +76,17 @@ footer and the roadmap's footer. In short:
   copies in and of Vite's runtime helpers to `third-party-licenses.txt` at the
   site's root, and fails if anything it ships has none.
 
+## Where the site uses its own rule, not the game's
+
+Most of how clothes fit and move here follows the game's own rules. Where the
+game's files give no answer, the site fills the gap with a rule of its own, and
+that rule is not Embark's work or a claim about the game:
+
+- **Chest pins on thick tops.** Pins, badges and other chest items move with the
+  chest and shoulder as in the game. How far they stand out on a puffer, a coat
+  or a hoodie is our own rule (`src/rig/PinSeat.ts`). See
+  `_docs/chest-pins-2026-12-24/README.md`.
+
 ## What the deployed site serves
 
 The repository holds no artwork, but a deployed build points `VITE_ASSETS_BASE`
