@@ -1,0 +1,9 @@
+{
+  "dryRun": false,
+  "output": "C:\\work\\the-finals-outfit\\release-staging\\v22-release-20261224\\v22-release-20261224-reconstruction-001",
+  "shard": "reconstruction-001",
+  "files": 1529,
+  "bytes": 607175988,
+  "rewrittenIndices": [],
+  "manifestSha256": "5f4c5cb0fff738742b5f3aeefd155f4cd015d5749432cd53c2ed49005a69edf8"
+}

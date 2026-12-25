@@ -1,0 +1,165 @@
+{
+  "formatVersion": 1,
+  "live": {
+    "release": "v21-release-20261201",
+    "hosts": [
+      {
+        "url": "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+        "role": "ASSETS_BASE",
+        "files": [
+          "manifest.json",
+          "items/blush/bodycosmetics-makeup-americanfootball-01.webp"
+        ]
+      },
+      {
+        "url": "https://a029b249.the-finals-outfit-assets.pages.dev/",
+        "role": "MODELS_BASE",
+        "files": [
+          "manifest.json",
+          "models/earring/barricadespike-01.glb"
+        ]
+      },
+      {
+        "url": "https://8dfa5134.the-finals-outfit-assets.pages.dev/",
+        "role": "RECONSTRUCTION_BASE",
+        "files": [
+          "manifest.json",
+          "models/reconstructed-all-reuse-casual-basic-shorts-a41449c5-v1/coverage/SK_Ballerina_BallerinaTights_M.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://fd946744.the-finals-outfit-assets.pages.dev/",
+        "role": "ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-6/HM_Frontend_Outfit_L_Idle_01.json"
+        ]
+      },
+      {
+        "url": "https://7c9add72.the-finals-outfit-chinals-assets.pages.dev/",
+        "role": "CHINALS_ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-3/cn-outfit-idle.json"
+        ]
+      },
+      {
+        "url": "https://1d367244.the-finals-outfit-assets.pages.dev/",
+        "role": "SCENES_BASE",
+        "files": [
+          "s12-tunnel/plate-v1.webp"
+        ]
+      },
+      {
+        "url": "https://fd6c80d7.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/heads/blankface.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://01b0e1a4.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/cosmetics/ballerina-ballerina-top.bodymask.png"
+        ]
+      }
+    ]
+  },
+  "rollback": {
+    "release": "v20-release-20261129",
+    "hosts": [
+      {
+        "url": "https://2cbead71.the-finals-outfit-assets.pages.dev/",
+        "role": "ASSETS_BASE",
+        "files": [
+          "manifest.json",
+          "items/blush/bodycosmetics-makeup-americanfootball-01.webp"
+        ]
+      },
+      {
+        "url": "https://a029b249.the-finals-outfit-assets.pages.dev/",
+        "role": "MODELS_BASE",
+        "files": [
+          "manifest.json",
+          "models/earring/barricadespike-01.glb"
+        ]
+      },
+      {
+        "url": "https://ec3f22af.the-finals-outfit-assets.pages.dev/",
+        "role": "RECONSTRUCTION_BASE",
+        "files": [
+          "manifest.json",
+          "models/reconstructed-archetypes-v1/coverage/SK_Casual_BasicTshirt_L.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://fd946744.the-finals-outfit-assets.pages.dev/",
+        "role": "ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-6/HM_Frontend_Outfit_L_Idle_01.json"
+        ]
+      },
+      {
+        "url": "https://7c9add72.the-finals-outfit-chinals-assets.pages.dev/",
+        "role": "CHINALS_ANIMATIONS_BASE",
+        "files": [
+          "manifest.json",
+          "set-3/cn-outfit-idle.json"
+        ]
+      },
+      {
+        "url": "https://1d367244.the-finals-outfit-assets.pages.dev/",
+        "role": "SCENES_BASE",
+        "files": [
+          "s12-tunnel/plate-v1.webp"
+        ]
+      },
+      {
+        "url": "https://141bb377.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/heads/blankface.bodymask.png"
+        ]
+      },
+      {
+        "url": "https://41925c06.the-finals-outfit-assets.pages.dev/",
+        "role": "reconstruction routes",
+        "files": [
+          "manifest.json",
+          "models/cosmetics/ballerina-ballerina-top.bodymask.png"
+        ]
+      }
+    ]
+  },
+  "plans": {
+    "v20-release-20261129": {
+      "plan": {
+        "file": "shard-plan-v1.json",
+        "sha256": "b708d370eaeb87720799529899de83648ac4f964527563547b5b12e93cd97db9",
+        "bytes": 32833367
+      },
+      "hosts": {
+        "file": "hosts-v1.json",
+        "sha256": "a067b4b094d647319e8578124294cd1c620fad3db372f2bde0e9ecbcd3c0ccd9",
+        "bytes": 921
+      }
+    },
+    "v21-release-20261201": {
+      "plan": {
+        "file": "shard-plan-v1.json",
+        "sha256": "470ee7d6a58c8ef7de69ea8dfa5c805a9df5a1f75995a074f1068f2b8dd99c44",
+        "bytes": 33190869
+      },
+      "hosts": {
+        "file": "hosts-v1.json",
+        "sha256": "75b9582122fd63092ec8b91b45d600937c257fc6f1d2e221e2e0dd78ee0ea2f5",
+        "bytes": 921
+      }
+    }
+  }
+}

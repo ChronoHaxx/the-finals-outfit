@@ -1,4 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { hintDismissed } from "./hints";
 
 // Immersive mode (6 Nov 2026): the 3D stage fills the viewport and the rest of the builder is hidden.
 //
@@ -135,6 +136,28 @@ export function createImmersiveController(doc: FullscreenDocument): ImmersiveCon
     exit,
     toggle: () => (snapshot.immersive ? exit() : enter()),
   };
+}
+
+/** The parts of `navigator` the home-screen tip reads. `standalone` exists only in iOS and iPadOS Safari. */
+export interface StandaloneNavigator { standalone?: boolean }
+
+/**
+ * (3 Dec 2026) The browser can only give the CSS layout (an iPhone: no element fullscreen, WebKit bug 206854), and
+ * this page is open in a Safari tab rather than from the home screen: there, the address bar stays. The home-screen
+ * app (index.html's manifest) has none, so full screen says once how to get it.
+ */
+export function wantsHomeScreenTip(doc: Pick<FullscreenDocument, "fullscreenEnabled" | "webkitFullscreenEnabled">,
+  nav: StandaloneNavigator, standaloneDisplay: boolean): boolean {
+  if (doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled) return false; // real fullscreen hides the bars
+  return nav.standalone === false && !standaloneDisplay;
+}
+
+/** Whether to show the home-screen tip now: the device wants it and this browser has not had it. It is a one-time nudge
+ *  (lib/hints.ts "home-screen", words in NUDGES): once shown it is recorded in storage, so a reload, a return from another
+ *  page or a new visit does not bring it back. */
+export function homeScreenTipDue(doc: Pick<FullscreenDocument, "fullscreenEnabled" | "webkitFullscreenEnabled">,
+  nav: StandaloneNavigator, standaloneDisplay: boolean, dismissed: (id: "home-screen") => boolean = hintDismissed): boolean {
+  return wantsHomeScreenTip(doc, nav, standaloneDisplay) && !dismissed("home-screen");
 }
 
 export interface ImmersiveMode extends ImmersiveSnapshot {

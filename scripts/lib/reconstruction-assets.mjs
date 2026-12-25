@@ -55,6 +55,21 @@ export function reconstructionDependencies(json, rel) {
   return refs;
 }
 
+// The optional indexes this extraction has, each checked against the contract the browser applies. known(path): the last
+// release had it, so its absence here is an incomplete copy, not a release without the feature.
+export function optionalReconstructionRoots(publicDir, known) {
+  return OPTIONAL_RECONSTRUCTION_ROOTS.filter(path => {
+    const file = resolve(publicDir, path);
+    if (!existsSync(file)) {
+      if (known?.(path)) throw new Error(`Missing asset: ${path}`);
+      return false;
+    }
+    const [message, valid] = OPTIONAL_INDEX_CONTRACTS[path];
+    if (!valid(JSON.parse(readFileSync(file, 'utf8')))) throw new Error(message);
+    return true;
+  });
+}
+
 // Follow deployed manifests, including shader code, compressed texture payloads,
 // coverage and parameter variants. Source /Game identities are not file URLs.
 export function collectReconstructionAssetRefs(publicDir, roots = RECONSTRUCTION_ROOTS) {
@@ -70,23 +85,16 @@ export function collectReconstructionAssetRefs(publicDir, roots = RECONSTRUCTION
     for (const dependency of reconstructionDependencies(json, rel)) add(dependency, dirname(file));
   };
   roots.forEach(path => add(path));
-  if (roots === RECONSTRUCTION_ROOTS) {
-    for (const path of OPTIONAL_RECONSTRUCTION_ROOTS) {
-      if (!existsSync(resolve(root, path))) continue;
-      const [message, valid] = OPTIONAL_INDEX_CONTRACTS[path];
-      if (!valid(JSON.parse(readFileSync(resolve(root, path), 'utf8')))) throw new Error(message);
-      add(path);
-    }
-  }
+  if (roots === RECONSTRUCTION_ROOTS) optionalReconstructionRoots(root).forEach(path => add(path));
   return refs;
 }
 
-export function collectAssetCompanions(publicDir, references) {
+export function collectAssetCompanions(publicDir, references, exists = path => existsSync(resolve(publicDir, path))) {
   const companions = new Set();
   for (const path of references) if (path.endsWith('.glb')) {
     for (const suffix of ['.bodymask.png', '.coverage.webp']) {
       const sibling = path.replace(/\.glb$/, suffix);
-      if (existsSync(resolve(publicDir, sibling))) companions.add(sibling);
+      if (exists(sibling)) companions.add(sibling);
     }
   }
   return companions;

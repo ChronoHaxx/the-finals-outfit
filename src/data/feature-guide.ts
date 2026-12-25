@@ -11,8 +11,10 @@
 // roadmap and the patch notes (vite.config.ts, `feature-guide-text`). Name a control the way the control names itself.
 // A hint is one line, starts with a verb, and says what the control does, not where it is.
 
+import { AR_OFFERED } from "../lib/ar-flag";
+
 /** A feature some deployments leave out; its entry is used only where the feature exists. */
-export type GuideCondition = "chinals" | "sharePreview";
+export type GuideCondition = "chinals" | "sharePreview" | "arView";
 
 /** The Guide sheet's groups, verbs in the order an outfit gets made. */
 export type FeatureGroup = "build" | "pose" | "light" | "shoot";
@@ -41,11 +43,25 @@ export interface Feature {
   only?: GuideCondition;
 }
 
+/** What brings up View in AR, by the routes this page offers (src/lib/ar-flag.ts). With neither, the Guide leaves the
+ *  entry out. Every form is checked as public text. */
+export const AR_VIEW_NEEDS = {
+  android: "An Android phone or tablet with AR",
+  apple: "An iPhone or iPad",
+  anyPhone: "A phone or tablet with AR",
+} as const;
+export const arViewNeeds = (offered: { webXr: boolean; quickLook: boolean }): string | undefined =>
+  offered.webXr ? (offered.quickLook ? AR_VIEW_NEEDS.anyPhone : AR_VIEW_NEEDS.android) : offered.quickLook ? AR_VIEW_NEEDS.apple : undefined;
+
 export const FEATURES = [
   // Build
   { id: "items", group: "build", name: "Items", hint: "Pick a slot, then a piece to put it on.", noMark: true },
   { id: "in-game-outfits", group: "build", name: "In-game outfits", hint: "Wear one of the game's own outfits in one go." },
   { id: "saved-outfits", group: "build", name: "Saved outfits", hint: "Switch, rename or duplicate outfits. Every change saves itself." },
+  { id: "export-outfits", group: "build", name: "Export outfits", hint: "Save every outfit to a file, to keep or to open in another browser.",
+    needs: "Open Saved outfits", noMark: true },
+  { id: "import-outfits", group: "build", name: "Import outfits", hint: "Add the outfits from an exported file. Newer changes here are kept.",
+    needs: "Open Saved outfits", noMark: true },
   { id: "class", group: "build", name: "Class", hint: "Dress a Light, Medium or Heavy contestant. Pieces not on it yet are left off." },
   { id: "player-number", group: "build", name: "Number", hint: "Wear a number from 0 to 99 on every piece that prints one. Own keeps theirs.", noMark: true },
   { id: "randomise", group: "build", name: "Randomise", hint: "Roll a whole outfit. Lock a piece to keep it through every roll." },
@@ -68,6 +84,8 @@ export const FEATURES = [
   { id: "video-mov", group: "shoot", name: "Transparent MOV", hint: "Lossless see-through video for Premiere, After Effects or Resolve.", needs: "On a computer: Capture, then Video" },
   { id: "hide-ui", group: "shoot", name: "Hide UI", hint: "Leave only the character on screen for a clean shot.", keys: ["H"] },
   { id: "full-screen", group: "shoot", name: "Full screen", hint: "Fill the whole screen with the character. Esc leaves." },
+  { id: "ar-view", group: "shoot", name: "View in AR", hint: "Stand the contestant in your room at life size, through the camera.",
+    needs: arViewNeeds(AR_OFFERED), only: "arView" },
   { id: "graphics", group: "shoot", name: "Graphics", hint: "Set quality, anti-aliasing and resolution, or show the frame rate." },
 ] as const satisfies readonly Feature[];
 
@@ -102,6 +120,11 @@ export const TOUR_TEXT = {
 export const NUDGES = {
   "pause-share": { feature: "timeline", title: "Share this pose", text: "Share outfit can include this exact frame." },
   "emote-keys": { feature: "timeline", title: "Frame by frame", text: "Step with {,} and {.}, change the speed with {<} and {>}." },
+  // Full screen in an iPhone Safari tab keeps the address bar (lib/immersive-mode.ts homeScreenTipDue). The home-screen
+  // app is a separate store on iOS (WebKit bug 181849, by design): it says so before anyone follows it, because saved
+  // outfits looking gone, or going with the icon, is the loss the owner's first rule is about.
+  "home-screen": { feature: "full-screen", title: "No Safari bars",
+    text: "Share, then Add to Home Screen opens the builder without them. That app keeps its own saved outfits: yours here stay in Safari, and removing its icon deletes what it saved. To take them along, use Export outfits here and Import outfits there." },
 } as const satisfies Record<string, { feature: FeatureId; title: string; text: string }>;
 
 export interface GuideShortcut {
@@ -143,6 +166,7 @@ export function featureGuideStrings(): { text: string; where: string }[] {
     }
     feature.keys?.forEach(key => out.push({ text: key, where: at(`"${feature.id}" key`) }));
   }
+  for (const [id, text] of Object.entries(AR_VIEW_NEEDS)) out.push({ text, where: at(`"ar-view" needs (${id})`) });
   for (const [id, text] of Object.entries(TOUR_TEXT)) out.push({ text, where: at(`tour "${id}"`) });
   for (const [id, nudge] of Object.entries(NUDGES)) {
     out.push({ text: nudge.title, where: at(`nudge "${id}" title`) });

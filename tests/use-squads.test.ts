@@ -4,7 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryBackend } from '../src/lib/outfit-storage';
-import { addContestant, deleteSquad, newSquad, startSquads, stopSquads, useSquads } from '../src/store/useSquads';
+import {
+  addContestant, builderOutfitSource, deleteSquad, flushSquads, newSquad, startSquads, stopSquads, useSquads,
+} from '../src/store/useSquads';
+import { archetypesFor, classToBuild } from '../src/lib/archetype';
 
 const source = (face: string) => ({ slots: { face }, name: `Outfit ${face}` });
 const snap = () => useSquads.getState().snapshot!;
@@ -55,4 +58,46 @@ test('deleting one of two squads selects the other; an Add after deleting the la
   assert.notEqual(snap().current, first);
   assert.deepEqual(snap().contestants[snap().current!].map(c => c.slots.face), ['c']);
   stopSquads();
+});
+
+// (2 Dec 2026) Squads ignored the class: "Add the builder's outfit" dropped the archetype of an unsaved outfit, and the
+// squad viewer built every contestant as Medium. The class is an outfit field the contestant copies; the viewer builds
+// it by the builder's rule (lib/archetype.ts classToBuild).
+test("the builder's outfit comes in with its class, and a reload builds that class", async () => {
+  stopSquads();
+  const backend = new MemoryBackend(true);
+  await startSquads({ backend });
+  const onScreen = { build: { face: 'a', headwear: null }, bodyType: 'masculine', playerNumber: null, archetype: 'heavy' };
+  assert.ok(addContestant(builderOutfitSource(onScreen, { draft: { name: 'Unsaved' } })), 'an unsaved Heavy outfit');
+  const record = { id: 'o1', name: 'Saved', slots: { face: 'old' }, archetype: 'medium', dyes: { feet: '#f00' } };
+  assert.ok(addContestant(builderOutfitSource({ ...onScreen, build: { face: 'b' }, archetype: 'light' }, { record })),
+    'a saved outfit whose class was changed on screen');
+  const [heavy, light] = snap().contestants[snap().current!];
+  assert.deepEqual(heavy.slots, { face: 'a' }, 'empty slots are left out');
+  assert.equal(heavy.archetype, 'heavy');
+  assert.equal(light.archetype, 'light', 'what is on screen wins over the record');
+  assert.deepEqual(light.slots, { face: 'b' });
+  assert.deepEqual(light.dyes, { feet: '#f00' }, 'the record’s other fields still come along');
+  assert.deepEqual(light.from, { outfitId: 'o1', name: 'Saved' });
+  assert.equal('outfitId' in light, false, 'the source’s own handle is not outfit content');
+  await flushSquads();
+  stopSquads();
+
+  await startSquads({ backend }); // a reload
+  const reloaded = snap().contestants[snap().current!];
+  assert.deepEqual(reloaded.map(c => c.archetype), ['heavy', 'light']);
+  const everyone = archetypesFor('public');
+  assert.deepEqual(reloaded.map(c => classToBuild(c.archetype, everyone)), ['heavy', 'light'], 'built as their class');
+  assert.deepEqual(reloaded.map(c => classToBuild(c.archetype, archetypesFor('off'))), ['medium', 'medium'],
+    'with ?archetypes=off, Medium as in the builder');
+  stopSquads();
+});
+
+test('the class to build: the stored one when the visitor may see it, else Medium', () => {
+  const everyone = archetypesFor('public');
+  assert.equal(classToBuild('heavy', everyone), 'heavy');
+  assert.equal(classToBuild('light', everyone), 'light');
+  assert.equal(classToBuild(undefined, everyone), 'medium', 'a contestant from before classes');
+  assert.equal(classToBuild('ultra', everyone), 'medium', 'a class from a newer site');
+  assert.equal(classToBuild('heavy', ['medium', 'light']), 'medium', 'a class this visitor is not offered');
 });

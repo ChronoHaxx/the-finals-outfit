@@ -18,6 +18,8 @@ import { LEGACY_EQUIVALENT_HEAD_BASELINE, type SourceRigPart, type SourceSkinPai
 import { applyHeadWrap, bindHeadWrap, headWrapInputs, overHead, type HeadWrapBinding, type HeadWrapData } from "./HeadWrap";
 import { addRestPush, restContact, takesRestContact, type CageDisplace, type FaceWrapPart, type StillWrap } from "./FaceWrap";
 import { installSkeletonUpdateMemo } from "./SkeletonUpdateMemo";
+import { clavicleAttachmentJoint, clavicleOutward } from "./DeformationRig";
+import { restSurface, seatField, seatPin } from "./PinSeat";
 
 export type { RigDecal } from "./BodyDecals";
 
@@ -421,6 +423,44 @@ export class CharacterRig {
       if (mesh.isMesh) rewrapToSourceHead(mesh, names);
     });
     this.refreshRestContacts();
+    this.refreshPinSeats();
+  }
+
+  private committing = false;
+
+  /** (24 Dec 2026) Moves each worn chest item outwards until the top under it no longer covers its face (PinSeat.ts; our
+   *  rule, not game data): after an outfit commits, a garment goes or hides, and the fitting morphs change. An item that
+   *  already shows, and every item over bare skin, keeps the game's own place. */
+  private refreshPinSeats(): void {
+    const spineInverse = this.bodyRestInverses.get("spine_03");
+    if (this.committing || !spineInverse) return;
+    const spineRest = spineInverse.clone().invert();
+    const isPin = (mesh: THREE.SkinnedMesh) => mesh.userData.sourceStaticAttachment === "clavicle_attachment";
+    let garments: ReturnType<typeof restSurface>[] | undefined;
+    for (const handle of this.equipped.values()) {
+      const parts = handle.meshes.filter(isPin);
+      if (!parts.length) continue;
+      // Its own bind, before any seat.
+      const binds = parts.map(mesh => new THREE.Matrix4().fromArray(
+        mesh.userData.unseatedBind ??= mesh.skeleton.boneInverses[0].toArray()));
+      garments ??= (["upperBody", "outerwear"] as const).filter(slot => !this.assemblyHiddenSlots.has(slot))
+        .flatMap(slot => this.equipped.get(slot)?.meshes ?? []).flatMap(mesh => {
+          // Where the mesh rests: any driver bone of its skin says, as they all do at rest.
+          const i = mesh.visible && mesh.userData.sourceMesh && !mesh.userData.sourceStaticAttachment
+            ? mesh.skeleton.bones.findIndex(bone => this.bonesByName.get(bone.name) === bone) : -1;
+          const inverse = i < 0 ? undefined : this.bodyRestInverses.get(mesh.skeleton.bones[i].name);
+          return inverse ? [restSurface(mesh, inverse.clone().invert().multiply(mesh.skeleton.boneInverses[i]).multiply(mesh.bindMatrix))] : [];
+        });
+      const outward = clavicleOutward(spineRest);
+      const seat = seatPin(seatField(parts.map((mesh, i) =>
+        restSurface(mesh, spineRest.clone().multiply(binds[i]).multiply(mesh.bindMatrix))), garments, outward));
+      // The bind scales a Medium-authored item to its class, so the move goes in before that scale.
+      const move = new THREE.Matrix4().makeTranslation(outward.multiplyScalar(seat.lift / (this.archetype?.skeletonScale ?? 1)));
+      parts.forEach((mesh, i) => {
+        mesh.skeleton.boneInverses[0].multiplyMatrices(binds[i], move);
+        mesh.userData.pinSeat = seat;
+      });
+    }
   }
 
   /** (26 Nov 2026) Re-measures every head-wrapped part's rest contact against the worn head as it now stands (its
@@ -457,7 +497,7 @@ export class CharacterRig {
     }
     // Invisible clothing/head geometry must not continue cutting holes in the
     // underlying body. Other visible covering items keep their own masks active.
-    if (wasHidden !== !visible) this.refreshBodyHides();
+    if (wasHidden !== !visible) { this.refreshBodyHides(); this.refreshPinSeats(); }
   }
 
   // Relaxed idle stance applied to the shared skeleton (cosmetics follow automatically —
@@ -1084,9 +1124,13 @@ export class CharacterRig {
       if (signal?.aborted || version !== this.bodyLoadVersion) { release(); return false; }
       settled = true;
       // No await between commits: a rendered frame sees either complete appearance.
-      removals.forEach(slot => this.unequip(slot));
-      stages.forEach(stage => stage.commit());
+      this.committing = true; // the seats are measured once, on the whole outfit
+      try {
+        removals.forEach(slot => this.unequip(slot));
+        stages.forEach(stage => stage.commit());
+      } finally { this.committing = false; }
       this.refreshRestContacts();
+      this.refreshPinSeats();
       return true;
     } };
   }
@@ -1146,6 +1190,10 @@ export class CharacterRig {
       }
     }
     if (!live) throw new Error(`Source attachment socket bone is missing: ${component.bone}`);
+    // (24 Dec 2026) The game moves the chest items' own bone with the chest and shoulder (DeformationRig.ts, the
+    // clavicle-attachment step), so they hang from the joint that carries that move: spine_03 itself at rest.
+    if (frame.kind === 'optional-mesh' && attachment.socket === 'clavicle_attachment' && component.bone === 'spine_03')
+      live = { bone: clavicleAttachmentJoint(live.bone), restInverse: live.restInverse };
     const socketRest: SourceSocketRest = { rest: component.rest, restScale: component.restScale };
     return { bone: live.bone, restInverse: live.restInverse,
       socket: this.offsetSocketRest(attachment.socket, bodySocket ? this.classSocketRest(socketRest) : socketRest),
@@ -2588,6 +2636,7 @@ export class CharacterRig {
     this.forgetInspectorOverrides(handle.scene);
     this.equipped.delete(slot);
     if (slot === "face") this.refreshRestContacts(); // no worn head: no rest contact
+    if (slot === "upperBody" || slot === "outerwear") this.refreshPinSeats();
   }
 
   // Report live objects for the dev inspector, including the resolved material maps and

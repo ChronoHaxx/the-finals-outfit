@@ -3,8 +3,9 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { create } from "zustand";
 import { backdropCss } from "../lib/stage-lighting";
-import { SCENE_FOV_MIN, plateScale, sceneUrl, wrapAngle, type SceneDef } from "../lib/scenes";
+import { SCENE_FOV_MIN, plateScale, sceneCameraFor, sceneUrl, wrapAngle, type SceneDef } from "../lib/scenes";
 import { pointerClaimed } from "../lib/pointer-claims";
+import type { ArchetypeId } from "../lib/archetype";
 
 /**
  * Turntable mode for in-game scene backdrops (scenes.ts; design in _docs/scene-backdrops-2026-11-12/README.md section 4).
@@ -50,8 +51,9 @@ interface ControlsLike { enabled: boolean; target: THREE.Vector3; update(): void
 const DRAG_RADIANS_PER_PIXEL = 0.01; // about the feel of OrbitControls' rotate at this distance
 const KEY_STEP = THREE.MathUtils.degToRad(15);
 
-/** Canvas child, mounted only while a scene is shown. Place it after OrbitControls (it needs the default controls). */
-export function SceneTurntable({ scene, root }: { scene: SceneDef; root: THREE.Object3D }) {
+/** Canvas child, mounted only while a scene is shown. Place it after OrbitControls (it needs the default controls).
+ *  `archetype`: the class the viewer built; the camera stands where the scene puts it for that class (sceneCameraFor). */
+export function SceneTurntable({ scene, root, archetype }: { scene: SceneDef; root: THREE.Object3D; archetype: ArchetypeId }) {
   const camera = useThree(s => s.camera) as THREE.PerspectiveCamera;
   const controls = useThree(s => s.controls) as unknown as ControlsLike | null;
   const element = useThree(s => s.gl.domElement);
@@ -60,17 +62,16 @@ export function SceneTurntable({ scene, root }: { scene: SceneDef; root: THREE.O
   useEffect(() => {
     const saved = { position: camera.position.clone(), fov: camera.fov, zoom: camera.zoom,
       target: controls?.target.clone() ?? null };
-    const { position, target, fov: sceneFov } = scene.camera;
+    const sceneFov = scene.camera.fov;
     const setFov = (fov: number) => {
       camera.fov = THREE.MathUtils.clamp(fov, SCENE_FOV_MIN, sceneFov);
       camera.updateProjectionMatrix();
       useSceneView.setState({ fov: camera.fov });
       invalidate();
     };
-    camera.position.set(...position);
+    // Where the camera stands is the effect below (it follows the class); this one holds it still and owns the zoom.
     camera.zoom = 1;
-    if (controls) { controls.target.set(...target); controls.update(); controls.enabled = false; }
-    camera.lookAt(...target);
+    if (controls) controls.enabled = false;
     setFov(sceneFov);
     turnedRoot = root;
     // Dev builds: the viewer's camera and controls on window, to check the exact restore when the scene is left.
@@ -142,6 +143,17 @@ export function SceneTurntable({ scene, root }: { scene: SceneDef; root: THREE.O
       invalidate();
     };
   }, [scene, root, camera, controls, element, invalidate]);
+
+  // The scene's camera for the class built: placed on entering the scene and again when the class changes (a Heavy
+  // body built while the scene is shown), leaving the character's turn and the zoom as they are. After the effect
+  // above, so the camera it saves to put back on leaving is the orbit camera, not this one.
+  useEffect(() => {
+    const { position, target } = sceneCameraFor(scene, archetype);
+    camera.position.set(...position);
+    if (controls) { controls.target.set(...target); controls.update(); } // update() places it with the controls off too
+    camera.lookAt(...target);
+    invalidate();
+  }, [scene, archetype, camera, controls, invalidate]);
   return null;
 }
 
@@ -162,8 +174,10 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
  * The layer behind the viewer's canvas for a scene: the plate as a CSS background (fitted by height, so its horizon and
  * floor stay where the camera put them on any window width; wider windows show the fallback at the sides), or the live
  * stage in its own canvas. The fallback gradient is underneath both, so a slow or failed load shows the scene's colours.
+ * `archetype`: the class the viewer built, whose camera the stage is drawn from (lib/scenes.ts sceneCameraFor; a plate
+ * stays as drawn, see there).
  */
-export function SceneBackdrop({ scene }: { scene: SceneDef }) {
+export function SceneBackdrop({ scene, archetype }: { scene: SceneDef; archetype: ArchetypeId }) {
   const fov = useSceneView(s => s.fov) ?? scene.camera.fov;
   const style = useMemo<CSSProperties>(() => {
     const fallback = backdropCss(scene.fallback);
@@ -179,7 +193,7 @@ export function SceneBackdrop({ scene }: { scene: SceneDef }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={style}>
       {scene.kind === "stage" && <SceneErrorBoundary key={scene.id}>
-        <Suspense fallback={null}><StageCanvas scene={scene} /></Suspense>
+        <Suspense fallback={null}><StageCanvas scene={scene} archetype={archetype} /></Suspense>
       </SceneErrorBoundary>}
     </div>
   );

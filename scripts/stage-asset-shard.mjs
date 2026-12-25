@@ -1,5 +1,6 @@
 // No deployment API. Stages one dependency-closed package from an immutable local plan.
 // node scripts/stage-asset-shard.mjs PLAN 1 [--dry-run] [--hosts HOSTS.json] [--gzip-meshes]
+// A plan's frozen hosts are never staged: their files stay where an earlier release published them.
 //
 // --gzip-meshes publishes each .glb gzip-compressed under its own name (level 9, deterministic): the host does not
 // compress model/gltf-binary, and morph-heavy meshes shrink about 7x (the fitted body 19.5 -> 2.7 MB). The app
@@ -16,7 +17,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), planPath = args.shift(), selected = args.shift();
 if (!planPath || !/^\d+$/.test(selected ?? '')) throw new Error('Usage: stage-asset-shard.mjs PLAN SHARD_ID [--dry-run] [--hosts HOSTS.json]');
 const plan = JSON.parse(fs.readFileSync(planPath, 'utf8')); validateShardPlan(plan);
-const shard = plan.shards[Number(selected)];
+const shard = plan.shards[Number(selected)], frozen = plan.frozen?.find(f => f.id === Number(selected));
+if (frozen) throw new Error(`Nothing to stage: ${frozen.name} is already published at ${frozen.baseUrl}`);
 if (!shard || shard.id !== Number(selected)) throw new Error('Unknown shard');
 let dryRun = false, hosts = {}, gzipMeshes = false;
 for (let i = 0; i < args.length; i++) {

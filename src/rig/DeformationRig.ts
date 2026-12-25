@@ -17,8 +17,14 @@ import * as THREE from "three";
 // toUE(q) = (-x, y, -z, w), so the arithmetic is exactly UE's. "Initial" transforms are the bind pose, from the skin's
 // inverse bind matrices: the viewer's still pose bends the arms ("idle" stance), the rig's initial pose does not.
 //
-// Not ported: the two optional branches (a lumbar-attachment pendulum and a clavicle-attachment fix, both off for a
-// plain body) and Embark's own EmbarkSphericalAim unit (no source in the files), used for thigh_front/back_vpj: it is
+// The clavicle-attachment branch (24 Dec 2026, "ClavicleDeformation", 275-310) moves the bone the chest items hang from:
+// the pins, badges, ammo pouches and chest guns on the `clavicle_attachment` socket. Its bone is not in our body, so
+// those items hang from a joint of ours under spine_03 (clavicleAttachmentJoint) that carries the difference. In the
+// game the branch has a switch, bDeformClavicleAttachment, set by a script we cannot read; the mesh that brings the bone
+// (SK_MeshMerge_ClavicleAttachment) has a rig of its own that runs the same step with the same numbers and no switch, so
+// the step belongs to every item on that bone. Before, those items were rigid on spine_03 and sank into the tops.
+//
+// Not ported: the lumbar-attachment pendulum (an optional branch, off for a plain body) and Embark's own EmbarkSphericalAim unit (no source in the files), used for thigh_front/back_vpj: it is
 // approximated as "swing from the rest direction toward the knee", which leaves the rest pose unchanged.
 
 type Side = "l" | "r";
@@ -40,6 +46,43 @@ function remap(value: number, sourceMin: number, sourceMax: number, targetMin: n
   return targetMin + (targetMax - targetMin) * ratio;
 }
 
+/** Where the game's skeleton (SK_CharacterMeshMergeTarget_Skeleton) rests clavicle_attachment under spine_03, mirrored
+ *  to the app's bone frame; and the two points its re-aim looks at: Z in spine_03's frame, X in clavicle_l's. */
+const PIN_REST = { position: new THREE.Vector3(0.24471354, -0.051591268, -0.09457216),
+  quaternion: new THREE.Quaternion(-0.03283371, 0.65128297, 0.22163051, 0.7250051).normalize() };
+const PIN_AIM_Z = new THREE.Vector3(0.334562, -0.019095, -0.080125);
+const PIN_AIM_X = new THREE.Vector3(0.162707, -0.061214, -0.000884);
+const PIN_ON_SPINE = 0.285793; // the rest follows the chest joint
+const ONE = new THREE.Vector3(1, 1, 1);
+const CLAVICLE_JOINT = "clavicle_attachment_joint";
+
+/** The joint the chest items hang from, under spine_03: made on first use. At rest it is the identity, so an item bound
+ *  to it with spine_03's rest sits exactly where one bound to spine_03 does; apply() moves it as the game moves
+ *  clavicle_attachment. */
+export function clavicleAttachmentJoint(spine: THREE.Bone): THREE.Bone {
+  const made = spine.children.find(o => o.name === CLAVICLE_JOINT) as THREE.Bone | undefined;
+  if (made) return made;
+  const joint = new THREE.Bone();
+  joint.name = CLAVICLE_JOINT;
+  spine.add(joint);
+  joint.updateMatrixWorld(true);
+  return joint;
+}
+
+/** Puts that joint back to rest anywhere under `root` (a copy of the outfit, which no rig drives). */
+export function restClavicleAttachment(root: THREE.Object3D): void {
+  for (const joint of root.getObjectsByProperty("name", CLAVICLE_JOINT)) {
+    joint.position.set(0, 0, 0);
+    joint.quaternion.identity();
+    joint.scale.copy(ONE);
+  }
+}
+
+/** Outwards from the chest at that bone (its UE +Y), given spine_03's rest. */
+export function clavicleOutward(spineRest: THREE.Matrix4): THREE.Vector3 {
+  return new THREE.Vector3(0, -1, 0).applyQuaternion(PIN_REST.quaternion).transformDirection(spineRest);
+}
+
 interface Pose { position: THREE.Vector3; quaternion: THREE.Quaternion; scale: THREE.Vector3 }
 
 export class DeformationRig {
@@ -50,22 +93,26 @@ export class DeformationRig {
   private bindLocal = new Map<string, Pose>();
   private still = new Map<THREE.Bone, Pose>();
   private armature: THREE.Object3D;
+  private pinJoint: THREE.Bone;
+  private pinOnSpine: THREE.Matrix4; // the pin bone's rest under spine_03 and under chest_vpj_l, on this class
+  private pinOnChest: THREE.Matrix4;
   // Scratch
   private q = new THREE.Quaternion(); private q2 = new THREE.Quaternion(); private q3 = new THREE.Quaternion();
   private v = new THREE.Vector3(); private v2 = new THREE.Vector3(); private v3 = new THREE.Vector3();
   private m = new THREE.Matrix4();
 
-  /** The body's deformation rig, or null when its skeleton lacks the helper joints (another body, a test rig). */
-  static find(root: THREE.Object3D): DeformationRig | null {
+  /** The body's deformation rig, or null when its skeleton lacks the helper joints (another body, a test rig).
+   *  `scale`: the skeleton scale of the body's class (the game's CharacterScale), 1 on Medium. */
+  static find(root: THREE.Object3D, scale = 1): DeformationRig | null {
     let skin: THREE.SkinnedMesh | null = null;
     root.traverse(o => {
       const mesh = o as THREE.SkinnedMesh;
       if (!skin && mesh.isSkinnedMesh && mesh.skeleton.bones.some(b => b.name === "lowerarm_vpj_01_l")) skin = mesh;
     });
-    return skin ? new DeformationRig(skin) : null;
+    return skin ? new DeformationRig(skin, scale) : null;
   }
 
-  private constructor(skin: THREE.SkinnedMesh) {
+  private constructor(skin: THREE.SkinnedMesh, private scale: number) {
     const { bones, boneInverses } = skin.skeleton;
     bones.forEach((bone, i) => {
       this.bones.set(bone.name, bone);
@@ -83,7 +130,10 @@ export class DeformationRig {
     const names = SIDES.flatMap(s => [1, 2, 3, 4].map(i => `lowerarm_vpj_0${i}_${s}`)
       .concat([1, 2, 3].map(i => `upperarm_vpj_0${i}_${s}`),
         [`elbow_vpj_${s}`, `knee_vpj_${s}`, `chest_vpj_${s}`, `thigh_roll_vpj_${s}`, `thigh_front_vpj_${s}`, `thigh_back_vpj_${s}`]));
-    this.driven = names.map(n => this.bone(n));
+    this.pinJoint = clavicleAttachmentJoint(this.bone("spine_03"));
+    this.pinOnSpine = new THREE.Matrix4().compose(PIN_REST.position.clone().multiplyScalar(scale), PIN_REST.quaternion, ONE);
+    this.pinOnChest = this.bindWorld.get("chest_vpj_l")!.clone().invert().multiply(this.bindWorld.get("spine_03")!).multiply(this.pinOnSpine);
+    this.driven = [...names.map(n => this.bone(n)), this.pinJoint];
     for (const bone of this.driven)
       this.still.set(bone, { position: bone.position.clone(), quaternion: bone.quaternion.clone(), scale: bone.scale.clone() });
     // The rig's thighs_forward control is the identity in component space: UE +Y, the character's forward. Under the
@@ -108,21 +158,27 @@ export class DeformationRig {
 
   /**
    * FRigUnit_AimBoneMath / AimItem: turn `from`'s primary axis at a point, then its secondary axis toward a second
-   * point within the plane normal to the primary. Axes are bone-local (three frame); targets are world points.
+   * point within the plane normal to the primary. Axes are bone-local (three frame); targets are world points. Below
+   * full `weight` each turn aims that far along the straight line to its target, as the engine does.
    */
   private aim(from: THREE.Matrix4, primary: THREE.Vector3, primaryTarget: THREE.Vector3, secondary: THREE.Vector3,
-    secondaryTarget: THREE.Vector3, out: THREE.Quaternion): THREE.Quaternion {
+    secondaryTarget: THREE.Vector3, out: THREE.Quaternion, weight = 1): THREE.Quaternion {
     const position = new THREE.Vector3(), scale = new THREE.Vector3();
     from.decompose(position, out, scale);
     const axis = primary.clone().applyQuaternion(out).normalize();
     const target = primaryTarget.clone().sub(position);
-    if (target.lengthSq() > EPS) out.premultiply(this.q.setFromUnitVectors(axis, target.normalize()));
+    if (target.lengthSq() > EPS) {
+      target.normalize();
+      if (weight < 1) target.lerpVectors(axis, target, weight).normalize();
+      out.premultiply(this.q.setFromUnitVectors(axis, target));
+    }
     const primaryAxis = primary.clone().applyQuaternion(out).normalize();
     const axis2 = secondary.clone().applyQuaternion(out), target2 = secondaryTarget.clone().sub(position);
     axis2.addScaledVector(primaryAxis, -axis2.dot(primaryAxis));
     target2.addScaledVector(primaryAxis, -target2.dot(primaryAxis));
     if (axis2.lengthSq() > EPS && target2.lengthSq() > EPS) {
       axis2.normalize(); target2.normalize();
+      if (weight < 1) target2.lerpVectors(axis2, target2, weight).normalize();
       if (axis2.dot(target2) + 1 < 1e-6) this.q.setFromAxisAngle(primaryAxis, Math.PI);
       else this.q.setFromUnitVectors(axis2, target2);
       out.premultiply(this.q);
@@ -210,6 +266,34 @@ export class DeformationRig {
       if (s === "l") rollJoint.quaternion.copy(about);
       else rollJoint.quaternion.copy(this.bindLocal.get(rollJoint.name)!.quaternion).multiply(about);
     }
+    this.moveClavicleAttachment();
+  }
+
+  /** 275-310 ClavicleDeformation: the bone the chest items hang from follows the chest joint and the spine, then turns
+   *  halfway toward two points on the chest. Everything is in spine_03's frame. */
+  private moveClavicleAttachment(): void {
+    const spine = this.bone("spine_03"), clavicle = this.bone("clavicle_l"), chest = this.bone("chest_vpj_l");
+    const toSpine = spine.matrixWorld.clone().invert();
+    const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), origin = new THREE.Vector3();
+    // 278-281 The chest joint, placed where the upper arm starts and aimed again (X at spine_03, UE -Y at clavicle_l).
+    // The game moves the body's own joint here; ours stays, as the two only part when a clip moves the upper arm off it.
+    const shoulder = this.worldPos(this.bone("upperarm_l"), new THREE.Vector3()).applyMatrix4(toSpine);
+    const turn = this.worldRot(spine, new THREE.Quaternion()).invert().multiply(this.worldRot(chest, new THREE.Quaternion()));
+    this.aim(new THREE.Matrix4().compose(shoulder, turn, ONE), X, origin, new THREE.Vector3(0, 1, 0),
+      this.worldPos(clavicle, new THREE.Vector3()).applyMatrix4(toSpine), turn);
+    // 282-301 The pin's bone as that joint carries it, blended with where spine_03 carries it.
+    const pin = new THREE.Matrix4().compose(shoulder, turn, ONE).multiply(this.pinOnChest);
+    const position = new THREE.Vector3(), rotation = new THREE.Quaternion();
+    pin.decompose(position, rotation, new THREE.Vector3());
+    position.lerp(this.v.setFromMatrixPosition(this.pinOnSpine), PIN_ON_SPINE);
+    rotation.slerp(PIN_REST.quaternion, PIN_ON_SPINE);
+    // 302-308 Half a turn toward its aim: Z at a point carried by spine_03, X at one carried by clavicle_l.
+    this.aim(pin.compose(position, rotation, ONE), Z, PIN_AIM_Z.clone().multiplyScalar(this.scale), X,
+      PIN_AIM_X.clone().multiplyScalar(this.scale).applyMatrix4(clavicle.matrixWorld).applyMatrix4(toSpine), rotation, 0.5);
+    // The joint holds the move from the rest, so what hangs from it keeps its own placement.
+    pin.compose(position, rotation, ONE).multiply(this.m.copy(this.pinOnSpine).invert())
+      .decompose(this.pinJoint.position, this.pinJoint.quaternion, this.pinJoint.scale);
+    this.pinJoint.scale.copy(ONE);
   }
 
   /** Approximation of EmbarkSphericalAim + weighted SetRotation: swing `joint` from its bind direction toward

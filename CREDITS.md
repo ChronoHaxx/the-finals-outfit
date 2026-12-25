@@ -53,7 +53,7 @@ footer and the roadmap's footer. In short:
 - **Tools** (used offline to prepare the models; none of their code runs on the
   site): [FModel](https://github.com/4sval/FModel) (GPL-3.0),
   [CUE4Parse](https://github.com/FabianFG/CUE4Parse) (Apache-2.0),
-  [UEFormat](https://github.com/h4lfheart/UEFormat) (GPL-3.0),
+  [UEFormat](https://github.com/h4lfheart/UEFormat) (GPL-3.0-or-later),
   [Blender](https://www.blender.org/) (GPL-2.0-or-later),
   [glTF-Transform](https://gltf-transform.dev/) (MIT),
   [sharp](https://sharp.pixelplumbing.com/) (Apache-2.0) and
@@ -65,7 +65,14 @@ footer and the roadmap's footer. In short:
   (GPL-3.0), a Blender add-on whose documented material rules were a useful
   cross-check, and Teralix42's ARC Texturer Revamped (GPL-3.0), a Blender add-on
   for another Embark game whose outfit assembly and labelled fallbacks for
-  unfinished materials informed ideas here.
+  unfinished materials informed ideas here. Google's
+  [model-viewer](https://modelviewer.dev/) (Apache-2.0): the iPhone and iPad
+  route of View in AR (built only with `VITE_AR_QUICK_LOOK`, off by default; the
+  Credits page names it only in such a build) opens its model the way
+  model-viewer does, a file made in the page handed to AR Quick Look. On Android,
+  View in AR follows three.js's AR examples to stand the contestant on a real
+  floor; until it has been tried on a real phone, the site shows it, and credits
+  it, only at an address ending in `?arview=1`.
 - **Open-source libraries in the site:** React, three.js, zeux's
   [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder (MIT; it comes
   with three.js and unpacks the compressed 3D files, and meshoptimizer also
@@ -75,6 +82,17 @@ footer and the roadmap's footer. In short:
   build writes the licence text of each bundled package, of the code three.js
   copies in and of Vite's runtime helpers to `third-party-licenses.txt` at the
   site's root, and fails if anything it ships has none.
+
+## Where the site uses its own rule, not the game's
+
+Most of how clothes fit and move here follows the game's own rules. Where the
+game's files give no answer, the site fills the gap with a rule of its own, and
+that rule is not Embark's work or a claim about the game:
+
+- **Chest pins on thick tops.** Pins, badges and other chest items move with the
+  chest and shoulder as in the game. How far they stand out on a puffer, a coat
+  or a hoodie is our own rule (`src/rig/PinSeat.ts`). See
+  `_docs/chest-pins-2026-12-24/README.md`.
 
 ## What the deployed site serves
 

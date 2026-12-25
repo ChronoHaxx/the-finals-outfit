@@ -14,6 +14,29 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-24-97-more-in-3d",
+    date: "2026-12-24",
+    title: "97 more items in 3D",
+    notes: [
+      "97 more items now show in 3D: medals, badges and brooches, katanas, knight swords and shields, hunting knives, skateboards, plushies and cash balls among them, and the Bot torso, legs, gloves and shoes.",
+      "31 more garments now use the game's Season 12 versions on Medium: the pirate captain's jacket, pants and boots, the tactical vest, trousers, gloves and boots, the marine pants and the jester hat among them. The Lunar Dress Tops and a few other pieces now bend with the body as they do in the game.",
+      "Chest pins, badges and pouches now move with the chest as they do in the game. On T-shirts, zip-tops, hoodies and some jackets they sit on top of the cloth instead of sinking into it. On bulkier tops, or with a raised shoulder, part of a flat pin can still be hidden.",
+      "Hologram panels that reach past the contestant now glow over the background instead of turning solid white, on screen and in pictures and videos saved with a background.",
+      "On Heavy, the two Season 12 backdrops now keep the whole contestant in the picture.",
+    ],
+    items: ["red-items", "light-heavy", "lighting-backdrops"],
+  },
+  {
+    id: "2026-12-24-outfits-in-a-file",
+    date: "2026-12-24",
+    title: "Take your saved outfits with you",
+    notes: [
+      "Open Saved outfits and press Export outfits to save every outfit to a file. Import outfits adds them in another browser or on another device, and shows what it will do first. If an outfit changed in both places, you keep both versions.",
+      "On a phone, the site can now be added to your home screen, where it opens like an app, without the browser's bars. On an iPhone that app keeps its own saved outfits, so export them in Safari and import them there.",
+    ],
+    items: ["faster-builder"],
+  },
+  {
     id: "2026-12-02-heavy-contestants",
     date: "2026-12-02",
     title: "Heavy contestants",

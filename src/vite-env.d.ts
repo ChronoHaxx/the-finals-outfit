@@ -24,6 +24,9 @@ interface ImportMetaEnv {
   readonly VITE_CHINALS_ANIMATIONS_BASE?: string;
   // In-game scene backdrops (src/lib/scenes.ts). Unset falls back to scenes/ next to the app.
   readonly VITE_SCENES_BASE?: string;
+  // AR Quick Look on iPhone and iPad (src/lib/ar-support.ts): "on", "query" (only with ?arquicklook=1), else off. Off by
+  // default: Quick Look lets the visitor save and share the USDZ it is given, a new downloadable copy of the outfit.
+  readonly VITE_AR_QUICK_LOOK?: string;
 }
 
 // Emitted by the catalog-assets plugin in vite.config.ts: one URL per catalog JSON file.

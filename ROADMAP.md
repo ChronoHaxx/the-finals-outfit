@@ -25,10 +25,10 @@ developer-only tools such as the 3D export. Comments like this one are not shown
 
 # Roadmap
 
-Last reviewed: 2026-12-02
-Reviewed after patch note: 2026-12-02-heavy-contestants
+Last reviewed: 2026-12-24
+Reviewed after patch note: 2026-12-24-97-more-in-3d
 
-The goal is every cosmetic in THE FINALS looking right in the 3D preview, in any outfit. Medium came first and Light is in; Heavy follows.
+The goal is every cosmetic in THE FINALS looking right in the 3D preview, in any outfit. Medium came first; Light and Heavy are in, and their remaining pieces follow.
 
 These are plans, not dated promises. Item counts are live and use the same statuses as the item picker.
 
@@ -149,7 +149,7 @@ The default Studio light was rebuilt from measurements against the in-game icons
 ### Lighting and backdrops
 <!-- id: lighting-backdrops -->
 
-A Lighting panel offers ready-made looks, Studio and Lobby among them, and lets you change each light's colour, brightness and direction, add lights, choose a solid or gradient backdrop and turn on a floor shadow. Your own looks can be saved, and each light can be shown in the 3D view and dragged into place. Two scenes from the game, the Season 12 menu stage and the tunnel from the Season 12 intro, can stand behind the character.
+A Lighting panel offers ready-made looks, Studio and Lobby among them, and lets you change each light's colour, brightness and direction, add lights, choose a solid or gradient backdrop and turn on a floor shadow. Your own looks can be saved, and each light can be shown in the 3D view and dragged into place. Two scenes from the game, the Season 12 menu stage and the tunnel from the Season 12 intro, can stand behind the character, framed for the class you picked.
 
 ### Outfits that fit together
 <!-- id: outfit-fitting -->
@@ -174,4 +174,4 @@ Share links come with a four-angle preview image and open on the camera you were
 ### A faster builder that works on phones
 <!-- id: faster-builder -->
 
-The builder was redesigned around the 3D preview, which fills the window with the items in a drawer beside it, or in a sheet under it on phones. Outfits download faster, with a loading readout. Your outfits are saved in your browser as you work, a full-screen view or the H key shows only the character, screenshots save or copy as PNG with the backdrop or a transparent background, an emote can be saved as a video, the camera can be placed by numbers, tilted and saved as views with an outfit, a short tour and a Guide point at every control on the page, and graphics settings trade quality for speed. The preview does far less work each frame, so slower computers run it more smoothly.
+The builder was redesigned around the 3D preview, which fills the window with the items in a drawer beside it, or in a sheet under it on phones. Outfits download faster, with a loading readout. Your outfits are saved in your browser as you work and can be exported to a file and imported elsewhere, the site can be added to a phone's home screen and opens there like an app, a full-screen view or the H key shows only the character, screenshots save or copy as PNG with the backdrop or a transparent background, an emote can be saved as a video, the camera can be placed by numbers, tilted and saved as views with an outfit, a short tour and a Guide point at every control on the page, and graphics settings trade quality for speed. The preview does far less work each frame, so slower computers run it more smoothly.

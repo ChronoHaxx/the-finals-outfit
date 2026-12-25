@@ -1,0 +1,9 @@
+C3 v2: merge-patch-c3v2.publish.txt sha 34b5d9afe26d5b45 ok, 855 rows
+rc2: merge-patch-rc2.publish.txt sha 72bf47823e0f6a25 ok, 14 rows
+reweight v2: merge-patch-rw-v2.publish.txt sha 9d212180a9d1c4d7 ok, 8 rows
+fresh sweep v2: fresh-sweep-v2.publish.txt sha ad8f97d346e0cadc ok, 649 rows
+union: 1526 files ship, 0 superseded
+listing: 50438 files in E:/Coding/the-finals-outfit/public, since 2026-12-01T12:46:07Z, against v21's plan
+hosts: 50375 files stay on 01b0e1a4, 8dfa5134, fd6c80d7; 1526 go to the new leaf and 66 (the control folder) to the new control
+plan v22-release-20261224: added 1526, changed 2, removed 1; expected 1526, 2 and 1
+GATE PASS

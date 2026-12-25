@@ -1,0 +1,3 @@
+stored after v21 edit: {"rev":5,"undoneImport":{"rev":2,"writer":"59d7c722-0ce5-4c63-a351-cb8151a41f26"},"slots":{"face":"MY LATER WORK"},"name":"My rename"}
+v22 preview: { updated: 1, undone: 1 } before: [["My rename",{"face":"MY LATER WORK"}]]
+after: [["Look",{"face":"v2 from file"}]]

@@ -189,10 +189,15 @@ function FloorShadow({ opacity }: { opacity: number }) {
 // action in the panel; dragging a colour or switching a light off and on does not.
 // The sky/ground fill takes colour, groundColor and intensity as props, not constructor args: r3f rebuilds an object
 // whose args change, which a colour-picker drag would do on every move.
-/** `spots`: a squad's floor positions; the sun's shadow camera and the contact shadow then cover the whole group. */
-export function StageLights({ look, root, spots }: { look: Look; root: THREE.Object3D; spots?: readonly { x: number; z: number }[] }) {
+/** `spots`: a squad's floor positions; the sun's shadow camera and the contact shadow then cover the whole group.
+ *  `ar`: a WebXR session is drawing the scene over the camera (components/ArView.tsx). The contact shadow renders the
+ *  scene through its own camera, which three replaces with the XR camera while presenting (and moves it there), so it is
+ *  left out; the floor shadow, which only receives the sun's shadow map, stands the contestant on the real floor. */
+export function StageLights({ look, root, spots, ar = false }: {
+  look: Look; root: THREE.Object3D; spots?: readonly { x: number; z: number }[]; ar?: boolean;
+}) {
   const casting = sunCasts(look);
-  const floor = look.floorShadow && casting;
+  const floor = (look.floorShadow || ar) && casting;
   // The contact shadow: a 3 m square at the origin for one character; for a squad, 1.5 m round every contestant (the
   // margin one character has). It stays centred on the origin and grows symmetrically: drei's ContactShadows blurs by
   // drawing a plane that is not a child of its shadow camera, so moving the component off the origin slides the blurred
@@ -210,7 +215,7 @@ export function StageLights({ look, root, spots }: { look: Look; root: THREE.Obj
         ? <SunLight key={light.id} light={light} follow={floor} root={root} spots={spots} />
         : <directionalLight key={light.id} position={light.position} color={light.color}
             intensity={light.enabled ? light.intensity : 0} />)}
-      {look.contactShadow && <ContactShadows
+      {look.contactShadow && !ar && <ContactShadows
         userData={STAGE_FLOOR}
         position={contact.position}
         opacity={0.35}

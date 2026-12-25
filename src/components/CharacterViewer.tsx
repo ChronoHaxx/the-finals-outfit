@@ -1,12 +1,16 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { CharacterRig } from "../rig/CharacterRig";
 import { SURFACE_VIEWS } from "../rig/ReconstructedMaterial";
-import { loadSourceAssemblyAssets, type SourceOutfit } from "../rig/SourceAssembly";
-import { indexClass, type RigArchetype } from "../rig/Archetype";
-import { ARCHETYPE_LABELS, archetypeAccess, archetypeOf, archetypesFor, type ArchetypeId } from "../lib/archetype";
+import type { SourceOutfit } from "../rig/SourceAssembly";
+import { classRigFor, type RigArchetype } from "../rig/Archetype";
+import {
+  ARCHETYPE_LABELS, archetypeAccess, archetypesFor, classToBuild, classUnavailableNotice, missingOnClassNotice,
+  type ArchetypeId,
+} from "../lib/archetype";
 import { newOutfitPassState, runOutfitPass, type OutfitPassControl } from "../rig/OutfitPass";
 import { setPlayerNumber } from "../rig/PlayerNumber";
 import { DEV } from "../lib/viewer-dev-params";
@@ -36,7 +40,9 @@ import { getDownloadProgress, subscribeDownloadProgress } from "../lib/load-prog
 import { AUTOMATED } from "../lib/automation";
 import type { ImmersiveMode } from "../lib/immersive-mode";
 import type { HideUi } from "../lib/viewer-chrome";
-import { CollapseIcon, ExpandIcon, EyeOffIcon } from "./Icons";
+import { ArIcon, CollapseIcon, ExpandIcon, EyeOffIcon } from "./Icons";
+import { ArOverlay, ArSessionDriver, requestArSession, type ArStatus } from "./ArView";
+import { arFramebufferScale, useArRoute } from "../lib/ar-support";
 import { MeshGateError } from "../lib/mesh-gate";
 import { ScreenshotPanel } from "./ScreenshotPanel";
 import { captureSlot, type TakeStage } from "../rig/VideoExport";
@@ -45,10 +51,10 @@ import type { TakeProbe } from "../lib/take-recorder";
 import type { ScreenshotContext } from "../rig/ViewerScreenshot";
 import { LightingPanel, SunShortcut } from "./LightingPanel";
 import { CameraPanel } from "./CameraPanel";
-import { CameraBridge, cameraCreatedFor } from "./CameraBridge";
-import { defaultViewFor, getFramingClass, setFramingClass } from "../lib/camera-view";
+import { CameraBridge } from "./CameraBridge";
+import { cameraCreated, getFramingClass, loadBodyFramed, subscribeCamera } from "../lib/camera-view";
 import { useLightingStore } from "../lib/lighting-store";
-import { backdropCss, backdropIsDark } from "../lib/stage-lighting";
+import { backdropCss, backdropIsDark, backdropPaint } from "../lib/stage-lighting";
 import { IS_TOUCH, SHADOWS, StageLights, TONE_MAPPING } from "./ViewerStage";
 import { trackError } from "../lib/track";
 
@@ -57,6 +63,13 @@ const BODY_URL = modelUrl("models/body/SK_Body_M.glb");
 // with `?archetypes=off`. An outfit whose class is not among them renders as Medium.
 const ARCHETYPES = archetypesFor(archetypeAccess());
 const NAIL_MASK_URL = modelUrl("models/decals/_shared/nailmask.webp");
+// The AR Quick Look bake's image size per UV tile: a phone's memory, and a figure seen from a metre or two away.
+const QUICK_LOOK_TEXTURE_SIZE = 512;
+// Whether this build carries AR Quick Look at all (lib/ar-flag.ts). vite.config.ts defines import.meta.env.VITE_AR_QUICK_LOOK
+// as "on", "query" or "off", so in a production build with it off this is the literal false: every branch it guards is
+// dead code, and the Quick Look chunk (rig/ArQuickLook.ts, three's USDZ writer) is not emitted. The dev server keeps it,
+// for ?arquicklook=1. tests/ar-quick-look-build.test.ts builds the app both ways to hold this.
+const QUICK_LOOK_IN_BUILD = import.meta.env.DEV || import.meta.env.VITE_AR_QUICK_LOOK !== "off";
 
 // Browser harness contract (visual-diff and shader-probe checks): `__rigIdle` is false while
 // body or outfit work is in flight and true once that work settles, including after a failure.
@@ -218,6 +231,8 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // unknown id shows the look's colours). While one is shown the camera stays put and a drag turns the character.
   const scene = sceneById(backdrop.scene);
   const darkBackdrop = scene ? scene.dark : backdropIsDark(backdrop);
+  // For additive light past the character (AdditiveGlow.ts): the gradient, or a scene's picture, unknown to the canvas.
+  const glowBackdrop = useMemo(() => scene ? "unknown" as const : backdropPaint(backdrop), [scene, backdrop]);
   // Showcase animation: null unless this deployment publishes clips (the controls then stay hidden). Chinals mode
   // (lib/site-mode.ts) plays its own clip set: a mode switch replaces the animator, the character stays loaded.
   const animator = useRigAnimator(mode === "chinals" ? chinalsAnimationsBase() : animationsBaseUrl());
@@ -240,17 +255,43 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   const [canvasGeneration, setCanvasGeneration] = useState(0);
   // Where each Canvas creates its camera: the current class's opening framing (a Retry after a lost context keeps it).
   // Fixed for the Canvas's life, so a re-render never moves the orbit target under a camera the visitor has moved.
-  const opening = useMemo(() => {
-    const archetype = getFramingClass();
-    cameraCreatedFor(archetype);
-    return defaultViewFor(archetype);
-  }, [canvasGeneration]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opening = useMemo(() => cameraCreated(), [canvasGeneration]); // eslint-disable-line react-hooks/exhaustive-deps
   const exportContext = useRef<ExportContext | null>(null);
   const screenshotContext = useRef<ScreenshotContext | null>(null);
   const uiHidden = !!hideUi?.hidden;
   // The viewer's own controls on the discovery map (lib/discovery.ts): their callouts name them and give the key.
   const hideFeature = useFeature("hide-ui", "Hide UI for a clean look (H; H or Esc brings it back)");
   const fullScreenFeature = useFeature("full-screen", immersive?.immersive ? "Exit full screen (Esc)" : "Full screen: hide everything but the character");
+  // View in AR (lib/ar-support.ts): WebXR where the device has it, Quick Look where the build allows it, else no button.
+  const arRoute = useArRoute(QUICK_LOOK_IN_BUILD);
+  const arFeature = useFeature("ar-view", "View in AR: stand the contestant in your room");
+  const [arSession, setArSession] = useState<XRSession | null>(null);
+  const [arStatus, setArStatus] = useState<ArStatus | null>(null);
+  const [arPlaceRequest, setArPlaceRequest] = useState(0);
+  const [arMessage, setArMessage] = useState<string | null>(null);
+  const arOverlay = useRef<HTMLDivElement>(null);
+  const inAr = !!arSession;
+  const startAr = () => {
+    setArMessage(null);
+    if (arRoute === "quick-look") { void openArQuickLook(); return; }
+    if (arRoute !== "webxr") return;
+    // Asked for inside the tap (WebXR needs the user's activation); the overlay is already in the page.
+    requestArSession(arOverlay.current).then(session => { setArStatus("starting"); setArSession(session); }, error => {
+      console.error("[ar]", error);
+      setArMessage("AR could not start. Allow camera access, or try again.");
+    });
+  };
+  const endAr = useCallback(() => { setArSession(null); setArStatus(null); }, []);
+  // A session that started but could not find its footing ends itself: say so in the page it returns to.
+  const onArStatus = useCallback((status: ArStatus) => {
+    setArStatus(status);
+    if (status === "failed") setArMessage("AR could not start on this device.");
+  }, []);
+  useEffect(() => {
+    if (!arMessage) return;
+    const timer = window.setTimeout(() => setArMessage(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [arMessage]);
   const build = useBuildStore((s) => s.build);
   // The outfit's body type (src/lib/body-type.ts): Masculine, or another the picker offers.
   const outfitBodyType = useBuildStore((s) => s.bodyType);
@@ -261,13 +302,49 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
   // The outfit's archetype (lib/archetype.ts) as stored, and the class the body is built for: the stored one when this
   // visitor's access allows it, else Medium. A class the index cannot build falls back to Medium with a notice.
   const outfitArchetype = useBuildStore((s) => s.archetype);
-  const requestedArchetype: ArchetypeId = ARCHETYPES.includes(archetypeOf(outfitArchetype))
-    ? archetypeOf(outfitArchetype) : "medium";
+  const requestedArchetype: ArchetypeId = classToBuild(outfitArchetype, ARCHETYPES);
   const [bodyArchetype, setBodyArchetype] = useState<ArchetypeId>("medium");
-  // The camera's opening framing follows the class built (lib/camera-view.ts defaultViewFor; CameraBridge moves it).
-  useEffect(() => { setFramingClass(bodyArchetype); }, [bodyArchetype]);
+  // The camera's opening framing follows the class the body load decides on (lib/camera-view.ts loadBodyFramed, in the
+  // body effect below; CameraBridge moves the camera). A viewer mounted again (Builder -> Credits -> Back) creates its
+  // camera at the class last decided (cameraCreated) and never reports its initial "medium" state: doing so made a
+  // Heavy camera jump to Medium's framing and back (2 Dec 2026). A scene's fixed camera follows the same class
+  // (lib/scenes.ts sceneCameraFor).
+  const framingClass = useSyncExternalStore(subscribeCamera, getFramingClass);
   // A class the index lacks (the body load owns it) and the selected items the class cannot build yet (each outfit pass
   // owns it: rig/OutfitPass.ts classUnavailableItems). Two owners, two states, so neither clears the other.
+  // AR Quick Look (iPhone, iPad; off unless the build allows it: lib/ar-support.ts, rig/ArQuickLook.ts). The USDZ is built
+  // here on the device from what the viewer already shows, kept for this outfit, and opened with Safari's rel="ar" link.
+  // Its code is its own chunk, fetched on the first tap. Building takes many frames: the button waits meanwhile.
+  const [arBuilding, setArBuilding] = useState<string | null>(null);
+  const quickLookModel = useRef<{ key: string; url: string } | null>(null);
+  useEffect(() => () => { if (quickLookModel.current) URL.revokeObjectURL(quickLookModel.current.url); }, []);
+  const openArQuickLook = async () => {
+    const context = screenshotContext.current;
+    // A build-time constant: with the flag off, this function ends here and the import below is dropped from the build.
+    if (!QUICK_LOOK_IN_BUILD || !context || arBuilding) return;
+    const { buildQuickLookModel, openQuickLook } = await import("../rig/ArQuickLook");
+    const key = JSON.stringify([build, outfitBodyType, outfitPlayerNumber, bodyArchetype]);
+    // The same outfit again: open the file already built (inside this tap, which Safari may need).
+    if (quickLookModel.current?.key === key) { openQuickLook(quickLookModel.current.url); return; }
+    setArBuilding("Building the AR model…");
+    try {
+      const model = await buildQuickLookModel(rig.root, context.gl, context.camera,
+        { textureSize: QUICK_LOOK_TEXTURE_SIZE, onProgress: step => setArBuilding(`Building the AR model · ${step}`) });
+      for (const warning of model.warnings) console.warn("[ar quick look]", warning);
+      console.info(`[ar quick look] ${(model.usdz.byteLength / 1048576).toFixed(1)} MB, ${model.pieces} pieces, ${model.triangles} triangles`);
+      if (quickLookModel.current) URL.revokeObjectURL(quickLookModel.current.url);
+      const url = URL.createObjectURL(new Blob([model.usdz], { type: "model/vnd.usdz+zip" }));
+      quickLookModel.current = { key, url };
+      openQuickLook(url);
+      setArMessage("If AR did not open, tap View in AR again.");
+    } catch (error) {
+      console.error("[ar quick look]", error);
+      trackError();
+      setArMessage("The AR model could not be made on this device.");
+    } finally {
+      setArBuilding(null);
+    }
+  };
   const [classFallbackNotice, setClassFallbackNotice] = useState<string | null>(null);
   const [classItemsNotice, setClassItemsNotice] = useState<string | null>(null);
   const classNotice = [classFallbackNotice, classItemsNotice].filter(Boolean).join(" ") || null;
@@ -335,22 +412,23 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
     // with an index that has no such class, the body stays Medium and says so.
     const classOf = async (): Promise<RigArchetype | undefined> => {
       if (requestedArchetype === "medium") return undefined;
-      const assetsUrl = modelUrl("models/reconstructed-assemblies-v1");
-      const found = sourceBodies ? indexClass(await loadSourceAssemblyAssets(assetsUrl), requestedArchetype,
-        path => new URL(path, new URL(assetsUrl + "/", window.location.href)).href)?.rig : undefined;
-      if (!found && !cancelled)
-        setClassFallbackNotice(`${ARCHETYPE_LABELS[requestedArchetype]} contestants aren’t available here yet; showing Medium.`);
+      const found = await classRigFor(requestedArchetype, !!sourceBodies, modelUrl("models/reconstructed-assemblies-v1"));
+      if (!found && !cancelled) setClassFallbackNotice(classUnavailableNotice(requestedArchetype));
       return found;
     };
     setClassFallbackNotice(null);
-    classOf()
-      .then(archetype => {
-        if (cancelled) return;
-        setBodyArchetype(archetype?.id ?? "medium");
-        return rig.loadBody(BODY_URL, archetype ? archetype.bodyUrl
-          : sourceBodies ? modelUrl("models/reconstructed-meshes-v2/SK_Body_M.glb") : undefined, archetype);
-      })
-      .then(() => !cancelled && setReady(true))
+    // The camera's framing follows the class as soon as it is decided, before the body is added to the scene
+    // (lib/camera-view.ts loadBodyFramed); the viewer's initial "medium" state is never reported.
+    let found: RigArchetype | undefined;
+    loadBodyFramed(async () => {
+      found = await classOf();
+      return found?.id ?? "medium";
+    }, archetype => {
+      setBodyArchetype(archetype);
+      return rig.loadBody(BODY_URL, found ? found.bodyUrl
+        : sourceBodies ? modelUrl("models/reconstructed-meshes-v2/SK_Body_M.glb") : undefined, found);
+    }, () => cancelled)
+      .then(built => { if (built) setReady(true); })
       .catch((e) => {
         console.error(e);
         if (cancelled) return;
@@ -384,9 +462,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       { cancelled: () => cancelled, signal: controller.signal, prepared },
       { setError, setMissingFittingData, setHasRecoveredPreview,
         onAssembly: assembly => { rigHarness().__sourceAssembly = assembly; },
-        setClassUnavailable: (archetype, names) => setClassItemsNotice(names.length
-          ? `Not on ${ARCHETYPE_LABELS[archetype]} yet: ${names.join(", ")}. Their ${ARCHETYPE_LABELS[archetype]} versions aren’t in the viewer yet, so they’re left off; your outfit keeps them.`
-          : null) }).catch((e) => {
+        setClassUnavailable: (archetype, names) => setClassItemsNotice(missingOnClassNotice(archetype, names)) }).catch((e) => {
       // Anything the pass's own per-step handlers did not anticipate: surface it so Retry works.
       if (cancelled) return;
       console.error(e);
@@ -423,7 +499,7 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
       className="relative h-full w-full"
       style={{ background: backdropCss(backdrop) }}
     >
-      {scene && <SceneBackdrop scene={scene} />}
+      {scene && <SceneBackdrop scene={scene} archetype={framingClass} />}
       {/* The key remounts the Canvas only for Retry after a lost graphics context. The look's tone mapping and exposure
           change live: r3f re-applies the gl props below on a re-render, and the still-view accumulator rebuilds its
           output pass for a new tone mapping and restarts its history. */}
@@ -458,16 +534,21 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
           outputColorSpace: THREE.SRGBColorSpace,
         }}
       >
-        <StageLights look={lit} root={rig.root} />
+        <StageLights look={lit} root={rig.root} ar={inAr} />
         <TakeBridge animator={animator} root={rig.root} look={lit} />
         <primitive object={rig.root} />
         {DEVELOPER_CATALOG && <ExportBridge target={exportContext} />}
         <ScreenshotBridge target={screenshotContext} />
-        <PreviewBridge root={rig.root} backdrop={backdrop} active={ready && !busy} animator={animator} />
+        <PreviewBridge root={rig.root} backdrop={backdrop} active={ready && !busy && !inAr} animator={animator} />
         {animator && <AnimationFrameDriver animator={animator} yaw={() => rig.root.rotation.y} />}
-        {STABLE_PREVIEW && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} />}
-        <CaptureDriver ownsDraw={!STABLE_PREVIEW} />
-        <AutoGraphics status={temporalStatus} active={ready && !busy} deviceDpr={deviceDpr} />
+        {/* In AR (ArView.tsx) the frame is drawn straight to the XR layer: the accumulator draws through its own targets
+            and camera, which three would swap for the XR camera, and the automatic resolution would resize a layer the
+            session owns. Both come back with the page view. */}
+        {STABLE_PREVIEW && !inAr && <StablePreview isMoving={animationMoving} aa={antiAliasing} statusRef={temporalStatus} backdrop={glowBackdrop} />}
+        <CaptureDriver ownsDraw={!STABLE_PREVIEW || inAr} />
+        {arSession && <ArSessionDriver session={arSession} root={rig.root} framebufferScale={arFramebufferScale(canvasDpr, deviceDpr)}
+          onStatus={onArStatus} onEnd={endAr} placeRequest={arPlaceRequest} />}
+        <AutoGraphics status={temporalStatus} active={ready && !busy && !inAr} deviceDpr={deviceDpr} />
         {showFps && <FpsMeter status={temporalStatus} />}
         {/* The camera for the camera panel and share links, and its roll. It uses the default controls below; its frame
             step runs after theirs by priority, whatever the order here. */}
@@ -479,10 +560,10 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
           minDistance={0.05}
           maxDistance={10}
           makeDefault
-          enabled={!scene}
+          enabled={!scene && !inAr}
         />
-        {scene && <SceneTurntable scene={scene} root={rig.root} />}
-        {showLightMarkers && !uiHidden && <LightMarkers dark={darkBackdrop} />}
+        {scene && <SceneTurntable scene={scene} root={rig.root} archetype={framingClass} />}
+        {showLightMarkers && !uiHidden && !inAr && <LightMarkers dark={darkBackdrop} />}
       </Canvas>
       {contextLost && <div className="absolute inset-0 z-20">
         <ViewerUnavailable lost onRetry={() => { setContextLost(false); setCanvasGeneration((n) => n + 1); }} />
@@ -502,12 +583,14 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
         <div className="absolute right-3 top-3 z-20 flex gap-3 *:flex *:gap-1.5 *:*:pointer-events-auto">
           <div>
             {immersive && (
-              // The same button enters and leaves, in the same place; leaving also says so in words.
+              // The same button enters and leaves, in the same place; leaving also says so in words where the row has
+              // room. (3 Dec 2026) On a phone held upright it does not: the worded button ran off the left edge (390 px
+              // wide: 30 px of it off screen), so below 28rem it stays the icon, as the way in was.
               <button type="button" onClick={immersive.toggle} {...fullScreenFeature}
                 aria-label={immersive.immersive ? "Exit full screen" : "Full screen"}
-                className={`hud flex h-8 items-center gap-2 whitespace-nowrap bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 ${immersive.immersive ? "px-3" : "w-8 justify-center"}`}>
+                className={`hud flex h-8 items-center justify-center gap-2 whitespace-nowrap bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 ${immersive.immersive ? "w-8 @md:w-auto @md:px-3" : "w-8"}`}>
                 {immersive.immersive ? <CollapseIcon size={14} /> : <ExpandIcon size={14} />}
-                {immersive.immersive && "Exit full screen"}
+                {immersive.immersive && <span className="hidden @md:inline">Exit full screen</span>}
               </button>
             )}
             {hideUi && (
@@ -531,6 +614,15 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
             stack instead of overlapping. It spans to the bottom so the emote picker can fit the viewer's height; only
             its children take pointer events, so the canvas behind the empty part still orbits. */}
         <div data-callout-side="left" className={`pointer-events-none absolute right-3 top-12 z-10 flex flex-col items-end gap-1.5 *:pointer-events-auto *:shrink-0 ${timelineShown ? "bottom-15 pointer-coarse:bottom-17" : "bottom-3"}`}>
+          {arRoute && (
+            // View in AR, only on a device that has it (lib/ar-support.ts); it waits for the contestant to finish loading.
+            // Here, not in the top row: on a phone held upright that row is full (the full-screen button starts 24 px from
+            // the left edge at 390 px; one more 32 px button and its gap would push it off).
+            <button type="button" onClick={startAr} aria-label="View in AR" {...arFeature} disabled={!ready || busy || inAr || !!arBuilding}
+              className="hud flex h-8 w-8 items-center justify-center bg-ink-950/80 text-fg transition-colors hover:bg-ink-950 disabled:opacity-50">
+              <ArIcon size={16} />
+            </button>
+          )}
           {/* PR #37's Sun slider, kept as a shortcut to the sun's direction. */}
           <SunShortcut />
           {animator && <AnimationControls animator={animator} rig={rig} ready={ready} busy={busy} studio={!darkBackdrop} />}
@@ -573,6 +665,11 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
               {classNotice}
             </p>
           )}
+          {(arBuilding || arMessage) && (
+            <p role="status" className="pointer-events-auto w-full border-l-2 border-finals bg-ink-950/90 px-3 py-2 text-sm text-fg">
+              {arBuilding ?? arMessage}
+            </p>
+          )}
           {animator && ready && <EmoteTimeline animator={animator} />}
         </div>
       </div>
@@ -613,6 +710,10 @@ export default function CharacterViewer({ immersive, hideUi, mode = "global" }: 
         </div>
       )}
       {DEV.inspect && ready && <MeshInspector rig={rig} />}
+      {/* The AR session's screen layer (ArView.tsx): in the page before the session is asked for, shown only in it. */}
+      {/* At <body>, like the phone emote sheet: the stage can be a transformed layer, which would hold a fixed child. */}
+      {arRoute === "webxr" && createPortal(<ArOverlay ref={arOverlay} status={arStatus}
+        onMove={() => setArPlaceRequest(n => n + 1)} onExit={() => { arSession?.end().catch(endAr); }} />, document.body)}
     </div>
   );
 }

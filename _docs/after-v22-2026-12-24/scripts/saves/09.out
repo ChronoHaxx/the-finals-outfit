@@ -1,0 +1,15 @@
+clock skew -30000000000 { updated: 1 } [["L",{"face":"2"}]] | old file back: { same: 1 }
+clock skew 30000000000 { updated: 1 } [["L",{"face":"2"}]] | old file back: { same: 1 }
+v21/v22 round trip [["Named in v22",{"face":"2","zzz":"unknown-item"}],["From file",{}]] dye kept [1] v21 file edit counts { same: 1 }
+unknown item {"v":1,"id":"u","rev":2,"writer":"f8021d9f-31ab-4071-8853-ff3a416af0d9","name":"Outfit 1","createdAt":1,"updatedAt":1798128407516,"slots":{"headwear":"no-such-hat"},"labels":{},"lineage":[{"rev":1,"writer":"w"}]} [
+  {
+    slot: 'headwear',
+    id: 'no-such-hat',
+    name: undefined,
+    reason: 'gone'
+  }
+] names [ 'Outfit 1', 'Outfit 1' ]
+two deletes: toast Deleted “Outfit 2” -> Deleted “Outfit 1” ; live 1
+after the only Undo, live 2 toast null
+undo: Import undone. again: null [ 'Outfit 1', 'Q', 'Outfit 1' ]
+cut damaged

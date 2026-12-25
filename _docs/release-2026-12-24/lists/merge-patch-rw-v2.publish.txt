@@ -1,0 +1,8 @@
+public/models/s12-refresh-tier2-v1/coverage-rw/SK_Pirate_SeaBandolier_M.bodymask.png
+public/models/s12-refresh-tier2-v1/meshes-reweight/SK_FancyDress_Gloves_M.glb
+public/models/s12-refresh-tier2-v1/meshes-reweight/SK_Medieval_SkeletonWarriorHelmetChainmail_M.glb
+public/models/s12-refresh-tier2-v1/meshes-reweight/SK_Monsters_EasternDemonMask_M.glb
+public/models/s12-refresh-tier2-v1/meshes-reweight/SK_Pirate_SeaBandolier_M.glb
+public/models/s12-refresh-tier2-v1/meshes-reweight/SK_Traditional_LunarBoleroShortSleeve_M.glb
+public/models/s12-refresh-tier2-v1/meshes-reweight/SK_Traditional_LunarCape_M.glb
+public/models/s12-refresh-tier2-v1/meshes-reweight/SK_Traditional_LunarDress_M.glb

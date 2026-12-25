@@ -15,13 +15,14 @@ test("sizes: the stage times 1-4 within the pixel and side budget; never empty",
   assert.deepEqual(screenshotSizes(0, 0, 6_300_000, 4096), []);
 });
 
-test("backdrop composite is the browser's: P + (1 - A) B, additive light adds", () => {
+test("backdrop composite is the screen's: P + (1 - A) B, additive light over nothing adds as light", () => {
   const B = [200, 100, 50, 255];
   const px = (p: number[]) => [...compositeOver(Uint8Array.from(p), Uint8Array.from(B))];
   assert.deepEqual(px([0, 0, 0, 0]), [200, 100, 50, 255], "uncovered: the backdrop");
   assert.deepEqual(px([10, 20, 30, 255]), [10, 20, 30, 255], "covered: the render");
   assert.deepEqual(px([64, 32, 16, 128]), [64 + 100, 32 + 50, 16 + 25, 255], "half coverage, premultiplied colour");
-  assert.deepEqual(px([90, 90, 90, 0]), [255, 190, 140, 255], "an uncovered additive glow adds to the backdrop, clamped");
+  assert.deepEqual(px([90, 90, 90, 0]), [215, 132, 102, 255], "an uncovered additive glow adds to the backdrop as light");
+  assert.deepEqual(px([255, 0, 200, 0]), [255, 100, 205, 255], "clamped, and an empty channel leaves the backdrop alone");
 });
 
 test("rows flip bottom-up to top-down; a blank capture is detected", () => {

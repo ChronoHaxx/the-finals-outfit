@@ -1,0 +1,5 @@
+tuesday indexeddb [["Look",{"face":"monday","top":"TUESDAY WORK","shoes":"TUESDAY WORK"}]]
+[saved outfits] IndexedDB unavailable, trying localStorage Error: IndexedDB did not open in time
+wednesday localstorage saved notice: undefined sees []
+import backup { added: 1 }
+thursday indexeddb notice: undefined [["Renamed look",{"face":"monday"}]]

@@ -109,4 +109,13 @@ blush): https://the-finals-outfit-share.chronohaxx.workers.dev/s/1WwGqPHchRiM?o=
   identical to run 9 before #144), deployed 00:04-00:07Z.
 - Upload: v21 uploaded 2 Dec 21:26-21:56Z as an E:-lane job (the PC was off from ~01Z, then the steward re-queued it).
   Every check passed (README.md). #144 is bumped to control 8dfa5134 and leaves 01b0e1a4/fd6c80d7 in the same commit as
-  this record; merge after CI green and CLEAN on that head. Live checks 7-8: pending until #144 is live.
+  this record; merge after CI green and CLEAN on that head.
+- #144 merged 2 Dec 22:05:19Z as 2068b14 (--match-head-commit 34e4301; CI green, CLEAN, the coordinator's review of the
+  bump approved), under the same "go". Deploy run 46981307818 succeeded at 22:06Z. The live bundle (index-DCC37ZDM.js)
+  carries 8dfa5134, 01b0e1a4 and fd6c80d7 and none of ec3f22af, 41925c06 or 141bb377.
+- Agent, live checks on https://chronohaxx.github.io/the-finals-outfit/ (2 Dec 22:12-22:16Z, built-in Browser pane at
+  1280x800, in the steward's GPU slot): **7 PASS**: the pre-deploy link (200, preview card) opens the Light contestant in
+  Arch Arcadian, 10 pieces with Trick Marks and Arena Eye-Black, the whole body and no notice. **8 PASS**: Androgynous on
+  Medium renders; HEAVY greys Androgynous out, uses Masculine and frames the whole body, naming TOP CHARACTER BOMBER as
+  "Not on Heavy yet" (kept in the outfit); MEDIUM brings Androgynous and the bomber back. No console errors.
+- User steps 7-8: not run by the user (agent PASS above; the boxes stay unticked).

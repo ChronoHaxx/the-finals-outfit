@@ -1,0 +1,2 @@
+control, press inside the panel: [ 'Renamed inside' ]
+press outside the panel: [ 'Renamed inside' ] panel open: false [ 'browser: focused field removed from the page' ]
