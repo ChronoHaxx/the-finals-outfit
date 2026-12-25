@@ -10,7 +10,7 @@ a shirt, a back item in the wrong place, a Heavy outfit that breaks, an old link
 - Open: http://127.0.0.1:5186/?reconstructed=1 after the command below. Keep `?reconstructed=1`; the live site doesn't need it.
 - Prerequisites: this PC. No account.
 - Approximate hands-on time: 10 minutes
-- Agent checks: **PENDING** (results at the end)
+- Agent checks: **PASS**, steps 1 to 7 (results at the end)
 - User checks: **PENDING**. Agent results do not tick the boxes below.
 
 ## Get it running
@@ -72,10 +72,18 @@ The agent runs 8 and 9 first. 10 and 11 need your phone.
 
 ## Recorded result
 
-- Tested revision/build: pending
-- Agent results: pending
+- Tested revision/build: the production build. Steps 1 to 4 at 377666c, steps 5 to 7 and the extra checks at 4206051 (25 Dec
+  2026, 00:02 UTC). From 377666c on, the app's code changed only in saving and importing outfits, the home-screen app's
+  `id` and one patch note's text. a86f2ad after it changes only a test helper and a note.
+- Agent results: steps 1 to 7 **pass**, judged from full-size pictures in a desktop Edge on this PC. No failed requests. The
+  one console line is the usage counter, which the check blocks on purpose.
+  - Extra: two outfits saved on today's live site open in v22 with every field unchanged, and the live site still opens
+    them after a rename in v22, so going back loses nothing.
+  - Extra: phone screens at 390 and 844 px, in and out of full screen, are fine. At 320 px the full-screen button is off
+    the left edge. v22 leaves that row as it is live.
+  - Not checked: a real phone, AR, the home-screen app on an iPhone, and a real file download (the check catches the file).
 - User reported at: pending
 - Passed / failed / untested step numbers: pending
 - Explicitly waived checks, if any: none for v22 (the user's standing waiver of 22 Nov covers manual checks on PRs; the go is separate)
-- Readiness: pending
+- Readiness: agent checks done; waits for the user's go
 - Merge authorization: not yet given

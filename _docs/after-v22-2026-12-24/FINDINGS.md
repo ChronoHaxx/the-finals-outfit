@@ -34,7 +34,8 @@ the rule that no work is lost, so they belong in `deploy.yml`'s test step.
 | iPhone home-screen app: the Guide's header and close button sit under the clock | `FeatureGuide.tsx:105` | New in v22. Read only; needs a phone |
 | Same app, full screen: the last 39 to 54 pixels of a tall panel are cut off, "Reset to Studio" among them | `ViewerPanel.tsx`, `CharacterViewer.tsx:574` | New in v22. Read only; needs a phone |
 | Upright phones: Graphics and Guide never get their "not tried yet" mark, because the hidden AR button takes a place | `discovery.ts:114` | New in v22, cosmetic. Proven |
-| A long lighting name pushes the full-screen button off the left edge at 360 to 375 pixels wide | the viewer's top row | Already live. Estimated widths |
+| A long lighting name pushes the full-screen button off the left edge at 360 to 375 pixels wide; at 320 it is off with any name | the viewer's top row | Already live. 320 seen in a picture, the rest estimated |
+| For up to 12 seconds after a delete, the "Deleted" notice covers the Import button under the import preview; its × clears it | `SavedOutfits.tsx:359` | New in v22, cosmetic. Seen at 1600 x 1000 |
 | The home-screen tip shows 43 words for 9 seconds, once | `hints.ts` | Read only |
 | `?arview=1`: a session that ends while it is still starting freezes the page | `ArView.tsx` | Proven with a stand-in device; probably can't happen in Chrome |
 | `?arview=1` on the dev server ends at once, so test AR on a built version | React's double mount in development | Proven |
